@@ -1,0 +1,1725 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>بيت العيلة ومزرعة العياط - لعبة محاكاة واقعية</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo for warm Arabic cartoon readability -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Cairo', sans-serif;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background: #fdf6e3;
+            color: #2d241e;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.05);
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d97706;
+            border-radius: 8px;
+        }
+        /* Game Buttons with bubbly cartoon feel */
+        .game-btn {
+            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 0 rgba(0,0,0,0.2);
+        }
+        .game-btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            filter: brightness(1.05);
+        }
+        .game-btn:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0,0,0,0.2);
+        }
+        .game-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+        /* Canvas wrapper */
+        #canvas-container {
+            position: relative;
+            width: 100%;
+            height: 46vh;
+            min-height: 300px;
+            max-height: 480px;
+            border-radius: 1.25rem;
+            overflow: hidden;
+            box-shadow: 0 10px 25px -5px rgba(120, 53, 15, 0.25), inset 0 0 0 3px rgba(255,255,255,0.4);
+            background: #87ceeb;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+        /* Pulse animation for urgent alerts */
+        @keyframes softPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+        }
+        .animate-soft-pulse {
+            animation: softPulse 1.6s infinite;
+        }
+        /* Modal backdrop */
+        .modal-backdrop {
+            background: rgba(28, 25, 23, 0.65);
+            backdrop-filter: blur(4px);
+        }
+        /* Tab active state */
+        .tab-btn.active {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            box-shadow: 0 4px 10px rgba(217, 119, 6, 0.35);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-amber-50/70">
+
+    <!-- TOP HUD BAR -->
+    <header class="bg-gradient-to-l from-amber-800 via-amber-700 to-orange-800 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+            <!-- Heroine Identity & Title -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-11 h-11 rounded-full bg-amber-100 border-2 border-yellow-300 flex items-center justify-center text-2xl shadow-inner shrink-0" id="hud-avatar">
+                    👩‍🎓
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h1 class="font-black text-base sm:text-lg leading-tight" id="hud-heroine-name">مريم</h1>
+                        <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-yellow-400 text-amber-950 shadow-sm" id="hud-heroine-title">طالبة بجامعة القاهرة</span>
+                    </div>
+                    <div class="text-xs text-amber-100 flex items-center gap-2 mt-0.5">
+                        <span id="hud-date">السبت، 1 يناير 2026</span>
+                        <span>•</span>
+                        <span id="hud-time-badge" class="font-bold text-yellow-200">☀️ صباح مشرق</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Pills -->
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-bold">
+                <div class="bg-black/25 px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 border border-white/15" title="الرصيد بالجنيه المصري">
+                    <span>💰</span>
+                    <span id="hud-money">2,500</span>
+                    <span class="text-[11px] text-amber-200">ج.م</span>
+                </div>
+                <div class="bg-black/25 px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 border border-white/15" title="الطاقة والهدوء">
+                    <span>⚡</span>
+                    <span id="hud-energy">100</span>%
+                </div>
+                <div class="bg-black/25 px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 border border-white/15" title="سعادة وبركة العيلة">
+                    <span>❤️</span>
+                    <span id="hud-happiness">85</span>%
+                </div>
+                <div class="bg-black/25 px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 border border-white/15" title="التقدم الأكاديمي">
+                    <span>🎓</span>
+                    <span id="hud-academic">10</span>%
+                </div>
+            </div>
+
+            <!-- Quick Controls -->
+            <div class="flex items-center gap-1.5">
+                <button onclick="openNamesModal()" class="game-btn bg-amber-100 text-amber-900 px-2.5 py-1.5 rounded-xl text-xs font-extrabold flex items-center gap-1" title="تغيير أسماء العيلة">
+                    <span>✏️</span><span class="hidden sm:inline">أسماء العيلة</span>
+                </button>
+                <button onclick="toggleSound()" id="btn-sound" class="game-btn bg-amber-950/50 text-white px-2.5 py-1.5 rounded-xl text-xs font-bold border border-white/20" title="تشغيل/كتم الصوت">
+                    🔊
+                </button>
+                <button onclick="openResetModal()" class="game-btn bg-red-600/80 text-white px-2.5 py-1.5 rounded-xl text-xs font-bold" title="بداية جديدة">
+                    🔄
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="max-w-7xl w-full mx-auto px-3 py-3 flex-1 flex flex-col gap-3">
+
+        <!-- ALERT / ACTION STRIP (Dynamic urgent banners: Prayer, Stray Dog/Cat, Cairo Univ Commute, Dual-Life) -->
+        <div id="urgent-strip" class="flex flex-wrap items-center justify-between gap-2 bg-white border-2 border-amber-200 rounded-2xl p-2.5 shadow-sm">
+            <div class="flex items-center gap-2 text-sm font-bold text-amber-950" id="status-banner-text">
+                <span>🏡</span>
+                <span>أهلاً بكِ في بيت العيلة بالعياط! اضغطي على الأراضي أو الحظائر أو استخدمي القائمة بالأسفل.</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2" id="quick-action-buttons">
+                <!-- Prayer Button -->
+                <button id="btn-prayer" onclick="performPrayer()" class="game-btn bg-emerald-600 text-white px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5">
+                    <span>🕌</span> صلاة الجماعة
+                </button>
+                <!-- Commute Button (Shown on Sun/Wed mornings) -->
+                <button id="btn-commute" onclick="commuteToUniversity()" class="hidden game-btn bg-indigo-600 text-white px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 animate-soft-pulse">
+                    <span>🚌</span> سفر لجامعة القاهرة
+                </button>
+                <!-- Shoo Stray Animal Button (Shown when dog/cat appears) -->
+                <button id="btn-shoo-stray" onclick="shooStrayAnimal()" class="hidden game-btn bg-rose-600 text-white px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 animate-soft-pulse">
+                    <span>😱</span> الحقوني! كلب/قطة!
+                </button>
+                <!-- Advance Phase / Next Day -->
+                <button id="btn-next-phase" onclick="advanceTimePhase()" class="game-btn bg-gradient-to-l from-amber-500 to-orange-500 text-white px-4 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5">
+                    <span id="next-phase-icon">🌙</span>
+                    <span id="next-phase-label">الانتقال للمساء</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- INTERACTIVE 2D CARTOON WORLD CANVAS -->
+        <div id="canvas-container">
+            <canvas id="gameCanvas"></canvas>
+            <!-- Floating Canvas Legend / Dual-Life Badge -->
+            <div class="absolute top-3 right-3 bg-black/50 backdrop-blur-sm text-white px-3 py-1 rounded-full text-xs font-bold pointer-events-none flex items-center gap-1.5">
+                <span id="canvas-mode-badge">🌾 العياط - بيت العيلة والمزرعة</span>
+            </div>
+            <div id="canvas-toast" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 bg-amber-900/90 text-amber-50 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold shadow-lg pointer-events-none transition-all">
+            </div>
+        </div>
+
+        <!-- TABBED CONTROL PANEL -->
+        <section class="bg-white rounded-2xl shadow-md border-2 border-amber-200/80 overflow-hidden flex flex-col flex-1">
+            <!-- Tabs Header -->
+            <div class="flex overflow-x-auto bg-amber-100/70 p-1.5 gap-1.5 border-b border-amber-200">
+                <button onclick="switchTab('farm')" id="tab-farm" class="tab-btn active shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold text-amber-900 transition">
+                    🌾 المزرعة والحيوانات
+                </button>
+                <button onclick="switchTab('house')" id="tab-house" class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold text-amber-900 transition">
+                    🏠 تطوير بيت العيلة
+                </button>
+                <button onclick="switchTab('family')" id="tab-family" class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold text-amber-900 transition">
+                    👨‍👩‍👧‍👦 العيلة والطلبات
+                </button>
+                <button onclick="switchTab('uni')" id="tab-uni" class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold text-amber-900 transition">
+                    🎓 الجامعة والمسار
+                </button>
+                <button onclick="switchTab('log')" id="tab-log" class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold text-amber-900 transition">
+                    📜 سجل الأحداث
+                </button>
+            </div>
+
+            <!-- Tab Content Area -->
+            <div class="p-3 sm:p-4 overflow-y-auto max-h-[380px]" id="tab-content">
+                <!-- Dynamically populated by JS -->
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL: CHARACTER NAMING -->
+    <div id="names-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-5 shadow-2xl border-4 border-amber-300 max-h-[90vh] overflow-y-auto">
+            <div class="text-center mb-4">
+                <div class="text-4xl mb-1">🏡👨‍👩‍👧‍👦🌾</div>
+                <h2 class="text-xl font-black text-amber-900">تسمية البطلة وأفراد العيلة</h2>
+                <p class="text-xs text-amber-700 mt-1">يمكنكِ البدء بالأسماء الافتراضية أو تعديلها في أي وقت لتعيشي القصة بأسمائكم!</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                <div>
+                    <label class="block font-bold text-amber-900 mb-1">👩‍🎓 البطلة (أنتِ):</label>
+                    <input id="input-heroine" type="text" class="w-full border-2 border-amber-200 rounded-xl px-3 py-1.5 focus:outline-none focus:border-amber-500 font-bold">
+                </div>
+                <div>
+                    <label class="block font-bold text-amber-900 mb-1">👴 والدها (المزارع والإمام):</label>
+                    <input id="input-father" type="text" class="w-full border-2 border-amber-200 rounded-xl px-3 py-1.5 focus:outline-none focus:border-amber-500 font-bold">
+                </div>
+                <div>
+                    <label class="block font-bold text-amber-900 mb-1">👵 والدتها (ست البيت):</label>
+                    <input id="input-mother" type="text" class="w-full border-2 border-amber-200 rounded-xl px-3 py-1.5 focus:outline-none focus:border-amber-500 font-bold">
+                </div>
+                <div>
+                    <label class="block font-bold text-amber-900 mb-1">💻 جوزها (مبرمج وذكاء اصطناعي):</label>
+                    <input id="input-husband" type="text" class="w-full border-2 border-amber-200 rounded-xl px-3 py-1.5 focus:outline-none focus:border-amber-500 font-bold">
+                </div>
+                <div>
+                    <label class="block font-bold text-amber-900 mb-1">👦 ابنها (يحب الزراعة والمذاكرة):</label>
+                    <input id="input-son" type="text" class="w-full border-2 border-amber-200 rounded-xl px-3 py-1.5 focus:outline-none focus:border-amber-500 font-bold">
+                </div>
+                <div>
+                    <label class="block font-bold text-amber-900 mb-1">🎨 بنتها (رسامة وتحب الزراعة):</label>
+                    <input id="input-daughter" type="text" class="w-full border-2 border-amber-200 rounded-xl px-3 py-1.5 focus:outline-none focus:border-amber-500 font-bold">
+                </div>
+                <div>
+                    <label class="block font-bold text-amber-900 mb-1">🍗 أخوها الكبير (يزورها وياكل):</label>
+                    <input id="input-brother" type="text" class="w-full border-2 border-amber-200 rounded-xl px-3 py-1.5 focus:outline-none focus:border-amber-500 font-bold">
+                </div>
+                <div>
+                    <label class="block font-bold text-amber-900 mb-1">🤱 أختها الكبيرة (تزورها كل أسبوع):</label>
+                    <input id="input-sister" type="text" class="w-full border-2 border-amber-200 rounded-xl px-3 py-1.5 focus:outline-none focus:border-amber-500 font-bold">
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block font-bold text-amber-900 mb-1">🛍️ أخواتها الصغيرين (بيجيبوا الطلبات):</label>
+                    <input id="input-siblings" type="text" class="w-full border-2 border-amber-200 rounded-xl px-3 py-1.5 focus:outline-none focus:border-amber-500 font-bold">
+                </div>
+            </div>
+            <div class="mt-5 flex justify-end gap-2">
+                <button onclick="saveNames()" class="game-btn w-full bg-gradient-to-l from-emerald-600 to-teal-600 text-white py-2.5 rounded-xl font-black text-base">
+                    حفظ والبدء في العياط 🌾
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: INTERACTIVE STORY / EVENTS (Weddings, Jealousy, Exams, Visits, Prayer, Phobia) -->
+    <div id="event-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
+        <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border-4 border-amber-400 text-center">
+            <div id="event-icon" class="text-5xl mb-2">🎉</div>
+            <h3 id="event-title" class="text-xl font-black text-amber-950 mb-2">عنوان الحدث</h3>
+            <p id="event-desc" class="text-sm text-gray-700 leading-relaxed mb-4">تفاصيل الحدث هنا...</p>
+            <div id="event-choices" class="flex flex-col gap-2">
+                <!-- Dynamic choice buttons -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: RESET CONFIRMATION (No native confirm/alert!) -->
+    <div id="reset-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl border-4 border-red-300 text-center">
+            <div class="text-4xl mb-2">🔄</div>
+            <h3 class="text-lg font-black text-red-900 mb-2">بداية جديدة؟</h3>
+            <p class="text-sm text-gray-600 mb-4">هل تريدين مسح التقدم الحالي والبدء من جديد في عام 2026؟</p>
+            <div class="flex gap-2 justify-center">
+                <button onclick="confirmReset()" class="game-btn bg-red-600 text-white px-5 py-2 rounded-xl font-bold text-sm">نعم، ابدأ من جديد</button>
+                <button onclick="closeResetModal()" class="game-btn bg-gray-200 text-gray-800 px-5 py-2 rounded-xl font-bold text-sm">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================================
+           1. AUDIO ENGINE (Web Audio API - No external files needed)
+           ========================================================================= */
+        const AudioEngine = {
+            ctx: null,
+            muted: false,
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            },
+            playTone(freq, type = 'sine', duration = 0.15, vol = 0.1) {
+                if (this.muted) return;
+                try {
+                    this.init();
+                    if (!this.ctx) return;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                    gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + duration);
+                } catch (e) {}
+            },
+            coin() {
+                this.playTone(880, 'triangle', 0.1, 0.12);
+                setTimeout(() => this.playTone(1320, 'triangle', 0.18, 0.12), 80);
+            },
+            pop() {
+                this.playTone(520, 'sine', 0.08, 0.1);
+            },
+            prayer() {
+                this.playTone(440, 'sine', 0.3, 0.08);
+                setTimeout(() => this.playTone(554, 'sine', 0.35, 0.08), 180);
+                setTimeout(() => this.playTone(659, 'sine', 0.5, 0.08), 360);
+            },
+            celebrate() {
+                [523, 659, 784, 1046].forEach((f, i) => {
+                    setTimeout(() => this.playTone(f, 'triangle', 0.2, 0.1), i * 100);
+                });
+            },
+            scare() {
+                this.playTone(220, 'sawtooth', 0.12, 0.09);
+                setTimeout(() => this.playTone(180, 'sawtooth', 0.18, 0.09), 100);
+            }
+        };
+
+        /* =========================================================================
+           2. GAME DATA & DEFINITIONS
+           ========================================================================= */
+        const DAYS_AR = ['السبت', 'الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
+        const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+        const CROPS = {
+            wheat:   { id: 'wheat',   name: 'قمح العياط',   icon: '🌾', cost: 40,  sell: 110, growDays: 2, color: '#eab308' },
+            corn:    { id: 'corn',    name: 'ذرة صفراء',    icon: '🌽', cost: 60,  sell: 165, growDays: 2, color: '#facc15' },
+            tomato:  { id: 'tomato',  name: 'طماطم بلدي',   icon: '🍅', cost: 80,  sell: 220, growDays: 3, color: '#ef4444' },
+            clover:  { id: 'clover',  name: 'برسيم أخضر',   icon: '🌿', cost: 30,  sell: 85,  growDays: 1, color: '#22c55e' },
+            dates:   { id: 'dates',   name: 'نخيل بلح العياط', icon: '🌴', cost: 200, sell: 550, growDays: 4, color: '#92400e' }
+        };
+
+        const ANIMALS = [
+            { id: 'chickens', name: 'عنبر دواجن (فراخ)', icon: '🐔', cost: 450,  income: 120, product: 'بيض بلدي', desc: 'ينتج بيض بلدي طازج يومياً' },
+            { id: 'ducks',    name: 'بركة بط ووز',        icon: '🦆', cost: 700,  income: 180, product: 'بط ووز',    desc: 'إنتاج وفير ومظهر جميل في المزرعة' },
+            { id: 'pigeons',  name: 'برج حمام بلدي',      icon: '🕊️', cost: 950,  income: 240, product: 'زغاليل حمام', desc: 'برج حمام عياطي أصيل بدخل ممتاز' },
+            { id: 'sheep',    name: 'حظيرة أغنام',        icon: '🐑', cost: 1400, income: 340, product: 'صوف ولحوم', desc: 'تزيد بركة المزرعة ودخلها' },
+            { id: 'cows',     name: 'حظيرة أبقار وجاموس', icon: '🐄', cost: 2200, income: 520, product: 'لبن وقشطة', desc: 'أعلى دخل يومي من اللبن البلدي' }
+        ];
+
+        const HOUSE_UPGRADES = [
+            { id: 'living',   name: 'غرفة المعيشة الدافئة', icon: '🛋️', cost: 500,  bonus: '+10 سعادة العيلة', desc: 'تجمع العيلة والضيوف براحة وأناقة' },
+            { id: 'kitchen',  name: 'المطبخ البلدي المطور', icon: '🍲', cost: 800,  bonus: 'أكل ماما يزود طاقة أكثر', desc: 'يساعد ماما في تجهيز أشهى الأكلات' },
+            { id: 'aiOffice', name: 'مكتب البرمجة والذكاء الاصطناعي', icon: '💻', cost: 1200, bonus: '+250 ج.م دخل إضافي للزوج', desc: 'بيئة عمل احترافية للزوج في AI' },
+            { id: 'artStudio',name: 'مرسم البنت الرسامة',    icon: '🎨', cost: 1100, bonus: 'لوحات فنية تدر دخلاً وسعادة', desc: 'يحقق حلم البنت في الرسم والفن' },
+            { id: 'studyRoom',name: 'غرفة المذاكرة والأبحاث', icon: '📚', cost: 1300, bonus: 'مضاعفة التقدم الأكاديمي', desc: 'مهمة للامتحانات والماجستير والدكتوراه' },
+            { id: 'fence',    name: 'سور وبوابة بيت العيلة', icon: '🚧', cost: 1500, bonus: 'يقلل دخول الكلاب والقطط 75%', desc: 'أمان وراحة نفسية للبطلة!' },
+            { id: 'secondFloor', name: 'بناء الدور الثاني',  icon: '🏠', cost: 3000, bonus: 'توسعة كبيرة لبيت العيلة + بركة', desc: 'حلم بيت العيلة الكبير في العياط' }
+        ];
+
+        const EXAM_QUESTIONS = [
+            {
+                q: 'في محاضرة جامعة القاهرة، ما هو أهم عامل لنجاح البحث العلمي؟',
+                options: [
+                    { text: 'المنهجية الدقيقة وتحليل البيانات', correct: true },
+                    { text: 'الاعتماد على التخمين فقط', correct: false }
+                ]
+            },
+            {
+                q: 'سؤال ميدتيرم: كيف نوازن بين الحياة العملية والأكاديمية؟',
+                options: [
+                    { text: 'تنظيم الوقت وتحديد الأولويات', correct: true },
+                    { text: 'تأجيل كل شيء لليلة الامتحان', correct: false }
+                ]
+            },
+            {
+                q: 'في الدراسات العليا: ما الذي يميز رسالة الدكتوراه القوية؟',
+                options: [
+                    { text: 'تقديم إضافة علمية جديدة ومبتكرة', correct: true },
+                    { text: 'نسخ الأبحاث القديمة كما هي', correct: false }
+                ]
+            }
+        ];
+
+        /* =========================================================================
+           3. GAME STATE & PERSISTENCE
+           ========================================================================= */
+        const DEFAULT_STATE = {
+            setupDone: false,
+            names: {
+                heroine: 'مريم',
+                father: 'الحاج محمود',
+                mother: 'ماما فاطمة',
+                husband: 'أحمد',
+                son: 'عمر',
+                daughter: 'سلمى',
+                brother: 'كريم',
+                sister: 'نور',
+                siblings: 'يوسف ومنة'
+            },
+            dayIndex: 0,       // 0 = Sat, 1 = Sun, ..., 6 = Fri
+            dayOfMonth: 1,
+            month: 0,          // 0 = Jan .. 11 = Dec
+            year: 2026,
+            totalDays: 1,
+            phase: 'morning',  // 'morning' | 'evening'
+            money: 2500,
+            energy: 100,
+            happiness: 85,
+            academic: 10,      // 0..100 per stage
+            stage: 'student',  // 'student' -> 'grad2028' -> 'ta' (معيدة) -> 'doctor' (دكتورة)
+            stageStartYear: 2026,
+            prayedToday: false,
+            commutedToday: false,
+            cookedToday: false,
+            errandDoneToday: false,
+            artSoldToday: false,
+            husbandHelpedToday: false,
+            blessingActive: false,
+            strayAnimal: null, // { type: 'dog'|'cat', x, y }
+            plots: [
+                { crop: 'wheat', progress: 2, ready: true },
+                { crop: 'corn', progress: 1, ready: false },
+                { crop: null, progress: 0, ready: false },
+                { crop: null, progress: 0, ready: false },
+                { crop: null, progress: 0, ready: false },
+                { crop: null, progress: 0, ready: false }
+            ],
+            selectedCrop: 'wheat',
+            animals: {
+                chickens: true,
+                ducks: false,
+                pigeons: false,
+                sheep: false,
+                cows: false
+            },
+            animalCollectedToday: false,
+            house: {
+                living: false,
+                kitchen: false,
+                aiOffice: false,
+                artStudio: false,
+                studyRoom: false,
+                fence: false,
+                secondFloor: false
+            },
+            visitors: {
+                brother: false,
+                sister: false
+            },
+            logs: [
+                '🏡 بدأت القصة في بيت العيلة الجميل بمركز العياط عام 2026!'
+            ]
+        };
+
+        let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        let activeTab = 'farm';
+        let prayerAnimationTimer = 0;
+
+        function saveState() {
+            try {
+                localStorage.setItem('ayyat_family_farm_v1', JSON.stringify(state));
+            } catch (e) {}
+        }
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem('ayyat_family_farm_v1');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    state = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
+                    state.names = Object.assign({}, DEFAULT_STATE.names, parsed.names || {});
+                    state.animals = Object.assign({}, DEFAULT_STATE.animals, parsed.animals || {});
+                    state.house = Object.assign({}, DEFAULT_STATE.house, parsed.house || {});
+                }
+            } catch (e) {}
+        }
+
+        function addLog(msg) {
+            const stamp = `[${DAYS_AR[state.dayIndex]} ${state.dayOfMonth} ${MONTHS_AR[state.month]} ${state.year}]`;
+            state.logs.unshift(`${stamp} ${msg}`);
+            if (state.logs.length > 40) state.logs.pop();
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('canvas-toast');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+        }
+
+        /* =========================================================================
+           4. TITLE & DUAL-LIFE HELPERS
+           ========================================================================= */
+        function getHeroineTitle() {
+            if (state.stage === 'student') return 'طالبة بجامعة القاهرة';
+            if (state.stage === 'grad2028') return 'خريجة 2028 (دراسات عليا)';
+            if (state.stage === 'ta') return 'معيدة بجامعة القاهرة ومزارعة';
+            if (state.stage === 'doctor') return 'دكتورة جامعية الصبح ومزارعة بليل 🎓🌾';
+            return 'طالبة';
+        }
+
+        function isUniDay() {
+            // Sunday (1) and Wednesday (4)
+            return state.dayIndex === 1 || state.dayIndex === 4;
+        }
+
+        /* =========================================================================
+           5. UI RENDERING
+           ========================================================================= */
+        function updateHUD() {
+            document.getElementById('hud-heroine-name').textContent = state.names.heroine;
+            document.getElementById('hud-heroine-title').textContent = getHeroineTitle();
+            document.getElementById('hud-avatar').textContent = state.stage === 'doctor' ? '👩‍🏫' : (state.stage === 'ta' ? '👩‍💼' : '👩‍🎓');
+            document.getElementById('hud-date').textContent = `${DAYS_AR[state.dayIndex]}، ${state.dayOfMonth} ${MONTHS_AR[state.month]} ${state.year}`;
+
+            const timeBadge = document.getElementById('hud-time-badge');
+            const nextIcon = document.getElementById('next-phase-icon');
+            const nextLabel = document.getElementById('next-phase-label');
+            const canvasBadge = document.getElementById('canvas-mode-badge');
+
+            if (state.phase === 'morning') {
+                timeBadge.textContent = '☀️ صباح مشرق';
+                nextIcon.textContent = '🌙';
+                nextLabel.textContent = 'الانتقال للمساء';
+                if (state.stage === 'doctor' || state.stage === 'ta') {
+                    canvasBadge.textContent = '🎓 الصبح: دوام جامعة القاهرة والعلم';
+                } else {
+                    canvasBadge.textContent = '☀️ العياط - صباح في بيت العيلة والمزرعة';
+                }
+            } else {
+                timeBadge.textContent = '🌙 مساء وليل هادئ';
+                nextIcon.textContent = '☀️';
+                nextLabel.textContent = 'يوم جديد';
+                if (state.stage === 'doctor' || state.stage === 'ta') {
+                    canvasBadge.textContent = '🌾 بليل: مزارعة أصيلة في مزرعة العياط';
+                } else {
+                    canvasBadge.textContent = '🌙 العياط - ليلة دافئة بإضاءة المزرعة';
+                }
+            }
+
+            document.getElementById('hud-money').textContent = state.money.toLocaleString('ar-EG');
+            document.getElementById('hud-energy').textContent = Math.round(state.energy);
+            document.getElementById('hud-happiness').textContent = Math.round(state.happiness);
+            document.getElementById('hud-academic').textContent = Math.round(state.academic);
+
+            // Urgent buttons visibility
+            const btnPrayer = document.getElementById('btn-prayer');
+            btnPrayer.disabled = state.prayedToday;
+            btnPrayer.innerHTML = state.prayedToday ? '<span>✅</span> صليتم جماعة' : '<span>🕌</span> صلاة الجماعة';
+
+            const btnCommute = document.getElementById('btn-commute');
+            if (isUniDay() && state.phase === 'morning' && !state.commutedToday) {
+                btnCommute.classList.remove('hidden');
+                btnCommute.innerHTML = state.stage === 'doctor'
+                    ? '<span>🚗</span> محاضراتي كدكتورة بجامعة القاهرة'
+                    : (state.stage === 'ta' ? '<span>🚌</span> سكاشن جامعة القاهرة (معيدة)' : '<span>🚌</span> سفر لجامعة القاهرة');
+            } else {
+                btnCommute.classList.add('hidden');
+            }
+
+            const btnStray = document.getElementById('btn-shoo-stray');
+            if (state.strayAnimal) {
+                btnStray.classList.remove('hidden');
+                const animalAr = state.strayAnimal.type === 'dog' ? 'كلب' : 'قطة';
+                btnStray.innerHTML = `<span>😱</span> الحقوني! ${animalAr} في الحوش!`;
+            } else {
+                btnStray.classList.add('hidden');
+            }
+
+            // Status Banner
+            const banner = document.getElementById('status-banner-text');
+            if (state.strayAnimal) {
+                const animalAr = state.strayAnimal.type === 'dog' ? 'كلب' : 'قطة';
+                banner.innerHTML = `<span class="text-rose-600">😱</span><span class="text-rose-700">يا لهوي! فيه ${animalAr} قدام البوابة! نادي على ${state.names.husband} أو ${state.names.father} يمشيه!</span>`;
+            } else if (isUniDay() && state.phase === 'morning' && !state.commutedToday) {
+                banner.innerHTML = `<span>🎓</span><span>النهاردة ${DAYS_AR[state.dayIndex]}! ميعاد السفر لجامعة القاهرة لحضور المحاضرات.</span>`;
+            } else if (state.visitors.sister) {
+                banner.innerHTML = `<span>🤱</span><span>أختكِ ${state.names.sister} منورة البيت مع عيالها الاتنين الصغيرين في زيارتها الأسبوعية!</span>`;
+            } else if (state.visitors.brother) {
+                banner.innerHTML = `<span>🍗</span><span>أخوكِ الكبير ${state.names.brother} جه يزوركم وبيسأل الغدا إيه النهاردة!</span>`;
+            } else if (state.stage === 'doctor' && state.phase === 'evening') {
+                banner.innerHTML = `<span>🌙🌾</span><span>الصبح دكتورة في جامعة القاهرة وبليل مزارعة في العياط! وقت المزرعة والعيلة.</span>`;
+            } else {
+                banner.innerHTML = `<span>🏡</span><span>يوم جميل في العياط مع ${state.names.father} و${state.names.mother} و${state.names.husband} والأولاد.</span>`;
+            }
+
+            renderTabContent();
+            saveState();
+        }
+
+        function switchTab(tab) {
+            activeTab = tab;
+            ['farm', 'house', 'family', 'uni', 'log'].forEach(t => {
+                const el = document.getElementById(`tab-${t}`);
+                if (t === tab) el.classList.add('active');
+                else el.classList.remove('active');
+            });
+            AudioEngine.pop();
+            renderTabContent();
+        }
+
+        function renderTabContent() {
+            const container = document.getElementById('tab-content');
+            if (activeTab === 'farm') {
+                // Crop selector + Plots + Animals
+                let cropButtons = Object.values(CROPS).map(c => `
+                    <button onclick="selectCrop('${c.id}')" class="game-btn px-2.5 py-1.5 rounded-xl text-xs font-bold border-2 ${state.selectedCrop === c.id ? 'bg-amber-500 text-white border-amber-700' : 'bg-amber-50 text-amber-900 border-amber-200'}">
+                        ${c.icon} ${c.name} (${c.cost} ج.م ⬅️ ${c.sell} ج.م)
+                    </button>
+                `).join('');
+
+                let plotsHtml = state.plots.map((p, idx) => {
+                    if (!p.crop) {
+                        return `<div onclick="interactPlot(${idx})" class="cursor-pointer bg-amber-100/70 hover:bg-amber-200/70 border-2 border-dashed border-amber-400 rounded-2xl p-3 text-center transition">
+                            <div class="text-2xl">🟫</div>
+                            <div class="text-xs font-extrabold text-amber-900 mt-1">أرض ${idx + 1} (فاضية)</div>
+                            <div class="text-[11px] text-amber-700">اضغطي للزراعة</div>
+                        </div>`;
+                    }
+                    const c = CROPS[p.crop];
+                    return `<div onclick="interactPlot(${idx})" class="cursor-pointer ${p.ready ? 'bg-emerald-100 border-emerald-500 animate-soft-pulse' : 'bg-lime-50 border-lime-300'} border-2 rounded-2xl p-3 text-center transition">
+                        <div class="text-2xl">${p.ready ? c.icon : '🌱'}</div>
+                        <div class="text-xs font-extrabold text-gray-900 mt-1">${c.name}</div>
+                        <div class="text-[11px] font-bold ${p.ready ? 'text-emerald-700' : 'text-lime-700'}">
+                            ${p.ready ? 'جاهز للحصاد! (+' + c.sell + ' ج.م)' : `ينمو (${p.progress}/${c.growDays} يوم)`}
+                        </div>
+                    </div>`;
+                }).join('');
+
+                let animalsHtml = ANIMALS.map(a => {
+                    const owned = state.animals[a.id];
+                    return `<div class="bg-amber-50/80 border-2 ${owned ? 'border-emerald-300' : 'border-amber-200'} rounded-2xl p-3 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <div class="text-3xl">${a.icon}</div>
+                            <div>
+                                <div class="font-extrabold text-sm text-amber-950">${a.name}</div>
+                                <div class="text-[11px] text-gray-600">${a.desc} (${a.income} ج.م/يوم)</div>
+                            </div>
+                        </div>
+                        ${owned
+                            ? `<span class="text-xs font-black text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-xl">✅ متوفر</span>`
+                            : `<button onclick="buyAnimal('${a.id}')" class="game-btn bg-amber-600 text-white px-3 py-1.5 rounded-xl text-xs font-extrabold shrink-0">شراء (${a.cost} ج.م)</button>`
+                        }
+                    </div>`;
+                }).join('');
+
+                const ownedCount = Object.values(state.animals).filter(Boolean).length;
+                container.innerHTML = `
+                    <div class="mb-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <h3 class="font-black text-amber-950 text-sm">🌱 اختاري المحصول ثم اضغطي على أي قطعة أرض:</h3>
+                            <button onclick="harvestAllReady()" class="game-btn bg-emerald-600 text-white px-3 py-1 rounded-xl text-xs font-extrabold">🌾 حصاد الكل</button>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 mb-3">${cropButtons}</div>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">${plotsHtml}</div>
+                    </div>
+                    <div class="border-t-2 border-amber-100 pt-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <h3 class="font-black text-amber-950 text-sm">🐔 الحيوانات والدواجن والطيور (${ownedCount}/${ANIMALS.length}):</h3>
+                            <button onclick="collectAnimalProducts()" ${state.animalCollectedToday ? 'disabled' : ''} class="game-btn bg-orange-500 text-white px-3 py-1.5 rounded-xl text-xs font-extrabold">
+                                ${state.animalCollectedToday ? '✅ تم جمع الإنتاج اليوم' : '🥚 جمع وبيع إنتاج اليوم'}
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2">${animalsHtml}</div>
+                    </div>
+                `;
+            } else if (activeTab === 'house') {
+                let upgradesHtml = HOUSE_UPGRADES.map(u => {
+                    const built = state.house[u.id];
+                    return `<div class="bg-amber-50/70 border-2 ${built ? 'border-emerald-400 bg-emerald-50/40' : 'border-amber-200'} rounded-2xl p-3 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <div class="text-3xl">${u.icon}</div>
+                            <div>
+                                <div class="font-extrabold text-sm text-amber-950">${u.name}</div>
+                                <div class="text-[11px] text-gray-600">${u.desc}</div>
+                                <div class="text-[11px] font-bold text-emerald-700 mt-0.5">✨ ${u.bonus}</div>
+                            </div>
+                        </div>
+                        ${built
+                            ? `<span class="text-xs font-black text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-xl shrink-0">✅ تم البناء</span>`
+                            : `<button onclick="buyHouseUpgrade('${u.id}')" class="game-btn bg-amber-600 text-white px-3 py-1.5 rounded-xl text-xs font-extrabold shrink-0">تطوير (${u.cost} ج.م)</button>`
+                        }
+                    </div>`;
+                }).join('');
+                container.innerHTML = `
+                    <h3 class="font-black text-amber-950 text-sm mb-2">🏠 بناء وتطوير بيت العيلة في العياط:</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${upgradesHtml}</div>
+                `;
+            } else if (activeTab === 'family') {
+                container.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                        <!-- Father -->
+                        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+                            <div>
+                                <div class="font-black text-sm text-amber-950">👴 ${state.names.father} (والدكِ)</div>
+                                <div class="text-xs text-gray-600">يساعد في المزرعة ويؤم العيلة في صلاة الجماعة.</div>
+                            </div>
+                            <button onclick="performPrayer()" ${state.prayedToday ? 'disabled' : ''} class="game-btn bg-emerald-600 text-white px-3 py-1.5 rounded-xl text-xs font-extrabold shrink-0">🕌 صلاة الجماعة</button>
+                        </div>
+                        <!-- Mother -->
+                        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+                            <div>
+                                <div class="font-black text-sm text-amber-950">👵 ${state.names.mother} (والدتكِ)</div>
+                                <div class="text-xs text-gray-600">تساعد في البيت وتطبخ أكلات مصرية ترد الروح.</div>
+                            </div>
+                            <button onclick="momCookMeal()" ${state.cookedToday ? 'disabled' : ''} class="game-btn bg-orange-500 text-white px-3 py-1.5 rounded-xl text-xs font-extrabold shrink-0">🍲 أكل ماما (+طاقة)</button>
+                        </div>
+                        <!-- Husband -->
+                        <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+                            <div>
+                                <div class="font-black text-sm text-indigo-950">💻 ${state.names.husband} (جوزكِ)</div>
+                                <div class="text-xs text-gray-600">مهندس برمجة وذكاء اصطناعي وبيساعدكِ في المزرعة.</div>
+                            </div>
+                            <button onclick="husbandHelp()" ${state.husbandHelpedToday ? 'disabled' : ''} class="game-btn bg-indigo-600 text-white px-3 py-1.5 rounded-xl text-xs font-extrabold shrink-0">🤝 مساعدة & شغل AI</button>
+                        </div>
+                        <!-- Younger Siblings -->
+                        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+                            <div>
+                                <div class="font-black text-sm text-amber-950">🛍️ ${state.names.siblings} (أخواتكِ الصغيرين)</div>
+                                <div class="text-xs text-gray-600">بيجيبولكِ طلبات البيت والمزرعة بسرعة.</div>
+                            </div>
+                            <button onclick="sendSiblingsErrand()" ${state.errandDoneToday ? 'disabled' : ''} class="game-btn bg-amber-600 text-white px-3 py-1.5 rounded-xl text-xs font-extrabold shrink-0">🛒 ابعتيهم مشوار</button>
+                        </div>
+                        <!-- Son -->
+                        <div class="bg-lime-50 border-2 border-lime-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+                            <div>
+                                <div class="font-black text-sm text-lime-950">👦 ${state.names.son} (ابنكِ)</div>
+                                <div class="text-xs text-gray-600">بيحب الزراعة والمذاكرة جداً، بيسقي الزرع ويشجعكِ.</div>
+                            </div>
+                            <span class="text-xs font-bold text-lime-800 bg-lime-200 px-2.5 py-1 rounded-xl">🌱📚 نشيط</span>
+                        </div>
+                        <!-- Daughter -->
+                        <div class="bg-pink-50 border-2 border-pink-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+                            <div>
+                                <div class="font-black text-sm text-pink-950">🎨 ${state.names.daughter} (بنتكِ الرسامة)</div>
+                                <div class="text-xs text-gray-600">بتحب الزراعة والمذاكرة ونفسها تطلع رسامة مشهورة.</div>
+                            </div>
+                            ${state.house.artStudio
+                                ? `<button onclick="sellDaughterArt()" ${state.artSoldToday ? 'disabled' : ''} class="game-btn bg-pink-600 text-white px-3 py-1.5 rounded-xl text-xs font-extrabold shrink-0">🖼️ عرض لوحة (+200 ج.م)</button>`
+                                : `<span class="text-[11px] font-bold text-pink-700 bg-pink-100 px-2 py-1 rounded-xl">ابني لها المرسم!</span>`
+                            }
+                        </div>
+                    </div>
+                `;
+            } else if (activeTab === 'uni') {
+                const stages = [
+                    { id: 'student',  label: '1. طالبة بجامعة القاهرة (حتى التخرج 2028)', done: state.stage !== 'student' },
+                    { id: 'grad2028', label: '2. التخرج 2028 + سنة دراسات عليا وامتحانات', done: state.stage === 'ta' || state.stage === 'doctor' },
+                    { id: 'ta',       label: '3. معيدة بجامعة القاهرة + سنتين دكتوراه', done: state.stage === 'doctor' },
+                    { id: 'doctor',   label: '4. دكتورة جامعية الصبح ومزارعة بليل! 🎓🌾', done: state.stage === 'doctor' }
+                ];
+                let ladderHtml = stages.map(s => `
+                    <div class="flex items-center gap-2 p-2.5 rounded-xl border-2 ${state.stage === s.id ? 'bg-indigo-50 border-indigo-400 font-black text-indigo-950' : (s.done ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-gray-50 border-gray-200 text-gray-500')}">
+                        <span>${s.done ? '✅' : (state.stage === s.id ? '⭐' : '🔒')}</span>
+                        <span class="text-xs sm:text-sm">${s.label}</span>
+                    </div>
+                `).join('');
+
+                container.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h3 class="font-black text-indigo-950 text-sm">🎓 المسار الأكاديمي بجامعة القاهرة</h3>
+                            <p class="text-xs text-gray-600">السفر للجامعة كل <b>أحد وأربعاء</b> صباحاً. ذاكري في البيت لرفع التقدم الأكاديمي واجتياز الميدتيرم والفاينال!</p>
+                        </div>
+                        <button onclick="studyAtHome()" class="game-btn bg-indigo-600 text-white px-3.5 py-2 rounded-xl text-xs font-extrabold">
+                            📖 مذاكرة وأبحاث (-15 طاقة)
+                        </button>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-3.5 mb-3 overflow-hidden">
+                        <div class="bg-gradient-to-l from-indigo-600 to-purple-500 h-3.5 rounded-full transition-all" style="width: ${Math.min(100, state.academic)}%"></div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${ladderHtml}</div>
+                `;
+            } else if (activeTab === 'log') {
+                container.innerHTML = `
+                    <h3 class="font-black text-amber-950 text-sm mb-2">📜 يوميات بيت العيلة ومزرعة العياط:</h3>
+                    <div class="space-y-1.5">
+                        ${state.logs.map(l => `<div class="text-xs bg-amber-50/80 border border-amber-200/70 rounded-xl px-3 py-2 text-amber-950 font-semibold">${l}</div>`).join('')}
+                    </div>
+                `;
+            }
+        }
+
+        /* =========================================================================
+           6. GAMEPLAY ACTIONS
+           ========================================================================= */
+        function selectCrop(id) {
+            state.selectedCrop = id;
+            AudioEngine.pop();
+            renderTabContent();
+        }
+
+        function interactPlot(idx) {
+            const p = state.plots[idx];
+            if (!p.crop) {
+                const c = CROPS[state.selectedCrop];
+                if (state.money < c.cost) {
+                    showToast('الرصيد لا يكفي لشراء البذور!');
+                    return;
+                }
+                if (state.energy < 8) {
+                    showToast('طاقتكِ منخفضة! ارتاحي أو كلي من أكل ماما.');
+                    return;
+                }
+                state.money -= c.cost;
+                state.energy = Math.max(0, state.energy - 8);
+                p.crop = c.id;
+                p.progress = 0;
+                p.ready = false;
+                AudioEngine.pop();
+                showToast(`تمت زراعة ${c.name} بنجاح 🌱`);
+                updateHUD();
+            } else if (p.ready) {
+                const c = CROPS[p.crop];
+                const bonus = state.blessingActive ? 1.2 : 1;
+                const earned = Math.round(c.sell * bonus);
+                state.money += earned;
+                state.happiness = Math.min(100, state.happiness + 2);
+                p.crop = null;
+                p.progress = 0;
+                p.ready = false;
+                AudioEngine.coin();
+                showToast(`حصاد مبارك! ربحتِ ${earned} ج.م 🌾`);
+                addLog(`🌾 حصاد ${c.name} بمبلغ ${earned} ج.م بمساعدة ${state.names.father}.`);
+                updateHUD();
+            } else {
+                showToast(`المحصول لا يزال ينمو (${p.progress}/${CROPS[p.crop].growDays} يوم).`);
+            }
+        }
+
+        function harvestAllReady() {
+            let count = 0;
+            let total = 0;
+            state.plots.forEach(p => {
+                if (p.crop && p.ready) {
+                    const c = CROPS[p.crop];
+                    const earned = Math.round(c.sell * (state.blessingActive ? 1.2 : 1));
+                    total += earned;
+                    count++;
+                    p.crop = null;
+                    p.progress = 0;
+                    p.ready = false;
+                }
+            });
+            if (count > 0) {
+                state.money += total;
+                AudioEngine.coin();
+                showToast(`تم حصاد ${count} أراضي بربح ${total} ج.م! 🌾`);
+                addLog(`🌾 حصاد جماعي لـ ${count} أراضي بربح ${total} ج.م.`);
+                updateHUD();
+            } else {
+                showToast('لا توجد محاصيل جاهزة للحصاد حالياً.');
+            }
+        }
+
+        function buyAnimal(id) {
+            const a = ANIMALS.find(x => x.id === id);
+            if (!a || state.animals[id]) return;
+            if (state.money < a.cost) {
+                showToast('الرصيد لا يكفي حالياً!');
+                return;
+            }
+            state.money -= a.cost;
+            state.animals[id] = true;
+            state.happiness = Math.min(100, state.happiness + 5);
+            AudioEngine.celebrate();
+            showToast(`مبروك! تم إنشاء ${a.name} 🎉`);
+            addLog(`${a.icon} تم شراء وإضافة ${a.name} إلى مزرعة العياط!`);
+            updateHUD();
+        }
+
+        function collectAnimalProducts() {
+            if (state.animalCollectedToday) return;
+            let total = 0;
+            ANIMALS.forEach(a => {
+                if (state.animals[a.id]) total += a.income;
+            });
+            if (total === 0) return;
+            if (state.blessingActive) total = Math.round(total * 1.15);
+            state.money += total;
+            state.animalCollectedToday = true;
+            AudioEngine.coin();
+            showToast(`تم جمع وبيع إنتاج الحيوانات والطيور (+${total} ج.م) 🥚🥛`);
+            addLog(`🥚 تم بيع إنتاج الدواجن والحيوانات بمبلغ ${total} ج.م.`);
+            updateHUD();
+        }
+
+        function buyHouseUpgrade(id) {
+            const u = HOUSE_UPGRADES.find(x => x.id === id);
+            if (!u || state.house[id]) return;
+            if (state.money < u.cost) {
+                showToast('الرصيد لا يكفي لهذا التطوير!');
+                return;
+            }
+            state.money -= u.cost;
+            state.house[id] = true;
+            state.happiness = Math.min(100, state.happiness + 10);
+            AudioEngine.celebrate();
+            showToast(`تم تطوير ${u.name} في بيت العيلة! 🏠✨`);
+            addLog(`${u.icon} تم بناء وتطوير "${u.name}" في بيت العيلة!`);
+            updateHUD();
+        }
+
+        function performPrayer() {
+            if (state.prayedToday) return;
+            state.prayedToday = true;
+            state.blessingActive = true;
+            state.energy = Math.min(100, state.energy + 20);
+            state.happiness = Math.min(100, state.happiness + 12);
+            prayerAnimationTimer = 220; // ~3.5 seconds animation on canvas
+            AudioEngine.prayer();
+            showToast(`تقبل الله! صليتم جماعة بإمامة ${state.names.father} 🕌✨`);
+            addLog(`🕌 اجتمعت العيلة لصلاة الجماعة بإمامة ${state.names.father}.. بركة وطمأنينة!`);
+            updateHUD();
+        }
+
+        function momCookMeal() {
+            if (state.cookedToday) return;
+            state.cookedToday = true;
+            const gain = state.house.kitchen ? 35 : 22;
+            state.energy = Math.min(100, state.energy + gain);
+            state.happiness = Math.min(100, state.happiness + 6);
+            AudioEngine.pop();
+            showToast(`تسلم إيدك يا ${state.names.mother}! أكل بيتي يرد الروح (+${gain} طاقة) 🍲`);
+            addLog(`🍲 ${state.names.mother} جهزت غداء مصري دافئ للعيلة كلها.`);
+            updateHUD();
+        }
+
+        function husbandHelp() {
+            if (state.husbandHelpedToday) return;
+            state.husbandHelpedToday = true;
+            const techIncome = state.house.aiOffice ? 550 : 300;
+            state.money += techIncome;
+            state.happiness = Math.min(100, state.happiness + 5);
+            AudioEngine.coin();
+            showToast(`${state.names.husband} خلّص مشروع ذكاء اصطناعي (+${techIncome} ج.م) وساعدكِ في المزرعة! 💻🌾`);
+            addLog(`💻 ${state.names.husband} حقق دخل ${techIncome} ج.م من البرمجة والذكاء الاصطناعي وساعد في المزرعة.`);
+            updateHUD();
+        }
+
+        function sendSiblingsErrand() {
+            if (state.errandDoneToday) return;
+            state.errandDoneToday = true;
+            state.energy = Math.min(100, state.energy + 10);
+            // Water/boost a random growing plot
+            const growing = state.plots.find(p => p.crop && !p.ready);
+            if (growing) {
+                growing.progress++;
+                if (growing.progress >= CROPS[growing.crop].growDays) growing.ready = true;
+            }
+            AudioEngine.pop();
+            showToast(`${state.names.siblings} جابولكِ طلبات البيت والمزرعة بسرعة! 🛍️`);
+            addLog(`🛍️ ${state.names.siblings} أحضروا طلبات البيت ومستلزمات المزرعة.`);
+            updateHUD();
+        }
+
+        function sellDaughterArt() {
+            if (!state.house.artStudio || state.artSoldToday) return;
+            state.artSoldToday = true;
+            state.money += 200;
+            state.happiness = Math.min(100, state.happiness + 8);
+            AudioEngine.coin();
+            showToast(`${state.names.daughter} رسمت لوحة رائعة للمزرعة (+200 ج.م) 🎨✨`);
+            addLog(`🎨 ${state.names.daughter} أبدعت لوحة فنية جديدة في المرسم!`);
+            updateHUD();
+        }
+
+        function studyAtHome() {
+            if (state.energy < 15) {
+                showToast('طاقتكِ منخفضة للمذاكرة! ارتاحي أولاً.');
+                return;
+            }
+            state.energy -= 15;
+            const gain = state.house.studyRoom ? 14 : 8;
+            state.academic = Math.min(100, state.academic + gain);
+            AudioEngine.pop();
+            showToast(`ذاكرتي بتركيز مع تشجيع ${state.names.son} و${state.names.daughter} (+${gain}% تقدم) 📖`);
+            checkAcademicMilestones();
+            updateHUD();
+        }
+
+        function commuteToUniversity() {
+            if (state.commutedToday) return;
+            if (state.energy < 20) {
+                showToast('تحتاجين 20 طاقة على الأقل للسفر لجامعة القاهرة!');
+                return;
+            }
+            state.commutedToday = true;
+            state.energy -= 20;
+            if (state.stage === 'doctor') {
+                state.money += 600;
+                state.academic = 100;
+                AudioEngine.coin();
+                showToast(`ألقيتِ محاضراتكِ كدكتورة في جامعة القاهرة (+600 ج.م راتب) 🎓✨`);
+                addLog(`🎓 الصبح دكتورة: يوم ناجح من المحاضرات في جامعة القاهرة (+600 ج.م).`);
+            } else if (state.stage === 'ta') {
+                state.money += 350;
+                state.academic = Math.min(100, state.academic + 14);
+                AudioEngine.coin();
+                showToast(`حضرتِ السكاشن وأبحاث الدكتوراه بجامعة القاهرة (+350 ج.م) 🚌🎓`);
+                addLog(`🚌 سفر لجامعة القاهرة كمعيدة وتقدم في أبحاث الدكتوراه.`);
+            } else {
+                state.money = Math.max(0, state.money - 35);
+                const gain = state.house.studyRoom ? 16 : 12;
+                state.academic = Math.min(100, state.academic + gain);
+                AudioEngine.pop();
+                showToast(`سافرتي من العياط لجامعة القاهرة وحضرتي المحاضرات (+${gain}% تقدم) 🚌🎓`);
+                addLog(`🚌 سفر من العياط لجامعة القاهرة لحضور المحاضرات.`);
+            }
+            checkAcademicMilestones();
+            // Small chance of husband jealousy event after university commute
+            if (Math.random() < 0.25) {
+                setTimeout(() => triggerJealousyEvent('uni'), 600);
+            }
+            updateHUD();
+        }
+
+        function shooStrayAnimal() {
+            if (!state.strayAnimal) return;
+            const animalAr = state.strayAnimal.type === 'dog' ? 'الكلب' : 'القطة';
+            state.strayAnimal = null;
+            state.happiness = Math.min(100, state.happiness + 4);
+            AudioEngine.pop();
+            showToast(`${state.names.husband} و${state.names.father} مشّوا ${animalAr} بلطف وهدّوكِ! ❤️`);
+            addLog(`🐕 ${state.names.husband} طمأنكِ وأبعد ${animalAr} عن بوابة بيت العيلة.`);
+            updateHUD();
+        }
+
+        /* =========================================================================
+           7. TIME PROGRESSION, EVENTS & ACADEMIC LADDER
+           ========================================================================= */
+        function advanceTimePhase() {
+            AudioEngine.pop();
+            // If stray animal wasn't shooed, heroine gets scared!
+            if (state.strayAnimal) {
+                state.energy = Math.max(5, state.energy - 15);
+                state.happiness = Math.max(10, state.happiness - 8);
+                AudioEngine.scare();
+                showToast(`يا لهوي! خفتي من ${state.strayAnimal.type === 'dog' ? 'الكلب' : 'القطة'}! (-15 طاقة) 😱`);
+                state.strayAnimal = null;
+            }
+
+            if (state.phase === 'morning') {
+                state.phase = 'evening';
+                // Chance of stray animal in evening
+                maybeSpawnStray();
+                updateHUD();
+            } else {
+                // Advance to NEXT DAY!
+                state.phase = 'morning';
+                state.totalDays++;
+                state.dayIndex = (state.dayIndex + 1) % 7;
+
+                // Fast-forward calendar smoothly (each in-game day advances ~10 calendar days so 2026->2031 is playable & exciting!)
+                state.dayOfMonth += 10;
+                if (state.dayOfMonth > 30) {
+                    state.dayOfMonth -= 30;
+                    state.month++;
+                    if (state.month >= 12) {
+                        state.month = 0;
+                        state.year++;
+                    }
+                }
+
+                // Reset daily flags
+                state.prayedToday = false;
+                state.commutedToday = false;
+                state.cookedToday = false;
+                state.errandDoneToday = false;
+                state.artSoldToday = false;
+                state.husbandHelpedToday = false;
+                state.animalCollectedToday = false;
+                state.blessingActive = false;
+                state.visitors.brother = false;
+                state.visitors.sister = false;
+                state.energy = Math.min(100, state.energy + 45);
+
+                // Grow crops (Son & Father help!)
+                state.plots.forEach(p => {
+                    if (p.crop && !p.ready) {
+                        p.progress++;
+                        if (p.progress >= CROPS[p.crop].growDays) {
+                            p.ready = true;
+                        }
+                    }
+                });
+
+                // Weekly Older Sister Visit (Every Friday = dayIndex 6)
+                if (state.dayIndex === 6) {
+                    state.visitors.sister = true;
+                    triggerSisterVisit();
+                } else if (Math.random() < 0.22) {
+                    // Random Older Brother Visit
+                    state.visitors.brother = true;
+                    triggerBrotherVisit();
+                } else if (Math.random() < 0.18) {
+                    // Wedding Event
+                    triggerWeddingEvent();
+                } else if (state.stage !== 'doctor' && state.totalDays % 5 === 0) {
+                    // Midterm / Final Exam Event
+                    triggerExamEvent();
+                }
+
+                maybeSpawnStray();
+                checkAcademicMilestones();
+                updateHUD();
+            }
+        }
+
+        function maybeSpawnStray() {
+            const chance = state.house.fence ? 0.08 : 0.30;
+            if (!state.strayAnimal && Math.random() < chance) {
+                state.strayAnimal = {
+                    type: Math.random() < 0.5 ? 'dog' : 'cat',
+                    x: 0.48,
+                    y: 0.78
+                };
+                AudioEngine.scare();
+            }
+        }
+
+        function checkAcademicMilestones() {
+            // Graduation in 2028 (or if academic hits 100 in student stage and year >= 2028)
+            if (state.stage === 'student' && state.year >= 2028 && state.academic >= 80) {
+                state.stage = 'grad2028';
+                state.stageStartYear = state.year;
+                state.academic = 15;
+                state.happiness = 100;
+                AudioEngine.celebrate();
+                openEventModal(
+                    '🎓🎉',
+                    'مبروك التخرج من جامعة القاهرة 2028!',
+                    `يا ألف مبروك يا ${state.names.heroine}! تخرجتِ بتفوق وسط فرحة ${state.names.father} و${state.names.mother} و${state.names.husband} والأولاد! أمامكِ الآن سنة دراسة وامتحانات لتصبحي معيدة.`,
+                    [{ text: 'الحمد لله! نكمل مشوار المعيدة 💪', action: () => closeEventModal() }]
+                );
+                addLog(`🎓 تخرجت ${state.names.heroine} من جامعة القاهرة عام ${state.year}!`);
+            } else if (state.stage === 'grad2028' && state.year >= state.stageStartYear + 1 && state.academic >= 85) {
+                state.stage = 'ta';
+                state.stageStartYear = state.year;
+                state.academic = 15;
+                state.money += 1000;
+                AudioEngine.celebrate();
+                openEventModal(
+                    '👩‍🏫✨',
+                    'تعيينكِ معيدة في جامعة القاهرة!',
+                    `بعد سنة من الدراسة والامتحانات، تم تعيينكِ رسمياً "معيدة" في جامعة القاهرة! أمامكِ الآن سنتان من أبحاث الدكتوراه لتصبحي دكتورة جامعية!`,
+                    [{ text: 'يا رب لك الحمد! إلى الدكتوراه 🎓', action: () => closeEventModal() }]
+                );
+                addLog(`👩‍🏫 أصبحت ${state.names.heroine} معيدة في جامعة القاهرة!`);
+            } else if (state.stage === 'ta' && state.year >= state.stageStartYear + 2 && state.academic >= 90) {
+                state.stage = 'doctor';
+                state.academic = 100;
+                state.money += 2500;
+                state.happiness = 100;
+                AudioEngine.celebrate();
+                openEventModal(
+                    '👩‍🎓🏆🌾',
+                    'مبروك الدكتوراه يا دكتورة!',
+                    `ألف مبروك يا دكتورة ${state.names.heroine}! حققتِ الحلم الكبير: الصبح دكتورة في جامعة القاهرة، وبليل مزارعة أصيلة في مزرعة وبيت العيلة بالعياط!`,
+                    [{ text: 'احتفال كبير مع العيلة! 🎉', action: () => closeEventModal() }]
+                );
+                addLog(`🏆 حصلت ${state.names.heroine} على الدكتوراه! الصبح دكتورة وبليل مزارعة.`);
+            }
+        }
+
+        /* =========================================================================
+           8. STORY EVENT MODALS
+           ========================================================================= */
+        function openEventModal(icon, title, desc, choices) {
+            document.getElementById('event-icon').textContent = icon;
+            document.getElementById('event-title').textContent = title;
+            document.getElementById('event-desc').textContent = desc;
+            const choicesDiv = document.getElementById('event-choices');
+            choicesDiv.innerHTML = '';
+            choices.forEach(c => {
+                const btn = document.createElement('button');
+                btn.className = 'game-btn w-full bg-amber-600 text-white py-2.5 px-4 rounded-xl font-extrabold text-sm';
+                btn.textContent = c.text;
+                btn.onclick = c.action;
+                choicesDiv.appendChild(btn);
+            });
+            document.getElementById('event-modal').classList.remove('hidden');
+        }
+
+        function closeEventModal() {
+            document.getElementById('event-modal').classList.add('hidden');
+            updateHUD();
+        }
+
+        function triggerSisterVisit() {
+            openEventModal(
+                '🤱👧👦',
+                `زيارة أختكِ ${state.names.sister} الأسبوعية!`,
+                `النهاردة الجمعة، وأختكِ الكبيرة ${state.names.sister} جت تزوركِ ومعاها عيالها الاتنين الصغيرين! البيت كله ضحك ولعب وشقاوة.`,
+                [
+                    {
+                        text: 'نعمل لهم شاي وفطير مشلتت (-80 ج.م، +12 سعادة)',
+                        action: () => {
+                            state.money = Math.max(0, state.money - 80);
+                            state.happiness = Math.min(100, state.happiness + 12);
+                            addLog(`🤱 زيارة جميلة من ${state.names.sister} وعيالها الاتنين يوم الجمعة.`);
+                            AudioEngine.celebrate();
+                            closeEventModal();
+                        }
+                    },
+                    {
+                        text: 'ترحيب دافئ ولعب مع الأولاد في المزرعة (+8 سعادة)',
+                        action: () => {
+                            state.happiness = Math.min(100, state.happiness + 8);
+                            addLog(`🤱 ${state.names.sister} وعيالها قضوا وقتاً ممتعاً في المزرعة.`);
+                            closeEventModal();
+                        }
+                    }
+                ]
+            );
+        }
+
+        function triggerBrotherVisit() {
+            openEventModal(
+                '🍗😄',
+                `أخوكِ الكبير ${state.names.brother} جه يزوركِ!`,
+                `${state.names.brother} دخل البيت بيضحك وبيقول: "شميت ريحة أكل ${state.names.mother} من أول العياط! أنا هاكل وأمشي على طول!"`,
+                [
+                    {
+                        text: 'نحطله أحلى صينية أكل (-100 ج.م، +10 سعادة)',
+                        action: () => {
+                            state.money = Math.max(0, state.money - 100);
+                            state.happiness = Math.min(100, state.happiness + 10);
+                            addLog(`🍗 ${state.names.brother} زاركم واتغدى ومشى وهو مبسوط جداً.`);
+                            AudioEngine.pop();
+                            closeEventModal();
+                        }
+                    }
+                ]
+            );
+        }
+
+        function triggerWeddingEvent() {
+            const isHusbandSide = Math.random() < 0.5;
+            const sideText = isHusbandSide ? `قرايب جوزكِ ${state.names.husband}` : `قرايبكِ`;
+            openEventModal(
+                '💍🎶💃',
+                `دعوة فرح عند ${sideText}!`,
+                `فيه فرح كبير النهاردة عند ${sideText}، والعيلة كلها معزومة!`,
+                [
+                    {
+                        text: 'نحضر الفرح ونقدم نقوط جميل (-200 ج.م، +15 سعادة)',
+                        action: () => {
+                            state.money = Math.max(0, state.money - 200);
+                            state.happiness = Math.min(100, state.happiness + 15);
+                            addLog(`💍 حضرتِ مع العيلة فرح عند ${sideText} وكانت ليلة مبهجة!`);
+                            AudioEngine.celebrate();
+                            closeEventModal();
+                            if (Math.random() < 0.45) {
+                                setTimeout(() => triggerJealousyEvent('wedding'), 400);
+                            }
+                        }
+                    },
+                    {
+                        text: 'نبارك لهم سريعاً ونرجع للمزرعة (+5 سعادة)',
+                        action: () => {
+                            state.happiness = Math.min(100, state.happiness + 5);
+                            closeEventModal();
+                        }
+                    }
+                ]
+            );
+        }
+
+        function triggerJealousyEvent(context) {
+            const reason = context === 'wedding'
+                ? `${state.names.husband} لاحظ إن الكل في الفرح بيشيد بشياكتكِ ونجاحكِ، فبانت عليه غيرة لطيفة!`
+                : `${state.names.husband} غار عليكِ شوية بسبب سفركِ المتكرر لجامعة القاهرة وكلام زمايلكِ عن تفوقكِ!`;
+            openEventModal(
+                '💕😌',
+                `لحظة غيرة لطيفة من ${state.names.husband}`,
+                reason,
+                [
+                    {
+                        text: 'أطمنه بكلام حلو وأقوله إنت سندي الأول (+12 سعادة)',
+                        action: () => {
+                            state.happiness = Math.min(100, state.happiness + 12);
+                            addLog(`💕 طمنتِ ${state.names.husband} وزادت المودة والمحبة بينكم.`);
+                            AudioEngine.celebrate();
+                            closeEventModal();
+                        }
+                    },
+                    {
+                        text: 'أضحك معاه وأعزمه على كوباية شاي في المزرعة (+9 سعادة)',
+                        action: () => {
+                            state.happiness = Math.min(100, state.happiness + 9);
+                            addLog(`☕ قعدة شاي لطيفة مع ${state.names.husband} أنهت الغيرة بضحكة.`);
+                            closeEventModal();
+                        }
+                    }
+                ]
+            );
+        }
+
+        function triggerExamEvent() {
+            const isFinal = state.academic >= 55;
+            const examType = isFinal ? 'امتحان الفاينال' : 'امتحان الميدتيرم';
+            const qObj = EXAM_QUESTIONS[Math.floor(Math.random() * EXAM_QUESTIONS.length)];
+            openEventModal(
+                '📝🎓',
+                `${examType} في جامعة القاهرة!`,
+                qObj.q,
+                qObj.options.map(opt => ({
+                    text: opt.text,
+                    action: () => {
+                        if (opt.correct) {
+                            state.academic = Math.min(100, state.academic + 18);
+                            state.happiness = Math.min(100, state.happiness + 6);
+                            AudioEngine.celebrate();
+                            showToast(`إجابة ممتازة! نجحتِ في ${examType} بتفوق 🎓`);
+                            addLog(`📝 اجتازت ${state.names.heroine} ${examType} بنجاح باهر!`);
+                        } else {
+                            state.academic = Math.min(100, state.academic + 6);
+                            showToast(`حاولي تذاكري أكتر المرة الجاية! (+6% تقدم)`);
+                        }
+                        closeEventModal();
+                        checkAcademicMilestones();
+                    }
+                }))
+            );
+        }
+
+        /* =========================================================================
+           9. MODALS: NAMES & RESET & SOUND
+           ========================================================================= */
+        function openNamesModal() {
+            document.getElementById('input-heroine').value = state.names.heroine;
+            document.getElementById('input-father').value = state.names.father;
+            document.getElementById('input-mother').value = state.names.mother;
+            document.getElementById('input-husband').value = state.names.husband;
+            document.getElementById('input-son').value = state.names.son;
+            document.getElementById('input-daughter').value = state.names.daughter;
+            document.getElementById('input-brother').value = state.names.brother;
+            document.getElementById('input-sister').value = state.names.sister;
+            document.getElementById('input-siblings').value = state.names.siblings;
+            document.getElementById('names-modal').classList.remove('hidden');
+        }
+
+        function saveNames() {
+            const getVal = (id, fallback) => document.getElementById(id).value.trim() || fallback;
+            state.names.heroine  = getVal('input-heroine', 'مريم');
+            state.names.father   = getVal('input-father', 'الحاج محمود');
+            state.names.mother   = getVal('input-mother', 'ماما فاطمة');
+            state.names.husband  = getVal('input-husband', 'أحمد');
+            state.names.son      = getVal('input-son', 'عمر');
+            state.names.daughter = getVal('input-daughter', 'سلمى');
+            state.names.brother  = getVal('input-brother', 'كريم');
+            state.names.sister   = getVal('input-sister', 'نور');
+            state.names.siblings = getVal('input-siblings', 'يوسف ومنة');
+            state.setupDone = true;
+            document.getElementById('names-modal').classList.add('hidden');
+            AudioEngine.celebrate();
+            updateHUD();
+        }
+
+        function openResetModal() {
+            document.getElementById('reset-modal').classList.remove('hidden');
+        }
+        function closeResetModal() {
+            document.getElementById('reset-modal').classList.add('hidden');
+        }
+        function confirmReset() {
+            localStorage.removeItem('ayyat_family_farm_v1');
+            state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+            closeResetModal();
+            openNamesModal();
+            updateHUD();
+        }
+        function toggleSound() {
+            AudioEngine.muted = !AudioEngine.muted;
+            document.getElementById('btn-sound').textContent = AudioEngine.muted ? '🔇' : '🔊';
+        }
+
+        /* =========================================================================
+           10. 2D CARTOON CANVAS WORLD RENDERER
+           ========================================================================= */
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        let cw = 800, ch = 400;
+        let frame = 0;
+
+        // Cartoon Characters wandering state
+        const chars = [
+            { key: 'heroine',  emoji: '👩‍🎓', x: 0.35, y: 0.68, vx: 0.0005, color: '#ec4899' },
+            { key: 'father',   emoji: '👴',   x: 0.68, y: 0.62, vx: -0.0004, color: '#d97706' },
+            { key: 'mother',   emoji: '👵',   x: 0.22, y: 0.72, vx: 0.0003, color: '#f97316' },
+            { key: 'husband',  emoji: '💻',   x: 0.42, y: 0.76, vx: -0.0004, color: '#4f46e5' },
+            { key: 'son',      emoji: '👦',   x: 0.76, y: 0.75, vx: 0.0006, color: '#16a34a' },
+            { key: 'daughter', emoji: '🎨',   x: 0.56, y: 0.78, vx: -0.0005, color: '#db2777' }
+        ];
+
+        function resizeCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            cw = canvas.width = rect.width;
+            ch = canvas.height = rect.height;
+        }
+
+        // Click on canvas to interact with farm plots or stray animal
+        canvas.addEventListener('click', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const mx = (e.clientX - rect.left) / cw;
+            const my = (e.clientY - rect.top) / ch;
+
+            // Check stray animal click
+            if (state.strayAnimal) {
+                const dx = mx - state.strayAnimal.x;
+                const dy = my - state.strayAnimal.y;
+                if (Math.hypot(dx, dy) < 0.08) {
+                    shooStrayAnimal();
+                    return;
+                }
+            }
+
+            // Check farm plots click (right half, y between 0.52 and 0.90)
+            if (mx >= 0.52 && mx <= 0.96 && my >= 0.52 && my <= 0.92) {
+                const col = Math.floor((mx - 0.52) / (0.44 / 3));
+                const row = Math.floor((my - 0.52) / (0.40 / 2));
+                const idx = row * 3 + col;
+                if (idx >= 0 && idx < 6) {
+                    interactPlot(idx);
+                }
+            }
+        });
+
+        function drawWorld() {
+            frame++;
+            const isNight = state.phase === 'evening';
+
+            // 1. SKY GRADIENT
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, ch * 0.55);
+            if (isNight) {
+                skyGrad.addColorStop(0, '#0f172a');
+                skyGrad.addColorStop(1, '#1e3a5f');
+            } else {
+                skyGrad.addColorStop(0, '#38bdf8');
+                skyGrad.addColorStop(1, '#bae6fd');
+            }
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, cw, ch * 0.55);
+
+            // Sun or Moon + Stars
+            if (isNight) {
+                ctx.fillStyle = '#fef08a';
+                ctx.beginPath();
+                ctx.arc(cw * 0.85, ch * 0.14, 22, 0, Math.PI * 2);
+                ctx.fill();
+                // Twinkling stars
+                ctx.fillStyle = 'rgba(255,255,255,0.8)';
+                for (let i = 0; i < 18; i++) {
+                    const sx = ((i * 97) % 100) / 100 * cw;
+                    const sy = ((i * 53) % 35) / 100 * ch + 10;
+                    const r = (Math.sin(frame * 0.05 + i) + 1.5) * 1.1;
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            } else {
+                ctx.fillStyle = '#fde047';
+                ctx.beginPath();
+                ctx.arc(cw * 0.85, ch * 0.15, 26, 0, Math.PI * 2);
+                ctx.fill();
+                // Fluffy clouds
+                ctx.fillStyle = 'rgba(255,255,255,0.85)';
+                const cloudX = ((frame * 0.15) % (cw + 120)) - 60;
+                ctx.beginPath();
+                ctx.arc(cloudX, ch * 0.14, 18, 0, Math.PI * 2);
+                ctx.arc(cloudX + 18, ch * 0.12, 22, 0, Math.PI * 2);
+                ctx.arc(cloudX + 38, ch * 0.14, 16, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 2. DISTANT AL-AYYAT PALM TREES SILHOUETTE
+            ctx.fillStyle = isNight ? '#14532d' : '#22c55e';
+            ctx.beginPath();
+            ctx.moveTo(0, ch * 0.48);
+            ctx.quadraticCurveTo(cw * 0.25, ch * 0.40, cw * 0.5, ch * 0.46);
+            ctx.quadraticCurveTo(cw * 0.75, ch * 0.40, cw, ch * 0.48);
+            ctx.lineTo(cw, ch);
+            ctx.lineTo(0, ch);
+            ctx.fill();
+
+            // 3. GROUND (Yard + Farm Grass)
+            ctx.fillStyle = isNight ? '#166534' : '#4ade80';
+            ctx.fillRect(0, ch * 0.46, cw, ch * 0.54);
+
+            // Warm dirt yard around house
+            ctx.fillStyle = isNight ? '#78350f' : '#fde68a';
+            ctx.beginPath();
+            ctx.roundRect(cw * 0.03, ch * 0.52, cw * 0.44, ch * 0.42, 18);
+            ctx.fill();
+
+            // 4. FAMILY HOUSE (Left Side)
+            const hx = cw * 0.07;
+            const hy = ch * 0.27;
+            const hw = cw * 0.34;
+            const hh = ch * 0.32;
+
+            // Second Floor if built
+            if (state.house.secondFloor) {
+                ctx.fillStyle = isNight ? '#92400e' : '#fef3c7';
+                ctx.fillRect(hx + hw * 0.08, hy - hh * 0.52, hw * 0.84, hh * 0.54);
+                ctx.strokeStyle = '#b45309';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(hx + hw * 0.08, hy - hh * 0.52, hw * 0.84, hh * 0.54);
+                // 2nd floor windows
+                ctx.fillStyle = isNight ? '#fde047' : '#38bdf8';
+                ctx.fillRect(hx + hw * 0.2, hy - hh * 0.38, hw * 0.18, hh * 0.24);
+                ctx.fillRect(hx + hw * 0.62, hy - hh * 0.38, hw * 0.18, hh * 0.24);
+            }
+
+            // Main House Body
+            ctx.fillStyle = isNight ? '#b45309' : '#fffbeb';
+            ctx.fillRect(hx, hy, hw, hh);
+            ctx.strokeStyle = '#92400e';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(hx, hy, hw, hh);
+
+            // Roof
+            ctx.fillStyle = '#c2410c';
+            ctx.beginPath();
+            const roofY = state.house.secondFloor ? hy - hh * 0.52 : hy;
+            ctx.moveTo(hx - 10, roofY);
+            ctx.lineTo(hx + hw / 2, roofY - ch * 0.10);
+            ctx.lineTo(hx + hw + 10, roofY);
+            ctx.closePath();
+            ctx.fill();
+
+            // Door
+            ctx.fillStyle = '#78350f';
+            ctx.fillRect(hx + hw * 0.41, hy + hh * 0.45, hw * 0.18, hh * 0.55);
+
+            // Windows (glowing warm yellow at night!)
+            ctx.fillStyle = isNight ? '#fef08a' : '#7dd3fc';
+            ctx.fillRect(hx + hw * 0.12, hy + hh * 0.25, hw * 0.2, hh * 0.28);
+            ctx.fillRect(hx + hw * 0.68, hy + hh * 0.25, hw * 0.2, hh * 0.28);
+
+            // Visual badges for house upgrades
+            ctx.font = `${Math.max(14, cw * 0.02)}px Cairo`;
+            ctx.textAlign = 'center';
+            if (state.house.aiOffice) ctx.fillText('💻', hx + hw * 0.22, hy + hh * 0.44);
+            if (state.house.artStudio) ctx.fillText('🎨', hx + hw * 0.78, hy + hh * 0.44);
+
+            // Fence & Gate if built
+            if (state.house.fence) {
+                ctx.strokeStyle = '#78350f';
+                ctx.lineWidth = 4;
+                ctx.strokeRect(cw * 0.03, ch * 0.52, cw * 0.44, ch * 0.42);
+            }
+
+            // 5. FARM PLOTS (Right Side - 3x2 Grid)
+            const fx = cw * 0.52;
+            const fy = ch * 0.52;
+            const fw = cw * 0.44;
+            const fh = ch * 0.40;
+            const pw = fw / 3 - 6;
+            const ph = fh / 2 - 6;
+
+            state.plots.forEach((p, i) => {
+                const col = i % 3;
+                const row = Math.floor(i / 3);
+                const px = fx + col * (fw / 3) + 3;
+                const py = fy + row * (fh / 2) + 3;
+
+                ctx.fillStyle = isNight ? '#451a03' : '#92400e';
+                ctx.beginPath();
+                ctx.roundRect(px, py, pw, ph, 10);
+                ctx.fill();
+
+                if (p.crop) {
+                    const c = CROPS[p.crop];
+                    ctx.font = `${Math.max(18, ph * 0.48)}px Cairo`;
+                    ctx.textAlign = 'center';
+                    ctx.fillText(p.ready ? c.icon : '🌱', px + pw / 2, py + ph * 0.68);
+                    if (p.ready) {
+                        ctx.strokeStyle = '#facc15';
+                        ctx.lineWidth = 2.5;
+                        ctx.stroke();
+                    }
+                }
+            });
+
+            // 6. ANIMALS & BIRDS AREA (Top-Right grass strip)
+            let ax = cw * 0.54;
+            const ay = ch * 0.47;
+            ctx.font = `${Math.max(18, cw * 0.028)}px Cairo`;
+            ANIMALS.forEach((a, idx) => {
+                if (state.animals[a.id]) {
+                    const bob = Math.sin(frame * 0.08 + idx) * 3;
+                    ctx.fillText(a.icon, ax + idx * (cw * 0.085), ay + bob);
+                }
+            });
+
+            // 7. CONGREGATIONAL PRAYER ANIMATION OR WANDERING FAMILY
+            if (prayerAnimationTimer > 0) {
+                prayerAnimationTimer--;
+                // Prayer rugs in yard
+                ctx.fillStyle = '#059669';
+                ctx.beginPath();
+                ctx.roundRect(cw * 0.14, ch * 0.64, cw * 0.24, ch * 0.24, 12);
+                ctx.fill();
+                ctx.font = `${Math.max(18, cw * 0.028)}px Cairo`;
+                ctx.textAlign = 'center';
+                // Father leading in front
+                ctx.fillText('👴', cw * 0.26, ch * 0.72);
+                // Family lined up behind
+                ctx.fillText('👩‍🎓  💻  👵  👦  🎨', cw * 0.26, ch * 0.83);
+                // Blessing glow
+                ctx.fillStyle = '#fef08a';
+                ctx.font = 'bold 13px Cairo';
+                ctx.fillText(`🕌 صلاة الجماعة بإمامة ${state.names.father}`, cw * 0.26, ch * 0.61);
+            } else {
+                // Draw wandering cartoon family members
+                chars.forEach((c, idx) => {
+                    c.x += c.vx;
+                    if (c.x < 0.08 || c.x > 0.90) c.vx *= -1;
+                    const bob = Math.abs(Math.sin(frame * 0.1 + idx)) * 4;
+                    const cx = c.x * cw;
+                    const cy = c.y * ch - bob;
+
+                    // Update heroine emoji by career stage
+                    let emo = c.emoji;
+                    if (c.key === 'heroine') {
+                        emo = state.stage === 'doctor' ? '👩‍🏫' : '👩‍🎓';
+                    }
+
+                    ctx.font = `${Math.max(20, cw * 0.03)}px Cairo`;
+                    ctx.textAlign = 'center';
+                    ctx.fillText(emo, cx, cy);
+
+                    // Name tag
+                    ctx.fillStyle = 'rgba(255,255,255,0.88)';
+                    const nameStr = state.names[c.key] || '';
+                    ctx.font = 'bold 11px Cairo';
+                    const tw = ctx.measureText(nameStr).width + 10;
+                    ctx.beginPath();
+                    ctx.roundRect(cx - tw / 2, cy + 4, tw, 16, 6);
+                    ctx.fill();
+                    ctx.fillStyle = '#1c1917';
+                    ctx.fillText(nameStr, cx, cy + 16);
+                });
+
+                // Draw Visitors if present
+                if (state.visitors.sister) {
+                    ctx.font = '24px Cairo';
+                    ctx.fillText('🤱👧👦', cw * 0.15, ch * 0.84);
+                }
+                if (state.visitors.brother) {
+                    ctx.font = '24px Cairo';
+                    ctx.fillText('🍗😄', cw * 0.32, ch * 0.84);
+                }
+            }
+
+            // 8. STRAY DOG / CAT PHOBIA EVENT
+            if (state.strayAnimal) {
+                const sx = state.strayAnimal.x * cw;
+                const sy = state.strayAnimal.y * ch + Math.sin(frame * 0.2) * 3;
+                ctx.font = '28px Cairo';
+                ctx.textAlign = 'center';
+                ctx.fillText(state.strayAnimal.type === 'dog' ? '🐕' : '🐈', sx, sy);
+                // Speech bubble
+                ctx.fillStyle = '#ffe4e6';
+                ctx.beginPath();
+                ctx.roundRect(sx - 24, sy - 44, 48, 20, 8);
+                ctx.fill();
+                ctx.fillStyle = '#be123c';
+                ctx.font = 'bold 11px Cairo';
+                ctx.fillText(state.strayAnimal.type === 'dog' ? 'هاو!' : 'مياو!', sx, sy - 30);
+            }
+
+            requestAnimationFrame(drawWorld);
+        }
+
+        /* =========================================================================
+           11. INITIALIZATION
+           ========================================================================= */
+        window.addEventListener('resize', resizeCanvas);
+        window.onload = function () {
+            loadState();
+            resizeCanvas();
+            updateHUD();
+            if (!state.setupDone) {
+                openNamesModal();
+            }
+            requestAnimationFrame(drawWorld);
+        };
+    </script>
+</body>
+</html>
