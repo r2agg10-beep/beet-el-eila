@@ -122,6 +122,12 @@ canvas#gameCanvas {
     0% { opacity: 0; transform: translate(-50%, 10px) scale(0.96); }
     100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
 }
+#canvas-toast {
+    background: rgba(20, 14, 10, 0.94);
+    color: #fef3c7;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
 .toast-visible {
     animation: toastPop 0.22s ease-out forwards;
 }
