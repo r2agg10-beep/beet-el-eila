@@ -558,7 +558,6 @@ function getCurrentSurah() {
     return ALL_114_SURAHS[idx];
 }
 function resetCameraZoom() {
-    if (typeof Engine3D !== 'undefined' && Engine3D.resetZoom) Engine3D.resetZoom();
     const zb = document.getElementById('zoom-banner');
     if (zb) zb.classList.add('hidden');
 }
@@ -1689,7 +1688,6 @@ function toggleSound() { AudioEngine.muted = !AudioEngine.muted; document.getEle
    ========================================================================= */
 const canvas = document.getElementById('gameCanvas');
 let ctx = null;
-let use3D = false;
 let cw = 900, ch = 440, dpr = 1, frame = 0, lastClockTick = 0;
 let clickableChars = [];
 let qualityMode2D = (window.innerWidth <= 820) ? 'balanced' : 'high';
@@ -1700,13 +1698,9 @@ const EMO_AR_2D = {
 };
 
 function resizeCanvas() {
-    if (use3D && typeof Engine3D !== 'undefined') {
-        Engine3D.resize(canvas);
-        return;
-    }
     if (!ctx) return;
     const r = canvas.parentElement.getBoundingClientRect();
-    const maxDpr = qualityMode2D === 'balanced' ? 1.5 : 2;
+    const maxDpr = qualityMode2D === 'balanced' ? 1.0 : 1.5;
     dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
     cw = Math.max(320, r.width); ch = Math.max(280, r.height);
     canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
@@ -1714,12 +1708,10 @@ function resizeCanvas() {
 }
 
 canvas.addEventListener('click', (e) => {
-    if (use3D) return;
     AudioEngine.init();
     const r = canvas.getBoundingClientRect();
     const px = e.clientX - r.left, py = e.clientY - r.top;
     const mx = px / cw, my = py / ch;
-    // Check character click first (shows emotion & dialogue quote!)
     for (let i = clickableChars.length - 1; i >= 0; i--) {
         const chObj = clickableChars[i];
         if (Math.hypot(px - chObj.x, py - chObj.y) <= chObj.r) {
@@ -1909,10 +1901,11 @@ function drawHuman(c, x, y, scale, opts = {}) {
     }
     c.fill();
 
-    // Soft 3D Fabric Lighting & Pleats
-    const fGrad = c.createLinearGradient(-14, -42, 14, -42);
-    fGrad.addColorStop(0, 'rgba(0,0,0,0.16)'); fGrad.addColorStop(0.45, 'rgba(255,255,255,0.12)'); fGrad.addColorStop(1, 'rgba(0,0,0,0.18)');
-    c.fillStyle = fGrad; c.fill();
+    // Crisp Lightweight Fabric Shading (smooth on all phones!)
+    c.fillStyle = 'rgba(255,255,255,0.10)';
+    c.fillRect(-3.5, -40, 5.5, isDress || opts.isGalabeya ? 30 : 20);
+    c.fillStyle = 'rgba(0,0,0,0.08)';
+    c.fillRect(6, -40, 3.5, isDress || opts.isGalabeya ? 30 : 20);
 
     if (isDress && !opts.isGalabeya) {
         c.strokeStyle = 'rgba(0,0,0,0.10)'; c.lineWidth = 1;
@@ -1979,11 +1972,8 @@ function drawHuman(c, x, y, scale, opts = {}) {
     }
     const emo = opts.emotion || (pose === 'scared' ? 'scared' : (opts.isHeroine && state.coupleQuarrel ? 'annoyed' : 'happy'));
     c.fillStyle = '#e5b28a'; c.fillRect(-3.0, -46, 6.0, 6);
-    const skinGrad = c.createRadialGradient(-2, -57, 2, 0, -54, 13);
-    skinGrad.addColorStop(0, isFemale ? '#fde0c5' : '#f4cca6');
-    skinGrad.addColorStop(0.75, isFemale ? '#efc19a' : '#e3b286');
-    skinGrad.addColorStop(1, '#d39a6f');
-    c.fillStyle = skinGrad;
+    const skinFill = isFemale ? '#f5cba7' : '#ebc098';
+    c.fillStyle = skinFill;
     c.beginPath(); c.ellipse(0, -55, 11.4, 12.2, 0, 0, Math.PI * 2); c.fill();
     c.strokeStyle = 'rgba(110, 68, 40, 0.38)'; c.lineWidth = 1.0; c.stroke();
 
@@ -2013,7 +2003,7 @@ function drawHuman(c, x, y, scale, opts = {}) {
         c.beginPath(); c.ellipse(0, -55.2, 9.6, 10.6, 0, Math.PI * 1.08, Math.PI * 1.92); c.fill();
 
         // Clear Sculpted Face Opening (big & bright so eyes/smile read cleanly even on phones!)
-        c.fillStyle = skinGrad;
+        c.fillStyle = skinFill;
         c.beginPath(); c.ellipse(0, -53.8, 9.2, 9.8, 0, 0, Math.PI * 2); c.fill();
         c.strokeStyle = 'rgba(120, 74, 44, 0.35)'; c.lineWidth = 0.9; c.stroke();
     } else {
@@ -2346,8 +2336,8 @@ function renderHouseInteriorScene() {
             ctx.fillStyle = '#14532d'; ctx.fillRect(cw * 0.76, ch * 0.14, cw * 0.20, ch * 0.18);
             ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2.5; ctx.strokeRect(cw * 0.76, ch * 0.14, cw * 0.20, ch * 0.18);
             ctx.fillStyle = '#fde047'; ctx.font = 'bold 8.5px Cairo'; ctx.textAlign = 'center';
-            ctx.fillText(lesson.title, cw * 0.86, ch * 0.20);
-            ctx.fillStyle = '#ffffff'; ctx.fillText(lesson.eq1, cw * 0.86, ch * 0.28);
+            ctx.fillText(lesson.title, cw * 0.86, ch * 0.20, cw * 0.18);
+            ctx.fillStyle = '#ffffff'; ctx.fillText(lesson.eq1, cw * 0.86, ch * 0.28, cw * 0.18);
             drawHuman(ctx, cw * 0.73, ch * 0.44, 0.75, { name: 'أ. ' + FAMILY.father, isGalabeya: true, shirtColor: '#d97706', beard: true, pose: 'teach' });
             drawHuman(ctx, cw * 0.86, ch * 0.45, 0.56, { name: 'طالب', shirtColor: '#0284c7', pose: 'study' });
         } else {
@@ -2876,9 +2866,7 @@ function gameLoop(ts) {
     }
     AudioEngine.ambientChirp(ts, state.timeMinutes >= 360 && state.timeMinutes < 1100, state.activeScene);
 
-    if (use3D && typeof Engine3D !== 'undefined') {
-        Engine3D.render(state, activeActivity, frame);
-    } else if (ctx) {
+    if (ctx) {
         clickableChars = [];
         if (state.activeScene === 'street')       renderStreetScene();
         else if (state.activeScene === 'house')   renderHouseInteriorScene();
@@ -2901,9 +2889,7 @@ function gameLoop(ts) {
 window.addEventListener('resize', resizeCanvas);
 window.addEventListener('DOMContentLoaded', () => {
     loadState();
-    // Crisp, Expressive Illustrated 2D Vector Canvas (fast & sharp on all phones!)
-    use3D = false;
-    ctx = canvas.getContext('2d');
+    ctx = canvas.getContext('2d', { alpha: false });
     resizeCanvas();
     setGameSpeed(state.speed || 1);
     switchScene(state.activeScene || 'street');

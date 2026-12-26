@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>عالم العياط الكامل — بيت العيلة والمزرعة (رسومات 2D HD + صوت 8D 12.0)</title>
+    <title>عالم العياط الكامل — نسخة خفيفة للموبايل 2D (v13.0)</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2392400e'/><path d='M12 34L32 16l20 18v18H12z' fill='%23fef3c7'/><rect x='26' y='36' width='12' height='16' rx='3' fill='%2378350f'/></svg>">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=12.0">
+    <link rel="stylesheet" href="style.css?v=13.0">
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -129,22 +129,22 @@
             </div>
         </div>
 
-        <!-- INTERACTIVE 60FPS 3D ULTRA HD WEBGL VIEWPORT -->
+        <!-- INTERACTIVE LIGHTWEIGHT 2D CANVAS VIEWPORT -->
         <div id="canvas-container">
             <canvas id="gameCanvas"></canvas>
 
             <!-- Top-Right Scene Indicator -->
-            <div class="absolute top-2.5 right-2.5 bg-stone-950/82 backdrop-blur-sm text-amber-100 px-3 py-1 rounded-full text-xs font-bold pointer-events-none border border-white/15 shadow-lg" id="canvas-scene-label">
+            <div class="absolute top-2.5 right-2.5 bg-stone-950/90 text-amber-100 px-3 py-1 rounded-full text-xs font-bold pointer-events-none border border-white/15 shadow" id="canvas-scene-label">
                 الشارع وبيت العيلة — مركز العياط
             </div>
 
             <!-- Current Outfit & Seasonal Layer Badge (Top-Left) -->
-            <div class="absolute top-2.5 left-2.5 bg-stone-950/82 backdrop-blur-sm text-pink-200 px-3 py-1 rounded-full text-[11px] font-bold pointer-events-none border border-white/15 shadow-lg" id="canvas-outfit-label">
+            <div class="absolute top-2.5 left-2.5 bg-stone-950/90 text-pink-200 px-3 py-1 rounded-full text-[11px] font-bold pointer-events-none border border-white/15 shadow" id="canvas-outfit-label">
                 👗 الطقم: كحلي وبيج (حجاب وبنطلون فضفاض)
             </div>
 
             <!-- Character Zoom Close-up Indicator & Reset Button -->
-            <div id="zoom-banner" class="hidden absolute top-12 left-1/2 -translate-x-1/2 bg-stone-950/92 text-amber-100 px-3.5 py-1.5 rounded-2xl text-xs font-bold shadow-2xl border border-amber-400/60 flex items-center gap-2.5 max-w-[92%]">
+            <div id="zoom-banner" class="hidden absolute top-12 left-1/2 -translate-x-1/2 bg-stone-950/90 text-amber-100 px-3.5 py-1.5 rounded-2xl text-xs font-bold shadow-2xl border border-amber-400/60 flex items-center gap-2.5 max-w-[92%]">
                 <span id="zoom-banner-text">🔍 تقريب على حبيبه مجدي</span>
                 <button onclick="resetCameraZoom()" class="bg-amber-400 text-stone-950 px-2.5 py-0.5 rounded-lg text-[11px] font-black shrink-0">↩️ رجوع</button>
             </div>
@@ -372,6 +372,6 @@
         </div>
     </div>
 
-    <script src="game.js?v=12.0"></script>
+    <script src="game.js?v=13.0"></script>
 </body>
 </html>
