@@ -172,11 +172,36 @@ const AYYAT_OUTINGS = [
 ];
 
 const SKINCARE_STEPS = [
-    { id: 'cleanser',    name: '1. غسول لطيف',      desc: 'تنظيف عميق ونضارة' },
-    { id: 'serum',       name: '2. سيروم مغذي',     desc: 'إشراقة وحيوية للبشرة' },
-    { id: 'moisturizer', name: '3. مرطب ليلي',      desc: 'ترطيب ناعم قبل النوم' },
-    { id: 'mask',        name: '4. ماسك الاسترخاء', desc: 'هدوء ومزاج رائع لليوم التالي' }
+    { id: 'cleanser',    name: '1. غسول طبيعي لطيف',  desc: 'تنظيف صحي بدون أي ميك أب' },
+    { id: 'rosewater',   name: '2. ماء ورد طبيعي',    desc: 'انتعاش ونضارة طبيعية' },
+    { id: 'moisturizer', name: '3. مرطب طبيعي خفيف',  desc: 'ترطيب ناعم قبل النوم' },
+    { id: 'mask',        name: '4. ماسك عسل وزبادي',  desc: 'راحة ومزاج حلو لبكرة' }
 ];
+
+const SEASONS = {
+    winter: { id: 'winter', name: '❄️ الشتاء',  months: [11, 0, 1],  wear: 'بالطو شتوي دافئ وشال صوف', prep: 'تجهيز سحلب وحمص الشام وبطاطين الشتاء', rainChance: 0.55 },
+    spring: { id: 'spring', name: '🌸 الربيع',  months: [2, 3, 4],   wear: 'لبس ربيعي خفيف وألوان مبهجة', prep: 'تنظيف الربيع وتجهيز الزهور والزرع', rainChance: 0.15 },
+    summer: { id: 'summer', name: '☀️ الصيف',   months: [5, 6, 7],   wear: 'لبس صيفي قطني بارد ومريح', prep: 'تشغيل التكييف وبطيخ وعصائر فريش ساقعة', rainChance: 0.03 },
+    autumn: { id: 'autumn', name: '🍂 الخريف',  months: [8, 9, 10],  wear: 'كارديجان خريفي وشال خفيف', prep: 'تجهيز لبس المدارس لمصطفى وعبد الرحمن وعمر وسلمى', rainChance: 0.25 }
+};
+
+const MIHRAB_TOOLS = [
+    { id: 'm1', name: 'أداة محراب لتنظيم الوقت والعبادة',    cost: 0,    daily: 180, desc: 'أول أداة رقمية أطلقها يوسف بنجاح' },
+    { id: 'm2', name: 'محراب AI لتلخيص المحاضرات والأبحاث',   cost: 650,  daily: 260, desc: 'تساعد طلاب جامعة القاهرة والباحثين' },
+    { id: 'm3', name: 'منصة محراب للمدرسين (لعيون مستر مجدي)', cost: 900,  daily: 340, desc: 'تجهيز امتحانات ومراجعات الرياضيات آلياً' },
+    { id: 'm4', name: 'محراب الذكية لإدارة المزارع والري',    cost: 1300, daily: 450, desc: 'أداة ذكاء اصطناعي لمزارع العياط ومصر' }
+];
+
+// Compact index of all 114 Surahs for the Mosque Imam recitation display
+const SURAH_GROUPS = [
+    'الفاتحة,البقرة,آل عمران,النساء,المائدة,الأنعام,الأعراف,الأنفال,التوبة,يونس,هود,يوسف,الرعد,إبراهيم,الحجر,النحل,الإسراء,الكهف,مريم,طه',
+    'الأنبياء,الحج,المؤمنون,النور,الفرقان,الشعراء,النمل,القصص,العنكبوت,الروم,لقمان,السجدة,الأحزاب,سبأ,فاطر,يس,الصافات,ص,الزمر,غافر',
+    'فصلت,الشورى,الزخرف,الدخان,الجاثية,الأحقاف,محمد,الفتح,الحجرات,ق,الذاريات,الطور,النجم,القمر,الرحمن,الواقعة,الحديد,المجادلة,الحشر,الممتحنة',
+    'الصف,الجمعة,المنافقون,التغابن,الطلاق,التحريم,الملك,القلم,الحاقة,المعارج,نوح,الجن,المزمل,المدثر,القيامة,الإنسان,المرسلات,النبأ,النازعات,عبس',
+    'التكوير,الانفطار,المطففين,الانشقاق,البروج,الطارق,الأعلى,الغاشية,الفجر,البلد,الشمس,الليل,الضحى,الشرح,التين,العلق,القدر,البينة,الزلزلة,العاديات',
+    'القارعة,التكاثر,العصر,الهمزة,الفيل,قريش,الماعون,الكوثر,الكافرون,النصر,المسد,الإخلاص,الفلق,الناس'
+];
+const ALL_114_SURAHS = SURAH_GROUPS.join(',').split(',');
 
 const EGYPTIAN_DISHES = [
     'كشري مصري', 'محشي ورق عنب', 'محشي كرنب', 'ملوخية بالأرانب', 'فتة باللحمة', 'مسقعة بالبشاميل',
@@ -381,6 +406,16 @@ const DEFAULT_STATE = {
     skincareDoneToday: false,
     skincareBonusNextDay: false,
 
+    // Mosque, Mihrab Company, Kids School & 4 Seasons
+    mosqueImam: 'magdy', // 'magdy' | 'yusuf'
+    currentSurahIdx: 17, // Starts at سورة الكهف (index 17)
+    mosqueWorshippers: 62,
+    mihrabOwned: ['m1'],
+    mihrabCollectedToday: false,
+    visitedMihrabToday: false,
+    kidsDroppedAtSchoolToday: false,
+    seasonPrepDone: false,
+
     // Daily Flags
     outingDoneToday: false,
     cookedDish: null,
@@ -492,6 +527,21 @@ function setGameSpeed(spd) {
 }
 function skipEntireDay() { AudioEngine.click(); startNewDay(true); }
 
+function getCurrentSeason() {
+    const m = state.month;
+    if (SEASONS.winter.months.includes(m)) return SEASONS.winter;
+    if (SEASONS.spring.months.includes(m)) return SEASONS.spring;
+    if (SEASONS.summer.months.includes(m)) return SEASONS.summer;
+    return SEASONS.autumn;
+}
+function getCurrentSurah() {
+    const idx = ((state.currentSurahIdx || 0) % ALL_114_SURAHS.length + ALL_114_SURAHS.length) % ALL_114_SURAHS.length;
+    return ALL_114_SURAHS[idx];
+}
+function resetCameraZoom() {
+    if (typeof Engine3D !== 'undefined' && Engine3D.resetZoom) Engine3D.resetZoom();
+}
+
 function startNewDay(wasSkipped = false) {
     if (wasSkipped) {
         let autoInc = 0;
@@ -499,15 +549,30 @@ function startNewDay(wasSkipped = false) {
         if (autoInc > 0) state.money += autoInc;
     }
 
+    const prevSeason = getCurrentSeason().id;
     state.timeMinutes = 285;
     state.totalDays++;
     state.dayIndex = (state.dayIndex + 1) % 7;
     state.dayOfMonth += 10;
     if (state.dayOfMonth > 30) { state.dayOfMonth -= 30; state.month++; if (state.month >= 12) { state.month = 0; state.year++; } }
-    state.weatherIdx = (state.weatherIdx + 1 + Math.floor(Math.random() * (WEATHERS.length - 1))) % WEATHERS.length;
 
-    // Brand new Math Lesson for الأستاذ مجدي شعبان every single day!
+    const season = getCurrentSeason();
+    if (season.id !== prevSeason) {
+        state.seasonPrepDone = false;
+        showToast(`دخل علينا فصل ${season.name}! جهّزي البيت واللبس المناسب للفصل 🌿`);
+    }
+    // Realistic Winter Rain & Seasonal Weather!
+    if (Math.random() < season.rainChance) {
+        state.weatherIdx = 3; // مطر!
+    } else {
+        state.weatherIdx = Math.floor(Math.random() * 3);
+    }
+
+    // Rotate Math Lesson, Mosque Surah & Imam
     state.mathLessonIdx = (state.mathLessonIdx + 1) % DAILY_MATH_LESSONS.length;
+    state.currentSurahIdx = (state.currentSurahIdx + 1) % ALL_114_SURAHS.length;
+    state.mosqueImam = state.totalDays % 2 === 0 ? 'yusuf' : 'magdy';
+    state.mosqueWorshippers = 54 + Math.floor(Math.random() * 24); // 54 - 77 worshippers
 
     state.prayersDone = { fajr: false, dhuhr: false, asr: false, maghrib: false, isha: false };
     state.duhaDone = false; state.qiyamDone = false;
@@ -515,6 +580,8 @@ function startNewDay(wasSkipped = false) {
     state.fatherMassagedToday = false; state.fatherBackAche = Math.random() < 0.36;
     state.fatherMode = (state.dayIndex === 6) ? 'farm' : (state.totalDays % 2 === 0 ? 'school' : 'home_math');
     state.visitedSchoolToday = false;
+    state.mihrabCollectedToday = false; state.visitedMihrabToday = false;
+    state.kidsDroppedAtSchoolToday = false;
     state.sweetWordsGivenToday = false;
     state.coffeeServedToday = false; state.coffeeRequestedToday = false;
     state.skincareStepsDone = []; state.skincareDoneToday = false;
@@ -825,7 +892,8 @@ function checkAcademicMilestones() {
    ========================================================================= */
 function switchScene(scene) {
     state.activeScene = scene;
-    ['street', 'house', 'farm', 'school', 'travel', 'uni', 'worship', 'outing'].forEach(sc => {
+    resetCameraZoom();
+    ['street', 'house', 'mihrab', 'mosque', 'farm', 'school', 'travel', 'uni', 'worship', 'outing'].forEach(sc => {
         const btn = document.getElementById(`scene-btn-${sc}`);
         if (btn) btn.classList.toggle('active', sc === scene);
     });
@@ -835,9 +903,11 @@ function switchScene(scene) {
 function setUniSubView(sub) { state.uniSubView = sub; AudioEngine.click(); updateUI(); }
 
 function updateUI() {
-    const rank = getCareerRank(), outfit = getOutfit();
+    const rank = getCareerRank(), outfit = getOutfit(), season = getCurrentSeason();
     document.getElementById('hud-rank-badge').textContent = rank.short;
     document.getElementById('hud-heroine-title').textContent = rank.full;
+    const sBadge = document.getElementById('hud-season-badge');
+    if (sBadge) sBadge.textContent = season.name;
     document.getElementById('hud-weather-badge').textContent = WEATHERS[state.weatherIdx].label;
     document.getElementById('hud-phase-badge').textContent = getDayPhaseLabel(state.timeMinutes);
     document.getElementById('hud-date').textContent = `${DAYS_AR[state.dayIndex]}، ${state.dayOfMonth} ${MONTHS_AR[state.month]} ${state.year}`;
@@ -875,15 +945,18 @@ function updateUI() {
     if (backBtn) backBtn.classList.toggle('hidden', !(state.fatherBackAche && !state.fatherMassagedToday));
 
     const catNames = { pants: 'حجاب وبنطلون فضفاض', dress: 'دريس واسع وطرحة', khimar: 'خمار طويل وملحفة' };
-    document.getElementById('canvas-outfit-label').textContent = `👗 ${outfit.name} (${catNames[outfit.cat]})${hasAcademicCoat() ? ' + البالطو الأبيض' : ''}`;
+    document.getElementById('canvas-outfit-label').textContent = `👗 ${outfit.name} (${season.wear})${hasAcademicCoat() ? ' + البالطو الأبيض' : ''}`;
 
     const activeOuting = AYYAT_OUTINGS.find(o => o.id === state.activeOutingId) || AYYAT_OUTINGS[0];
     const lesson = getTodayMathLesson();
+    const imamName = state.mosqueImam === 'yusuf' ? 'يوسف' : 'مستر مجدي شعبان';
     const sceneLabels = {
-        street:  'الشارع وبيت العيلة — مركز العياط',
+        street:  'الشارع وبيت العيلة ومكتب محراب — مركز العياط',
         house:   'داخل بيت العيلة — مجدي شعبان، ماما منى، يوسف، عمر وسلمى',
+        mihrab:  'شركة ومكتب «محراب» للأدوات الرقمية — يوسف',
+        mosque:  `مسجد العياط الكبير (${state.mosqueWorshippers || 62} مصلّياً) — الإمام ${imamName} يقرأ سورة ${getCurrentSurah()}`,
         farm:    'المزرعة الكبيرة — حقول وحيوانات وطيور العياط',
-        school:  `مدرسة أ. مجدي — درس اليوم: ${lesson.title}`,
+        school:  `مدرسة مستر مجدي — درس اليوم: ${lesson.title}`,
         travel:  'طريق السفر — من العياط إلى جامعة القاهرة',
         uni:     state.uniSubView === 'hall' ? 'مدرج جامعة القاهرة الكبير (200 طالب) — مع روضه وساره وحنين ونور' : 'حرم جامعة القاهرة بالقبة ومكتبة شراء المحاضرات',
         worship: 'ركن العبادة الخاص بحبيبه — الضحى، قيام الليل، والسبحة',
@@ -935,30 +1008,72 @@ function renderScenePanel() {
     const panel = document.getElementById('scene-panel-content');
     const title = document.getElementById('panel-title');
     const lesson = getTodayMathLesson();
+    const season = getCurrentSeason();
 
     if (state.activeScene === 'street') {
-        title.textContent = '🏘️ الشارع والعياط — مصطفى وعبد الرحمن، المدرسة، الفسحة، وجامعة القاهرة';
+        title.textContent = `🏘️ الشارع والعياط (${season.name}) — مدرسة مصطفى وعبد الرحمن، مكتب محراب، والمسجد`;
         panel.innerHTML = `
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-2.5">
-                <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 flex flex-col justify-between gap-2">
-                    <div><div class="font-black text-sm text-amber-950">🛍️ مصطفى وعبد الرحمن</div>
-                    <div class="text-xs text-gray-600 mt-0.5">أخواتك الصغيرين يجيبوا طلبات البيت من بقالة العياط.</div></div>
-                    <button onclick="sendSiblingsErrand()" ${state.errandDoneToday ? 'disabled' : ''} class="game-btn bg-amber-600 text-white py-1.5 rounded-xl text-xs font-extrabold">${state.errandDoneToday ? '✅ أحضروا الطلبات اليوم' : 'ابعتيهم البقالة (+10 طاقة)'}</button>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-2.5 flex flex-col justify-between gap-2">
+                    <div><div class="font-black text-xs text-amber-950">🎒 مدرسة مصطفى وعبد الرحمن</div>
+                    <div class="text-[11px] text-gray-600 mt-0.5">يوسف ومستر مجدي يودّوهم المدرسة الصبح ويجيبوا طلبات البيت!</div></div>
+                    <div class="flex gap-1">
+                        <button onclick="dropKidsAtSchool()" ${state.kidsDroppedAtSchoolToday ? 'disabled' : ''} class="game-btn flex-1 bg-teal-600 text-white py-1.5 rounded-xl text-[11px] font-extrabold">${state.kidsDroppedAtSchoolToday ? '✅ وصلوا المدرسة' : 'توصيل للمدرسة'}</button>
+                        <button onclick="sendSiblingsErrand()" ${state.errandDoneToday ? 'disabled' : ''} class="game-btn flex-1 bg-amber-600 text-white py-1.5 rounded-xl text-[11px] font-extrabold">${state.errandDoneToday ? '✅ البقالة' : 'طلبات البقالة'}</button>
+                    </div>
                 </div>
-                <div class="bg-teal-50 border-2 border-teal-200 rounded-2xl p-3 flex flex-col justify-between gap-2">
-                    <div><div class="font-black text-sm text-teal-950">🏫 مدرسة أ. مجدي شعبان</div>
-                    <div class="text-xs text-gray-600 mt-0.5">درس اليوم: <b>${lesson.title}</b></div></div>
-                    <button onclick="switchScene('school')" class="game-btn bg-teal-600 text-white py-1.5 rounded-xl text-xs font-extrabold">زيارة بابا في المدرسة 🏫</button>
+                <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-2.5 flex flex-col justify-between gap-2">
+                    <div><div class="font-black text-xs text-indigo-950">💻 مكتب «محراب» جنب البيت</div>
+                    <div class="text-[11px] text-gray-600 mt-0.5">عدّي على يوسف في شركته للأدوات الرقمية وخديله قهوة!</div></div>
+                    <button onclick="switchScene('mihrab')" class="game-btn bg-indigo-600 text-white py-1.5 rounded-xl text-xs font-extrabold">ادخلي مكتب محراب 💻</button>
                 </div>
-                <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-3 flex flex-col justify-between gap-2">
-                    <div><div class="font-black text-sm text-rose-950">🚗 فسحة مع يوسف</div>
-                    <div class="text-xs text-gray-600 mt-0.5">اختاري من 15 مكاناً واقعياً في العياط لكل مكان تصميمه الخاص!</div></div>
-                    <button onclick="openOutingModal()" class="game-btn bg-rose-600 text-white py-1.5 rounded-xl text-xs font-extrabold">اختاري مكان الفسحة (15) 🚗</button>
+                <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-2.5 flex flex-col justify-between gap-2">
+                    <div><div class="font-black text-xs text-emerald-950">🕌 المسجد الكبير بالعياط</div>
+                    <div class="text-[11px] text-gray-600 mt-0.5">ابعتي كل اللي في البيت يصلوا جماعة وسط +60 مصلّي!</div></div>
+                    <button onclick="sendFamilyToMosque()" class="game-btn bg-emerald-700 text-white py-1.5 rounded-xl text-xs font-extrabold">إرسال العيلة للمسجد 🕌</button>
                 </div>
-                <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-3 flex flex-col justify-between gap-2">
-                    <div><div class="font-black text-sm text-indigo-950">🚌 السفر لجامعة القاهرة</div>
-                    <div class="text-xs text-gray-600 mt-0.5">اختاري طقمكِ المحتشم وانطلقي لمدرج الـ 200 طالب.</div></div>
-                    <button onclick="prepareOutingForUni()" class="game-btn bg-indigo-600 text-white py-1.5 rounded-xl text-xs font-extrabold">👗 اختاري لبسك وسافري 🚌</button>
+                <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-2.5 flex flex-col justify-between gap-2">
+                    <div><div class="font-black text-xs text-sky-950">${season.name} — استعدادات الفصل</div>
+                    <div class="text-[11px] text-gray-600 mt-0.5">${season.prep}</div></div>
+                    <button onclick="doSeasonPrep()" ${state.seasonPrepDone ? 'disabled' : ''} class="game-btn bg-sky-600 text-white py-1.5 rounded-xl text-xs font-extrabold">${state.seasonPrepDone ? '✅ البيت جاهز للفصل' : 'تنفيذ استعدادات الفصل ✨'}</button>
+                </div>
+            </div>`;
+    } else if (state.activeScene === 'mihrab') {
+        title.textContent = '💻 شركة ومكتب «محراب» للأدوات الرقمية — يوسف (بجوار البيت الكبير)';
+        const owned = state.mihrabOwned || ['m1'];
+        const toolsHtml = MIHRAB_TOOLS.map(tl => {
+            const has = owned.includes(tl.id);
+            return `<div class="bg-indigo-50/75 border ${has ? 'border-emerald-400' : 'border-indigo-200'} rounded-xl p-2 flex items-center justify-between gap-2">
+                <div><div class="font-extrabold text-xs text-indigo-950">${tl.name}</div><div class="text-[11px] text-gray-600">${tl.desc} (${tl.daily} ج.م/يوم)</div></div>
+                ${has ? `<span class="text-[11px] font-black text-emerald-700 bg-emerald-100 px-2 py-1 rounded-lg shrink-0">✅ متاح للبيع</span>` : `<button onclick="launchMihrabTool('${tl.id}')" class="game-btn bg-indigo-600 text-white px-2.5 py-1 rounded-lg text-xs font-extrabold shrink-0">إطلاق (${tl.cost} ج.م)</button>`}
+            </div>`;
+        }).join('');
+        panel.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 bg-slate-900 text-white rounded-2xl p-3">
+                <div><div class="font-black text-sm text-sky-300">شركة محراب — أدوات يوسف الرقمية والذكاء الاصطناعي</div>
+                <div class="text-xs text-slate-300 mt-0.5">حبيبه عدّت على يوسف في المكتب تباركله وتجيبله فنجان قهوة مظبوط!</div></div>
+                <div class="flex flex-wrap gap-1.5">
+                    <button onclick="visitYusufAtMihrab()" ${state.visitedMihrabToday ? 'disabled' : ''} class="game-btn bg-amber-500 text-stone-950 px-3 py-1.5 rounded-xl text-xs font-black">${state.visitedMihrabToday ? '✅ عدّيتِ عليه اليوم' : '☕ قدمي ليوسف قهوة في المكتب'}</button>
+                    <button onclick="collectMihrabSales()" ${state.mihrabCollectedToday ? 'disabled' : ''} class="game-btn bg-emerald-500 text-stone-950 px-3 py-1.5 rounded-xl text-xs font-black">${state.mihrabCollectedToday ? '✅ تم تحصيل المبيعات' : '💰 تحصيل مبيعات أدوات محراب'}</button>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${toolsHtml}</div>`;
+    } else if (state.activeScene === 'mosque') {
+        const imamName = state.mosqueImam === 'yusuf' ? 'يوسف' : 'مستر مجدي شعبان';
+        const surahIdx = ((state.currentSurahIdx || 0) % ALL_114_SURAHS.length + ALL_114_SURAHS.length) % ALL_114_SURAHS.length;
+        const surahName = ALL_114_SURAHS[surahIdx];
+        title.textContent = `🕌 مسجد العياط الكبير (${state.mosqueWorshippers || 62} مصلّياً) — الإمام: ${imamName} يقرأ سورة ${surahName} (${surahIdx + 1}/114)`;
+        const surahOptions = ALL_114_SURAHS.map((s, i) => `<option value="${i}" ${i === surahIdx ? 'selected' : ''}>${i + 1}. سورة ${s}</option>`).join('');
+        panel.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-3">
+                <div>
+                    <div class="font-black text-sm text-emerald-950">البيت كله في المسجد وسط ${state.mosqueWorshippers || 62} مصلّي!</div>
+                    <div class="text-xs text-emerald-800 mt-0.5">الإمام الآن: <b>${imamName}</b> — يقرأ <b>سورة ${surahName}</b> (رقم ${surahIdx + 1} من 114 سورة)</div>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <select onchange="selectMosqueSurah(this.value)" class="border-2 border-emerald-400 rounded-xl px-2.5 py-1.5 text-xs font-extrabold bg-white text-emerald-950">${surahOptions}</select>
+                    <button onclick="switchMosqueImam()" class="game-btn bg-teal-700 text-white px-3 py-1.5 rounded-xl text-xs font-extrabold">🔄 تبديل الإمام (مجدي / يوسف)</button>
+                    <button onclick="sendFamilyToMosque()" class="game-btn bg-emerald-600 text-white px-3.5 py-1.5 rounded-xl text-xs font-extrabold">🕌 إقامة صلاة الجماعة الآن</button>
                 </div>
             </div>`;
     } else if (state.activeScene === 'house') {
@@ -1033,6 +1148,97 @@ function renderScenePanel() {
    7. GAMEPLAY ACTIONS
    ========================================================================= */
 function setActivity(type, duration = 260, label = '') { activeActivity = { type, timer: duration, maxTimer: duration, label }; }
+
+// Mosque Actions (60+ Worshippers, Magdy & Yusuf as Imam, All 114 Surahs)
+function sendFamilyToMosque() {
+    state.baraka = Math.min(100, state.baraka + 14);
+    state.happiness = Math.min(100, state.happiness + 8);
+    setActivity('mosque_pray', 320);
+    switchScene('mosque');
+    AudioEngine.prayer();
+    const imam = state.mosqueImam === 'yusuf' ? 'يوسف' : 'مستر مجدي شعبان';
+    showToast(`البيت كله راح المسجد! الإمام ${imam} بيقرأ سورة ${getCurrentSurah()} وسط ${state.mosqueWorshippers || 62} مصلّي 🕌✨`);
+    addLog(`صلاة جماعة لكل أهل البيت في مسجد العياط بإمامة ${imam} (سورة ${getCurrentSurah()}).`);
+    updateUI();
+}
+function switchMosqueImam() {
+    state.mosqueImam = state.mosqueImam === 'yusuf' ? 'magdy' : 'yusuf';
+    AudioEngine.click();
+    showToast(`الإمام دلوقتي: ${state.mosqueImam === 'yusuf' ? 'يوسف' : 'مستر مجدي شعبان'} 🕌`);
+    updateUI();
+}
+function selectMosqueSurah(idx) {
+    state.currentSurahIdx = parseInt(idx, 10) || 0;
+    AudioEngine.prayer();
+    const imam = state.mosqueImam === 'yusuf' ? 'يوسف' : 'مستر مجدي شعبان';
+    showToast(`${imam} بيقرأ الآن سورة ${getCurrentSurah()} 📖✨`);
+    updateUI();
+}
+
+// Yusuf's "Mihrab" Digital Tools Company Actions
+function visitYusufAtMihrab() {
+    if (state.visitedMihrabToday) return;
+    state.visitedMihrabToday = true;
+    state.happiness = Math.min(100, state.happiness + 12);
+    state.baraka = Math.min(100, state.baraka + 5);
+    AudioEngine.love();
+    showToast('يوسف فرح أوي لما عدّيتِ عليه في مكتب محراب بالقهوة وقالك: "إنتِ وش السعد على الشركة!" ☕❤️');
+    addLog('زيارة حبيبه ليوسف في مكتب شركة محراب للأدوات الرقمية.');
+    updateUI();
+}
+function collectMihrabSales() {
+    if (state.mihrabCollectedToday) return;
+    const owned = state.mihrabOwned || ['m1'];
+    let tot = 0;
+    MIHRAB_TOOLS.forEach(t => { if (owned.includes(t.id)) tot += t.daily; });
+    state.money += tot;
+    state.exp += 6;
+    state.mihrabCollectedToday = true;
+    AudioEngine.coin();
+    showToast(`أرباح مبيعات أدوات شركة «محراب» الرقمية النهاردة: +${tot} ج.م 💻💰`);
+    addLog(`تحصيل أرباح شركة محراب للأدوات الرقمية (+${tot} ج.م).`);
+    updateUI();
+}
+function launchMihrabTool(id) {
+    const tl = MIHRAB_TOOLS.find(x => x.id === id);
+    if (!tl) return;
+    if (!Array.isArray(state.mihrabOwned)) state.mihrabOwned = ['m1'];
+    if (state.mihrabOwned.includes(id)) return;
+    if (state.money < tl.cost) return showToast('الرصيد لسه مش كفاية لإطلاق الأداة دي في محراب!');
+    state.money -= tl.cost;
+    state.mihrabOwned.push(id);
+    state.exp += 12;
+    state.happiness = Math.min(100, state.happiness + 10);
+    AudioEngine.celebrate();
+    showToast(`مبروك ليوسف! أطلق "${tl.name}" في شركة محراب! 🚀💻`);
+    addLog(`إطلاق أداة رقمية جديدة في شركة محراب: ${tl.name}.`);
+    updateUI();
+}
+
+// Kids School Drop-off (مصطفى وعبد الرحمن مع يوسف ومستر مجدي)
+function dropKidsAtSchool() {
+    if (state.kidsDroppedAtSchoolToday) return;
+    state.kidsDroppedAtSchoolToday = true;
+    state.happiness = Math.min(100, state.happiness + 10);
+    state.baraka = Math.min(100, state.baraka + 6);
+    AudioEngine.celebrate();
+    showToast('يوسف ومستر مجدي وصلوا مصطفى وعبد الرحمن مدرستهم الصبح بدري وهما مبسوطين! 🎒🏫');
+    addLog('توصيل مصطفى وعبد الرحمن لمدرستهم مع يوسف ومستر مجدي.');
+    updateUI();
+}
+
+// 4 Seasons Preparation
+function doSeasonPrep() {
+    if (state.seasonPrepDone) return;
+    const s = getCurrentSeason();
+    state.seasonPrepDone = true;
+    state.happiness = Math.min(100, state.happiness + 12);
+    state.energy = Math.min(100, state.energy + 15);
+    AudioEngine.celebrate();
+    showToast(`جهّزتِ البيت لفصل ${s.name}: ${s.prep}! ✨`);
+    addLog(`تجهيزات فصل ${s.name} في بيت العيلة.`);
+    updateUI();
+}
 
 function remindFatherBpMed() {
     if (state.fatherBpMedDone) return;
