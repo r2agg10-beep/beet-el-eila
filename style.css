@@ -213,9 +213,9 @@ canvas#gameCanvas {
     }
     #canvas-scene-label,
     #canvas-outfit-label {
-        font-size: 0.62rem !important;
-        padding: 0.2rem 0.5rem !important;
-        max-width: 48%;
+        font-size: 0.60rem !important;
+        padding: 0.18rem 0.45rem !important;
+        max-width: 45%;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;

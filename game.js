@@ -559,6 +559,8 @@ function getCurrentSurah() {
 }
 function resetCameraZoom() {
     if (typeof Engine3D !== 'undefined' && Engine3D.resetZoom) Engine3D.resetZoom();
+    const zb = document.getElementById('zoom-banner');
+    if (zb) zb.classList.add('hidden');
 }
 
 function startNewDay(wasSkipped = false) {
@@ -934,8 +936,8 @@ function updateUI() {
         if (hb) hb.classList.toggle('active', h === curHero);
     });
     const qBtnEl = document.getElementById('btn-quality');
-    if (qBtnEl && typeof Engine3D !== 'undefined' && Engine3D.getQualityMode) {
-        qBtnEl.textContent = Engine3D.getQualityMode() === 'high' ? '✨ عالي' : '📱 متوازن';
+    if (qBtnEl) {
+        qBtnEl.textContent = qualityMode2D === 'high' ? '🎨 HD' : '📱 خفيف';
     }
     const s8dBtn = document.getElementById('btn-8d');
     if (s8dBtn) s8dBtn.textContent = AudioEngine.enabled8D ? '🎧 8D' : '🔊 عادي';
@@ -1250,11 +1252,10 @@ function toggle8DAudio() {
     updateUI();
 }
 function toggleGraphicsQuality() {
-    if (typeof Engine3D === 'undefined' || !Engine3D.setQualityMode) return;
-    const next = Engine3D.getQualityMode() === 'balanced' ? 'high' : 'balanced';
-    Engine3D.setQualityMode(next);
+    qualityMode2D = qualityMode2D === 'balanced' ? 'high' : 'balanced';
+    resizeCanvas();
     AudioEngine.click();
-    showToast(next === 'balanced' ? '📱 وضع متوازن وخفيف للموبايل (60fps سلس!)' : '✨ وضع دقة عالية للكمبيوتر والأجهزة القوية');
+    showToast(qualityMode2D === 'balanced' ? '📱 وضع خفيف وسلس للموبايل (60fps!)' : '🎨 وضع رسومات HD عالية الحدة');
     updateUI();
 }
 
@@ -1690,6 +1691,13 @@ const canvas = document.getElementById('gameCanvas');
 let ctx = null;
 let use3D = false;
 let cw = 900, ch = 440, dpr = 1, frame = 0, lastClockTick = 0;
+let clickableChars = [];
+let qualityMode2D = (window.innerWidth <= 820) ? 'balanced' : 'high';
+const EMO_AR_2D = {
+    happy: 'مبسوطة ومبتسمة 😊', joy: 'طايرة من الفرحة 😄', love: 'مودة وحب ❤️',
+    angry: 'متعصب شوية 😠', sad: 'حزينة شوية 😔', annoyed: 'متضايقة شوية 😒',
+    bored: 'زهقان وملل 🥱', scared: 'مرعوبة 😱', focused: 'تركيز عالي 🧐'
+};
 
 function resizeCanvas() {
     if (use3D && typeof Engine3D !== 'undefined') {
@@ -1698,18 +1706,35 @@ function resizeCanvas() {
     }
     if (!ctx) return;
     const r = canvas.parentElement.getBoundingClientRect();
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const maxDpr = qualityMode2D === 'balanced' ? 1.5 : 2;
+    dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
     cw = Math.max(320, r.width); ch = Math.max(280, r.height);
     canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
 canvas.addEventListener('click', (e) => {
-    if (use3D) return; // Handled by 3D Raycaster in engine3d.js
+    if (use3D) return;
     AudioEngine.init();
     const r = canvas.getBoundingClientRect();
-    const mx = (e.clientX - r.left) / cw, my = (e.clientY - r.top) / ch;
-    if (state.activeScene === 'street' && state.strayAnimal && !state.strayAnimal.fleeing && Math.hypot(mx - state.strayAnimal.x, my - 0.80) < 0.09) { shooStrayAnimal(); return; }
+    const px = e.clientX - r.left, py = e.clientY - r.top;
+    const mx = px / cw, my = py / ch;
+    // Check character click first (shows emotion & dialogue quote!)
+    for (let i = clickableChars.length - 1; i >= 0; i--) {
+        const chObj = clickableChars[i];
+        if (Math.hypot(px - chObj.x, py - chObj.y) <= chObj.r) {
+            const emoText = EMO_AR_2D[chObj.emotion] || 'مبسوطة 😊';
+            const zb = document.getElementById('zoom-banner'), zt = document.getElementById('zoom-banner-text');
+            if (zb && zt) { zt.textContent = `👤 ${chObj.name} (${emoText})`; zb.classList.remove('hidden'); }
+            if (chObj.quote) showToast(`${chObj.name}: "${chObj.quote}"`);
+            AudioEngine.click();
+            return;
+        }
+    }
+    if (state.activeScene === 'street') {
+        if (state.strayAnimal && !state.strayAnimal.fleeing && Math.hypot(mx - state.strayAnimal.x, my - 0.80) < 0.09) { shooStrayAnimal(); return; }
+        if (mx >= 0.02 && mx <= 0.21 && my >= 0.30 && my <= 0.66) { switchScene('mihrab'); return; }
+    }
     if (state.activeScene === 'house') {
         if (mx >= 0.25 && mx <= 0.45 && my <= 0.50) { switchScene('worship'); return; }
         if (mx < 0.25 && my <= 0.50) { openKitchenModal(); return; }
@@ -1948,100 +1973,163 @@ function drawHuman(c, x, y, scale, opts = {}) {
         c.fillStyle = '#eab308'; c.fillRect(-10 + sw * 1.4, -3, 12, 5);
     }
 
-    // Neck & Realistic Shaded Face
-    c.fillStyle = '#e8b690'; c.fillRect(-2.4, -45, 4.8, 5);
-    const skinGrad = c.createRadialGradient(-2, -54, 1, 0, -51, 10.5);
-    skinGrad.addColorStop(0, '#fde2c8'); skinGrad.addColorStop(1, '#ecc09a');
+    // Neck & Larger, Crystal-Clear Drawn Natural Face (NEVER blank or washed out!)
+    if (c === ctx && opts.name) {
+        clickableChars.push({ x, y: y - 34 * scale, r: 28 * scale, name: opts.name, emotion: opts.emotion || (pose === 'scared' ? 'scared' : 'happy'), quote: opts.quote || '' });
+    }
+    const emo = opts.emotion || (pose === 'scared' ? 'scared' : (opts.isHeroine && state.coupleQuarrel ? 'annoyed' : 'happy'));
+    c.fillStyle = '#e5b28a'; c.fillRect(-3.0, -46, 6.0, 6);
+    const skinGrad = c.createRadialGradient(-2, -57, 2, 0, -54, 13);
+    skinGrad.addColorStop(0, isFemale ? '#fde0c5' : '#f4cca6');
+    skinGrad.addColorStop(0.75, isFemale ? '#efc19a' : '#e3b286');
+    skinGrad.addColorStop(1, '#d39a6f');
     c.fillStyle = skinGrad;
-    c.beginPath(); c.ellipse(0, -51.5, 9.2, 9.8, 0, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.ellipse(0, -55, 11.4, 12.2, 0, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = 'rgba(110, 68, 40, 0.38)'; c.lineWidth = 1.0; c.stroke();
 
-    // Layered Realistic Hijab / Khimar (or Styled Male Hair + Beard)
+    // Layered Realistic Hijab / Khimar (or Styled Male Hair + Ears + Beard)
     if (hijabCol) {
-        // Outer flowing Hijab / Khimar drape
         c.fillStyle = hijabCol;
         c.beginPath();
-        c.arc(0, -52.5, 11.8, Math.PI * 0.78, Math.PI * 2.22);
+        c.arc(0, -55.8, 14.2, Math.PI * 0.78, Math.PI * 2.22);
         if (isKhimar) {
-            c.lineTo(17.5, -17); c.quadraticCurveTo(0, -9, -17.5, -17);
+            c.lineTo(18.5, -17); c.quadraticCurveTo(0, -9, -18.5, -17);
         } else {
-            c.lineTo(12.5, -33); c.quadraticCurveTo(0, -28, -12.5, -33);
+            c.lineTo(13.5, -33); c.quadraticCurveTo(0, -28, -13.5, -33);
         }
         c.closePath(); c.fill();
+        c.strokeStyle = 'rgba(0,0,0,0.18)'; c.lineWidth = 0.9; c.stroke();
 
-        // Draped scarf fold over left shoulder (graceful modest look)
         if (!isKhimar) {
             c.fillStyle = hijabCol;
-            c.beginPath(); c.moveTo(-10, -42); c.quadraticCurveTo(-13, -30, -8, -22); c.lineTo(-3, -24); c.quadraticCurveTo(-6, -32, -5, -42); c.closePath(); c.fill();
+            c.beginPath(); c.moveTo(-10.8, -42); c.quadraticCurveTo(-13.8, -30, -8.5, -22); c.lineTo(-3, -24); c.quadraticCurveTo(-6, -32, -5, -42); c.closePath(); c.fill();
             c.strokeStyle = 'rgba(0,0,0,0.14)'; c.lineWidth = 0.8; c.stroke();
         }
-        // Soft Hijab sheen highlight
-        c.strokeStyle = 'rgba(255,255,255,0.28)'; c.lineWidth = 1.2;
-        c.beginPath(); c.arc(0, -52.5, 10.4, Math.PI * 1.15, Math.PI * 1.85); c.stroke();
+        c.strokeStyle = 'rgba(255,255,255,0.32)'; c.lineWidth = 1.3;
+        c.beginPath(); c.arc(0, -55.8, 12.6, Math.PI * 1.15, Math.PI * 1.85); c.stroke();
 
-        // Neat Undercap (بندانه) peeking softly at forehead
+        // Neat Undercap (بندانه)
         c.fillStyle = undercapCol;
-        c.beginPath(); c.ellipse(0, -51.5, 7.1, 7.6, 0, Math.PI * 1.12, Math.PI * 1.88); c.fill();
+        c.beginPath(); c.ellipse(0, -55.2, 9.6, 10.6, 0, Math.PI * 1.08, Math.PI * 1.92); c.fill();
 
-        // Sculpted Face Opening
+        // Clear Sculpted Face Opening (big & bright so eyes/smile read cleanly even on phones!)
         c.fillStyle = skinGrad;
-        c.beginPath(); c.ellipse(0, -50.2, 6.7, 7.2, 0, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.ellipse(0, -53.8, 9.2, 9.8, 0, 0, Math.PI * 2); c.fill();
+        c.strokeStyle = 'rgba(120, 74, 44, 0.35)'; c.lineWidth = 0.9; c.stroke();
     } else {
-        // Structured Male Hair
+        // Subtle Ears
+        c.fillStyle = '#e5b28a';
+        c.beginPath(); c.ellipse(-11.2, -54.5, 2.1, 3.3, 0, 0, Math.PI * 2); c.ellipse(11.2, -54.5, 2.1, 3.3, 0, 0, Math.PI * 2); c.fill();
+        // Crisp Handsome Male Hair
         c.fillStyle = opts.hairColor || '#1c1917';
-        c.beginPath(); c.arc(0, -54.5, 9.8, Math.PI * 0.92, Math.PI * 2.08); c.fill();
-        c.fillRect(-9.2, -55, 2.2, 4.5); c.fillRect(7.0, -55, 2.2, 4.5);
+        c.beginPath(); c.arc(0, -57.5, 11.8, Math.PI * 0.90, Math.PI * 2.10); c.fill();
+        c.fillRect(-11.0, -58.5, 2.6, 5.2); c.fillRect(8.4, -58.5, 2.6, 5.2);
+        // Subtle front wave
+        c.beginPath(); c.ellipse(-2.5, -66.5, 8.2, 3.2, -0.14, 0, Math.PI * 2); c.fill();
         if (opts.beard) {
-            c.fillStyle = opts.beardColor || '#64748b';
-            c.beginPath(); c.arc(0, -47.2, 6.4, 0.05 * Math.PI, 0.95 * Math.PI); c.fill();
+            c.fillStyle = opts.beardColor || '#475569';
+            c.beginPath(); c.arc(0, -49.5, 8.8, 0.04 * Math.PI, 0.96 * Math.PI); c.fill();
+            // Mustache trim
+            c.fillStyle = opts.beardColor || '#334155';
+            c.beginPath(); c.roundRect(-4.6, -50.8, 9.2, 2.0, 1); c.fill();
         }
     }
 
     if (pose === 'skincare') {
-        c.fillStyle = 'rgba(244,114,182,0.40)'; c.beginPath(); c.ellipse(0, -50, 6.2, 6.6, 0, 0, Math.PI * 2); c.fill();
-        c.fillStyle = '#facc15'; const sp = Math.sin(frame * 0.2) * 3;
-        c.beginPath(); c.arc(-13, -55 + sp, 2, 0, Math.PI * 2); c.arc(13, -52 - sp, 2, 0, Math.PI * 2); c.fill();
+        c.fillStyle = 'rgba(167,243,208,0.45)'; c.beginPath(); c.ellipse(0, -53.8, 8.6, 9.2, 0, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#fde047'; const sp = Math.sin(frame * 0.2) * 3;
+        c.beginPath(); c.arc(-15, -59 + sp, 2.2, 0, Math.PI * 2); c.arc(15, -56 - sp, 2.2, 0, Math.PI * 2); c.fill();
     }
 
-    // Expressive Eyebrows, Almond Eyes with Eyelashes & Catchlights (Makes Habiba look truly beautiful!)
-    const blinking = ((frame + Math.floor(seed * 37)) % 180) < 5;
-    // Soft Eyebrows
-    c.strokeStyle = '#451a03'; c.lineWidth = isFemale ? 0.9 : 1.2;
-    c.beginPath();
-    c.moveTo(-4.6, -54.0); c.quadraticCurveTo(-2.8, -54.9, -1.2, -54.1);
-    c.moveTo(1.2, -54.1);  c.quadraticCurveTo(2.8, -54.9, 4.6, -54.0);
-    c.stroke();
+    // CRYSTAL-CLEAR DRAWN FACIAL FEATURES (ZERO MAKEUP on Habiba!)
+    const blinking = ((frame + Math.floor(seed * 37)) % 190) < 6;
+    const eyeY = -54.8, eyeX = 3.8;
 
-    if (blinking && pose !== 'scared') {
-        c.strokeStyle = '#1e293b'; c.lineWidth = 1.2;
-        c.beginPath(); c.moveTo(-4.3, -51.5); c.lineTo(-1.3, -51.5); c.moveTo(1.3, -51.5); c.lineTo(4.3, -51.5); c.stroke();
+    // 1. Crisp Defined Eyebrows matching emotion
+    c.strokeStyle = isFemale ? '#3b1f0e' : '#1c1917';
+    c.lineWidth = isFemale ? 1.45 : 1.9;
+    c.lineCap = 'round';
+    c.beginPath();
+    if (emo === 'angry') {
+        c.moveTo(-6.6, eyeY - 5.2); c.lineTo(-1.4, eyeY - 3.3);
+        c.moveTo(6.6, eyeY - 5.2);  c.lineTo(1.4, eyeY - 3.3);
+    } else if (emo === 'sad') {
+        c.moveTo(-6.4, eyeY - 3.4); c.quadraticCurveTo(-3.8, eyeY - 4.7, -1.4, eyeY - 5.3);
+        c.moveTo(6.4, eyeY - 3.4);  c.quadraticCurveTo(3.8, eyeY - 4.7, 1.4, eyeY - 5.3);
+    } else if (emo === 'annoyed') {
+        c.moveTo(-6.4, eyeY - 4.2); c.lineTo(-1.5, eyeY - 3.8);
+        c.moveTo(1.5, eyeY - 4.0);  c.quadraticCurveTo(4.0, eyeY - 5.8, 6.4, eyeY - 4.3);
+    } else if (emo === 'scared') {
+        c.moveTo(-6.4, eyeY - 4.8); c.quadraticCurveTo(-3.8, eyeY - 7.0, -1.4, eyeY - 5.0);
+        c.moveTo(1.4, eyeY - 5.0);  c.quadraticCurveTo(3.8, eyeY - 7.0, 6.4, eyeY - 4.8);
+    } else if (emo === 'bored') {
+        c.moveTo(-6.4, eyeY - 3.8); c.lineTo(-1.5, eyeY - 3.8);
+        c.moveTo(1.5, eyeY - 3.8);  c.lineTo(6.4, eyeY - 3.8);
     } else {
-        const er = pose === 'scared' ? 1.7 : (isFemale ? 1.45 : 1.25);
-        // Eye white & dark iris
-        c.fillStyle = '#ffffff'; c.beginPath(); c.ellipse(-2.8, -51.5, er + 0.5, er, 0, 0, Math.PI * 2); c.ellipse(2.8, -51.5, er + 0.5, er, 0, 0, Math.PI * 2); c.fill();
-        c.fillStyle = opts.isHeroine ? '#3b1f0b' : '#1e293b';
-        c.beginPath(); c.arc(-2.8, -51.5, er * 0.85, 0, Math.PI * 2); c.arc(2.8, -51.5, er * 0.85, 0, Math.PI * 2); c.fill();
-        // Bright Eye Catchlight (لمعة العين الطبيعية بدون ميك أب)
-        c.fillStyle = '#ffffff';
-        c.beginPath(); c.arc(-3.2, -52.0, 0.5, 0, Math.PI * 2); c.arc(2.4, -52.0, 0.5, 0, Math.PI * 2); c.fill();
+        c.moveTo(-6.6, eyeY - 4.0); c.quadraticCurveTo(-3.9, eyeY - 5.6, -1.3, eyeY - 4.2);
+        c.moveTo(1.3, eyeY - 4.2);  c.quadraticCurveTo(3.9, eyeY - 5.6, 6.6, eyeY - 4.0);
     }
-
-    if (opts.glasses) {
-        c.strokeStyle = '#0f172a'; c.lineWidth = 1.15;
-        c.strokeRect(-5.6, -53.2, 4.6, 3.2); c.strokeRect(1.0, -53.2, 4.6, 3.2);
-        c.beginPath(); c.moveTo(-1, -51.6); c.lineTo(1, -51.6); c.stroke();
-    }
-
-    // Pure Natural Smile (Zero Blush / Zero Lipstick / Zero Makeup)
-    c.strokeStyle = '#8c4e38'; c.lineWidth = 1.15;
-    c.beginPath();
-    if (pose === 'scared') c.arc(0, -46.8, 2.2, 0, Math.PI * 2);
-    else c.arc(0, -48.3, 2.3, 0.14 * Math.PI, 0.86 * Math.PI);
     c.stroke();
+
+    // 2. Large Expressive Natural Eyes (White sclera + Rich Iris + Pupil + Sparkling Catchlight)
+    if (blinking && pose !== 'scared') {
+        c.strokeStyle = '#1e130c'; c.lineWidth = 1.65;
+        c.beginPath(); c.moveTo(-6.1, eyeY); c.quadraticCurveTo(-3.8, eyeY + 1.4, -1.5, eyeY);
+        c.moveTo(1.5, eyeY); c.quadraticCurveTo(3.8, eyeY + 1.4, 6.1, eyeY); c.stroke();
+    } else {
+        const erX = 2.65, erY = emo === 'scared' ? 2.85 : (emo === 'bored' ? 1.4 : (emo === 'annoyed' ? 1.75 : (isFemale ? 2.25 : 1.95)));
+        c.fillStyle = '#ffffff';
+        c.beginPath(); c.ellipse(-eyeX, eyeY, erX, erY, 0, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.ellipse(eyeX, eyeY, erX, erY, 0, 0, Math.PI * 2); c.fill();
+        c.strokeStyle = '#2d190e'; c.lineWidth = 1.05;
+        c.beginPath(); c.ellipse(-eyeX, eyeY, erX, erY, 0, Math.PI * 1.05, Math.PI * 1.95); c.stroke();
+        c.beginPath(); c.ellipse(eyeX, eyeY, erX, erY, 0, Math.PI * 1.05, Math.PI * 1.95); c.stroke();
+
+        // Warm Honey-Brown Iris (clearly visible!)
+        const irR = Math.min(1.85, erY * 0.85);
+        c.fillStyle = opts.isHeroine ? '#4a2511' : '#2a1810';
+        c.beginPath(); c.arc(-eyeX, eyeY, irR, 0, Math.PI * 2); c.arc(eyeX, eyeY, irR, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#090b10';
+        c.beginPath(); c.arc(-eyeX, eyeY, irR * 0.55, 0, Math.PI * 2); c.arc(eyeX, eyeY, irR * 0.55, 0, Math.PI * 2); c.fill();
+        // Crisp Natural Catchlights
+        c.fillStyle = '#ffffff';
+        c.beginPath(); c.arc(-eyeX - 0.65, eyeY - 0.65, 0.72, 0, Math.PI * 2); c.arc(eyeX - 0.65, eyeY - 0.65, 0.72, 0, Math.PI * 2); c.fill();
+    }
+
+    // 3. Sleek Glasses (Yusuf / Dr. Hani)
+    if (opts.glasses) {
+        c.fillStyle = 'rgba(186,230,253,0.18)';
+        c.strokeStyle = '#0f172a'; c.lineWidth = 1.45;
+        c.beginPath(); c.roundRect(-7.2, eyeY - 2.6, 5.9, 4.6, 1.2); c.fill(); c.stroke();
+        c.beginPath(); c.roundRect(1.3, eyeY - 2.6, 5.9, 4.6, 1.2); c.fill(); c.stroke();
+        c.beginPath(); c.moveTo(-1.3, eyeY - 0.5); c.lineTo(1.3, eyeY - 0.5); c.stroke();
+    }
+
+    // 4. Subtle Drawn Nose
+    c.strokeStyle = 'rgba(130, 78, 48, 0.62)'; c.lineWidth = 1.1; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(0, eyeY + 1.1); c.lineTo(-0.7, eyeY + 3.8); c.quadraticCurveTo(0, eyeY + 4.4, 0.9, eyeY + 3.8); c.stroke();
+
+    // 5. Clear Expressive Natural Mouth (ZERO lipstick / ZERO blush!)
+    c.strokeStyle = '#7d4431'; c.lineWidth = 1.45; c.lineCap = 'round';
+    c.beginPath();
+    if (emo === 'scared') {
+        c.fillStyle = '#5c261d'; c.ellipse(0, -47.9, 2.5, 2.7, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+    } else if (emo === 'joy') {
+        c.fillStyle = '#ffffff'; c.arc(0, -49.2, 3.6, 0.08 * Math.PI, 0.92 * Math.PI); c.closePath(); c.fill(); c.stroke();
+    } else if (emo === 'angry' || emo === 'sad') {
+        c.arc(0, -45.4, 3.1, 1.18 * Math.PI, 1.82 * Math.PI); c.stroke();
+    } else if (emo === 'annoyed') {
+        c.moveTo(-2.8, -48.0); c.quadraticCurveTo(0, -49.0, 2.8, -47.6); c.stroke();
+    } else if (emo === 'bored') {
+        c.moveTo(-2.6, -48.0); c.lineTo(2.6, -48.0); c.stroke();
+    } else {
+        c.arc(0, -49.9, 3.2, 0.16 * Math.PI, 0.84 * Math.PI); c.stroke();
+    }
 
     if (pose === 'scared') {
-        c.fillStyle = '#ffffff'; c.strokeStyle = '#e11d48'; c.lineWidth = 1.4;
-        c.beginPath(); c.roundRect(-36, -86, 72, 18, 7); c.fill(); c.stroke();
-        c.fillStyle = '#be123c'; c.font = 'bold 9px Cairo'; c.textAlign = 'center'; c.fillText('يا ماما! الحقوني!', 0, -74);
+        c.fillStyle = '#ffffff'; c.strokeStyle = '#e11d48'; c.lineWidth = 1.5;
+        c.beginPath(); c.roundRect(-38, -94, 76, 19, 7); c.fill(); c.stroke();
+        c.fillStyle = '#be123c'; c.font = 'bold 9.5px Cairo'; c.textAlign = 'center'; c.fillText('يا ماما! الحقوني!', 0, -81);
     }
 
     drawNameTag(c, opts.name, 0, 6);
@@ -2116,33 +2204,53 @@ function renderStreetScene() {
     const light = drawDynamicSky(ctx, cw, ch, state.timeMinutes);
     const isNight = light.isNight;
     ctx.fillStyle = isNight ? '#0f3d21' : '#22c55e'; ctx.fillRect(0, ch * 0.47, cw, ch * 0.20);
-    drawPalmTree(ctx, cw * 0.22, ch * 0.64, 0.88, isNight);
-    drawPalmTree(ctx, cw * 0.72, ch * 0.64, 0.94, isNight);
-    drawPalmTree(ctx, cw * 0.95, ch * 0.64, 0.80, isNight);
+    drawPalmTree(ctx, cw * 0.23, ch * 0.64, 0.92, isNight);
+    drawPalmTree(ctx, cw * 0.72, ch * 0.64, 0.98, isNight);
+    drawPalmTree(ctx, cw * 0.96, ch * 0.64, 0.84, isNight);
 
-    // Neighbor House
-    ctx.fillStyle = isNight ? '#5c2d16' : '#fde68a'; ctx.fillRect(cw * 0.02, ch * 0.30, cw * 0.16, ch * 0.35);
-    ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.5; ctx.strokeRect(cw * 0.02, ch * 0.30, cw * 0.16, ch * 0.35);
-    ctx.fillStyle = isNight ? '#fde047' : '#7dd3fc';
-    ctx.fillRect(cw * 0.05, ch * 0.36, cw * 0.04, ch * 0.08); ctx.fillRect(cw * 0.11, ch * 0.36, cw * 0.04, ch * 0.08);
+    // Modern Glass "شركة محراب" Office (Left of Family Villa — clickable!)
+    ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.roundRect(cw * 0.02, ch * 0.30, cw * 0.19, ch * 0.35, [8, 8, 0, 0]); ctx.fill();
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.strokeRect(cw * 0.02, ch * 0.30, cw * 0.19, ch * 0.35);
+    const gGlow = ctx.createLinearGradient(0, ch * 0.38, 0, ch * 0.58);
+    gGlow.addColorStop(0, isNight ? '#38bdf8' : '#7dd3fc'); gGlow.addColorStop(1, isNight ? '#0284c7' : '#0ea5e9');
+    ctx.fillStyle = gGlow; ctx.fillRect(cw * 0.04, ch * 0.40, cw * 0.15, ch * 0.18);
+    ctx.fillStyle = '#0284c7'; ctx.fillRect(cw * 0.015, ch * 0.30, cw * 0.20, 18);
+    ctx.fillStyle = '#e0f2fe'; ctx.font = 'bold 11px Cairo'; ctx.textAlign = 'center'; ctx.fillText('شركة محراب', cw * 0.115, ch * 0.30 + 13);
 
-    // El-Ayyat Grocery Store with stocked shelves
-    ctx.fillStyle = isNight ? '#451a03' : '#f97316'; ctx.fillRect(cw * 0.77, ch * 0.41, cw * 0.19, ch * 0.24);
-    for (let s = 0; s < 6; s++) { ctx.fillStyle = s % 2 === 0 ? '#dc2626' : '#ffffff'; ctx.fillRect(cw * 0.77 + s * (cw * 0.19 / 6), ch * 0.41, cw * 0.19 / 6, 10); }
-    ctx.fillStyle = isNight ? '#fef08a' : '#fffbeb'; ctx.fillRect(cw * 0.79, ch * 0.49, cw * 0.15, ch * 0.12);
-    ctx.fillStyle = '#9a3412'; ctx.font = 'bold 12px Cairo'; ctx.textAlign = 'center'; ctx.fillText('بقالة العياط', cw * 0.865, ch * 0.475);
+    // El-Ayyat Grocery Store with striped awning & fruit crates
+    ctx.fillStyle = isNight ? '#451a03' : '#fed7aa'; ctx.fillRect(cw * 0.77, ch * 0.39, cw * 0.19, ch * 0.26);
+    ctx.strokeStyle = '#9a3412'; ctx.lineWidth = 1.6; ctx.strokeRect(cw * 0.77, ch * 0.39, cw * 0.19, ch * 0.26);
+    for (let s = 0; s < 6; s++) { ctx.fillStyle = s % 2 === 0 ? '#dc2626' : '#ffffff'; ctx.fillRect(cw * 0.77 + s * (cw * 0.19 / 6), ch * 0.44, cw * 0.19 / 6, 11); }
+    ctx.fillStyle = isNight ? '#fde047' : '#fffbeb'; ctx.fillRect(cw * 0.79, ch * 0.51, cw * 0.15, ch * 0.11);
+    ctx.fillStyle = '#9a3412'; ctx.font = 'bold 11px Cairo'; ctx.textAlign = 'center'; ctx.fillText('بقالة العياط', cw * 0.865, ch * 0.425);
+    ctx.fillStyle = '#92400e'; ctx.fillRect(cw * 0.785, ch * 0.61, 20, 12); ctx.fillStyle = '#ea580c'; ctx.beginPath(); ctx.arc(cw * 0.785 + 10, ch * 0.61, 5, Math.PI, 0); ctx.fill();
 
-    // Family House (1-3 Floors)
+    // Detailed Architectural Family Villa (1-3 Floors with Egyptian Shutters, Balcony & Cornices!)
     const floors = state.house.floor3 ? 3 : (state.house.floor2 ? 2 : 1);
-    const fh = ch * 0.145, hx = cw * 0.27, hw = cw * 0.40, baseY = ch * 0.65;
+    const fh = ch * 0.155, hx = cw * 0.27, hw = cw * 0.41, baseY = ch * 0.65;
     for (let f = 0; f < floors; f++) {
         const fy = baseY - (f + 1) * fh;
-        ctx.fillStyle = isNight ? '#7c3f18' : '#fffbeb'; ctx.fillRect(hx, fy, hw, fh);
-        ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2; ctx.strokeRect(hx, fy, hw, fh);
-        ctx.fillStyle = isNight ? '#fde047' : '#7dd3fc';
-        ctx.fillRect(hx + hw * 0.10, fy + fh * 0.24, hw * 0.18, fh * 0.46); ctx.fillRect(hx + hw * 0.72, fy + fh * 0.24, hw * 0.18, fh * 0.46);
+        ctx.fillStyle = isNight ? '#6e3a1a' : '#fbf2df'; ctx.fillRect(hx, fy, hw, fh);
+        ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1.8; ctx.strokeRect(hx, fy, hw, fh);
+        // Cornice molding
+        ctx.fillStyle = '#d6bfa0'; ctx.fillRect(hx - 4, fy - 3, hw + 8, 5);
+        // Windows with green wooden Egyptian shutters (شيش مصري)
+        [0.10, 0.71].forEach(wx => {
+            const px = hx + hw * wx, py = fy + fh * 0.25, ww = hw * 0.18, wh = fh * 0.46;
+            ctx.fillStyle = '#14532d'; ctx.fillRect(px - 6, py, 6, wh); ctx.fillRect(px + ww, py, 6, wh);
+            ctx.fillStyle = isNight ? '#fde047' : '#7dd3fc'; ctx.fillRect(px, py, ww, wh);
+            ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.2; ctx.strokeRect(px, py, ww, wh);
+        });
+        if (f > 0) {
+            // Balcony with balusters
+            ctx.fillStyle = '#d6bfa0'; ctx.fillRect(hx + hw * 0.34, fy + fh * 0.68, hw * 0.32, 6);
+            for (let b = 0; b <= 6; b++) ctx.fillRect(hx + hw * 0.36 + b * (hw * 0.045), fy + fh * 0.50, 3, fh * 0.18);
+            ctx.fillStyle = isNight ? '#fde047' : '#bae6fd'; ctx.fillRect(hx + hw * 0.43, fy + fh * 0.20, hw * 0.14, fh * 0.48);
+        }
     }
-    ctx.fillStyle = '#78350f'; ctx.beginPath(); ctx.roundRect(hx + hw * 0.43, baseY - fh * 0.68, hw * 0.14, fh * 0.68, [12, 12, 0, 0]); ctx.fill();
+    ctx.fillStyle = '#78350f'; ctx.beginPath(); ctx.roundRect(hx + hw * 0.43, baseY - fh * 0.68, hw * 0.14, fh * 0.68, [14, 14, 0, 0]); ctx.fill();
+    ctx.fillStyle = isNight ? '#fde047' : '#f59e0b';
+    ctx.beginPath(); ctx.arc(hx + hw * 0.40, baseY - fh * 0.42, 4, 0, Math.PI * 2); ctx.arc(hx + hw * 0.60, baseY - fh * 0.42, 4, 0, Math.PI * 2); ctx.fill();
     if (state.house.fence) {
         ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.6; ctx.strokeRect(hx - 14, baseY - 16, hw + 28, 22);
         for (let b = hx - 10; b <= hx + hw + 10; b += 12) { ctx.beginPath(); ctx.moveTo(b, baseY - 16); ctx.lineTo(b, baseY + 6); ctx.stroke(); }
@@ -2153,14 +2261,20 @@ function renderStreetScene() {
     ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3; ctx.setLineDash([20, 16]); ctx.beginPath(); ctx.moveTo(0, ch * 0.87); ctx.lineTo(cw, ch * 0.87); ctx.stroke(); ctx.setLineDash([]);
 
     const carX = ((frame * 1.4) % (cw + 220)) - 110;
-    ctx.fillStyle = '#0ea5e9'; ctx.beginPath(); ctx.roundRect(carX, ch * 0.84, 58, 20, 6); ctx.fill();
-    ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(carX + 13, ch * 0.84 + 20, 5.5, 0, Math.PI * 2); ctx.arc(carX + 45, ch * 0.84 + 20, 5.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#0ea5e9'; ctx.beginPath(); ctx.roundRect(carX, ch * 0.83, 66, 22, 6); ctx.fill();
+    ctx.fillStyle = '#bae6fd'; ctx.fillRect(carX + 12, ch * 0.83 + 3, 40, 8);
+    ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(carX + 15, ch * 0.83 + 22, 6, 0, Math.PI * 2); ctx.arc(carX + 51, ch * 0.83 + 22, 6, 0, Math.PI * 2); ctx.fill();
 
-    const sibX = ((frame * 0.55) % (cw * 0.58)) + cw * 0.20;
+    const sibX = ((frame * 0.50) % (cw * 0.42)) + cw * 0.34;
+    const salamaX = cw * 0.16 + Math.sin(frame * 0.012) * cw * 0.06;
+    const omKarimX = cw * 0.84 + Math.cos(frame * 0.010) * cw * 0.05;
     const isScared = !!(state.strayAnimal && !state.strayAnimal.fleeing);
-    drawHuman(ctx, cw * 0.36, ch * 0.72, 0.98, { name: FAMILY.heroine, isHeroine: true, whiteCoat: hasAcademicCoat(), pose: isScared ? 'scared' : 'idle', shadowOffset: light.shadowOffset });
-    drawHuman(ctx, sibX, ch * 0.76, 0.82, { name: FAMILY.siblings, shirtColor: '#f59e0b', pose: 'walk', seed: 2, shadowOffset: light.shadowOffset });
-    if (activeActivity.type === 'rescue' && activeActivity.timer > 0) drawHuman(ctx, cw * 0.44, ch * 0.73, 0.96, { name: FAMILY.husband, shirtColor: '#4338ca', glasses: true, pose: 'walk', seed: 4 });
+
+    drawHuman(ctx, salamaX, ch * 0.74, 0.96, { name: 'عم سلامة', isGalabeya: true, shirtColor: '#64748b', beard: true, pose: 'walk', quote: 'صباح الفل يا أهل بيت العيلة! منورين الشارع والله.', seed: 1 });
+    drawHuman(ctx, cw * 0.32, ch * 0.74, 1.08, { name: FAMILY.heroine, isHeroine: true, whiteCoat: hasAcademicCoat(), pose: isScared ? 'scared' : 'idle', quote: isScared ? 'يا لهوي! يا يوسف يا بابا الحقوني!' : 'الجو النهاردة في العياط يرد الروح والله!', shadowOffset: light.shadowOffset });
+    drawHuman(ctx, sibX, ch * 0.76, 0.88, { name: FAMILY.siblings, shirtColor: '#f59e0b', pose: 'walk', quote: state.kidsDroppedAtSchoolToday ? 'رجعنا من المدرسة وهنجيب الطلبات حالاً!' : 'يوسف وبابا هيودونا المدرسة إمتى؟', seed: 2, shadowOffset: light.shadowOffset });
+    drawHuman(ctx, omKarimX, ch * 0.75, 0.95, { name: 'أم كريم', hijabColor: '#1e3a8a', isDress: true, shirtColor: '#3b82f6', pose: 'walk', quote: 'إزيك يا حبيبه يا بنتي؟ سلّميلي على ماما منى!', seed: 5 });
+    if (activeActivity.type === 'rescue' && activeActivity.timer > 0) drawHuman(ctx, cw * 0.44, ch * 0.74, 1.05, { name: FAMILY.husband, shirtColor: '#4338ca', glasses: true, pose: 'walk', emotion: 'angry', quote: 'امشي من هنا! ما تخافيش يا حبيبه أنا جنبك أهو.', seed: 4 });
     if (state.strayAnimal) { if (state.strayAnimal.fleeing) state.strayAnimal.x += 0.012; drawAnimal(state.strayAnimal.type, cw * state.strayAnimal.x, ch * 0.80, 1.15); }
     drawWeatherRain(ctx, cw, ch);
 }
@@ -2555,6 +2669,193 @@ function renderOutingScene() {
     drawWeatherRain(ctx, cw, ch);
 }
 
+/* --- 5 NEW RICHLY ILLUSTRATED 2D REALISTIC DISTRICTS --- */
+function renderMihrabScene() {
+    // Warm modern dark wood-slat office + glowing triple monitors
+    const bg = ctx.createLinearGradient(0, 0, 0, ch);
+    bg.addColorStop(0, '#0f172a'); bg.addColorStop(0.66, '#1e293b'); bg.addColorStop(0.66, '#b48a5a'); bg.addColorStop(1, '#8c6239');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, cw, ch);
+    // Vertical Wood Slats accent wall
+    ctx.fillStyle = '#78350f';
+    for (let x = cw * 0.04; x < cw * 0.96; x += 22) {
+        if (x > cw * 0.24 && x < cw * 0.76) continue;
+        ctx.fillRect(x, ch * 0.08, 10, ch * 0.56);
+    }
+    // Floor planks
+    ctx.strokeStyle = 'rgba(70,35,10,0.22)'; ctx.lineWidth = 1.5;
+    for (let y = ch * 0.72; y < ch; y += 18) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cw, y); ctx.stroke(); }
+    // Mihrab Glowing Neon Wall Sign
+    ctx.fillStyle = '#020617'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(cw * 0.24, ch * 0.10, cw * 0.52, ch * 0.22, 12); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 17px Cairo'; ctx.textAlign = 'center';
+    ctx.fillText('شركة محراب — Mihrab', cw * 0.50, ch * 0.20);
+    ctx.fillStyle = '#bae6fd'; ctx.font = 'bold 11px Cairo';
+    ctx.fillText('للأدوات الرقمية والذكاء الاصطناعي — يوسف', cw * 0.50, ch * 0.27);
+    // Wide Modern Desk + Triple Coding Monitors
+    ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.roundRect(cw * 0.20, ch * 0.57, cw * 0.60, ch * 0.16, 6); ctx.fill();
+    [0.27, 0.43, 0.59].forEach((mx, i) => {
+        ctx.fillStyle = '#020617'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+        ctx.fillRect(cw * mx, ch * 0.42, cw * 0.14, ch * 0.13); ctx.strokeRect(cw * mx, ch * 0.42, cw * 0.14, ch * 0.13);
+        ctx.fillStyle = i === 1 ? '#22c55e' : '#38bdf8';
+        ctx.fillRect(cw * mx + 8, ch * 0.45, cw * 0.09, 3);
+        ctx.fillRect(cw * mx + 8, ch * 0.48, cw * 0.06, 3);
+        ctx.fillRect(cw * mx + 8, ch * 0.51, cw * 0.10, 3);
+    });
+    const yEmo = state.coupleQuarrel ? 'sad' : (activeActivity.type === 'reconcile' ? 'love' : 'happy');
+    drawHuman(ctx, cw * 0.48, ch * 0.72, 1.15, { name: FAMILY.husband, shirtColor: '#1e40af', glasses: true, emotion: yEmo, pose: activeActivity.type === 'reconcile' ? 'reconcile' : 'laptop', quote: 'منورة مكتب محراب يا حبيبه! كنت لسه برفع تحديث جديد لأدواتنا الرقمية.' });
+    drawHuman(ctx, cw * 0.72, ch * 0.78, 1.14, { name: FAMILY.heroine, isHeroine: true, whiteCoat: hasAcademicCoat(), pose: 'coffee', quote: 'عدّيت عليك يا يوسف أجيبلك قهوة مظبوط وأطمن على شغل محراب!' });
+}
+
+function renderMosqueScene() {
+    const surahName = getCurrentSurah();
+    const imamName = state.mosqueImam === 'yusuf' ? 'يوسف' : 'مستر مجدي شعبان';
+    const wGrad = ctx.createLinearGradient(0, 0, 0, ch);
+    wGrad.addColorStop(0, '#fef3c7'); wGrad.addColorStop(0.46, '#fde68a'); wGrad.addColorStop(0.46, '#065f46'); wGrad.addColorStop(1, '#047857');
+    ctx.fillStyle = wGrad; ctx.fillRect(0, 0, cw, ch);
+    // Side Marble Columns & Islamic Arches
+    [0.06, 0.90].forEach(px => {
+        ctx.fillStyle = '#f8fafc'; ctx.fillRect(cw * px, ch * 0.05, cw * 0.04, ch * 0.52);
+        ctx.fillStyle = '#fbbf24'; ctx.fillRect(cw * px - 3, ch * 0.05, cw * 0.04 + 6, 8);
+    });
+    // Ornate Mihrab Niche & Golden Arch
+    ctx.fillStyle = '#064e3b'; ctx.beginPath(); ctx.arc(cw * 0.50, ch * 0.25, cw * 0.09, Math.PI, 0); ctx.lineTo(cw * 0.59, ch * 0.46); ctx.lineTo(cw * 0.41, ch * 0.46); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 4; ctx.stroke();
+    // Wooden Minbar
+    ctx.fillStyle = '#78350f'; ctx.beginPath(); ctx.moveTo(cw * 0.68, ch * 0.46); ctx.lineTo(cw * 0.78, ch * 0.46); ctx.lineTo(cw * 0.78, ch * 0.24); ctx.lineTo(cw * 0.73, ch * 0.24); ctx.closePath(); ctx.fill();
+    // Live Banner: Imam + Surah (from 114 Surahs) — framed cleanly below corner badges
+    ctx.fillStyle = '#064e3b'; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.roundRect(cw * 0.16, ch * 0.12, cw * 0.68, 42, 10); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fef08a'; ctx.font = 'bold 13px Cairo'; ctx.textAlign = 'center';
+    ctx.fillText(`الإمام: ${imamName} — سورة ${surahName}`, cw * 0.50, ch * 0.12 + 18);
+    ctx.fillStyle = '#bbf7d0'; ctx.font = 'bold 10.5px Cairo';
+    ctx.fillText(`مسجد العياط الكبير (${state.mosqueWorshippers || 62} مصلّياً)`, cw * 0.50, ch * 0.12 + 34);
+    // Warm Golden Chandelier Glow
+    const cGlow = ctx.createRadialGradient(cw * 0.50, ch * 0.18, 4, cw * 0.50, ch * 0.18, 70);
+    cGlow.addColorStop(0, 'rgba(254,240,138,0.45)'); cGlow.addColorStop(1, 'rgba(254,240,138,0)');
+    ctx.fillStyle = cGlow; ctx.beginPath(); ctx.arc(cw * 0.50, ch * 0.18, 70, 0, Math.PI * 2); ctx.fill();
+    // Golden Prayer Carpet Stripes
+    ctx.strokeStyle = 'rgba(251,191,36,0.65)'; ctx.lineWidth = 2.5;
+    for (let r = 0; r < 5; r++) { const ry = ch * (0.50 + r * 0.095); ctx.beginPath(); ctx.moveTo(0, ry); ctx.lineTo(cw, ry); ctx.stroke(); }
+    // Imam + 60+ Synced Worshippers in Rows!
+    const mPose = activeActivity.type === 'mosque_pray' && activeActivity.timer > 0 ? getPrayerPose(activeActivity.timer) : 'pray_qiyam';
+    drawHuman(ctx, cw * 0.50, ch * 0.48, 0.92, { name: 'الإمام: ' + imamName, isGalabeya: true, shirtColor: '#f8fafc', beard: state.mosqueImam !== 'yusuf', glasses: state.mosqueImam === 'yusuf', emotion: 'focused', pose: mPose, quote: `أقرأ الآن سورة ${surahName}.. تقبل الله منا ومنكم.` });
+    const gCols = ['#f8fafc', '#e2e8f0', '#cbd5e1', '#fef3c7', '#64748b'];
+    for (let row = 0; row < 4; row++) {
+        const ry = ch * (0.57 + row * 0.09);
+        for (let s = 0; s < 15; s++) {
+            const sx = cw * (0.06 + s * 0.063);
+            ctx.fillStyle = gCols[(row * 3 + s) % gCols.length];
+            const bh = mPose === 'pray_sujud' ? 10 : (mPose === 'pray_ruku' ? 14 : 20);
+            ctx.beginPath(); ctx.roundRect(sx - 6, ry - bh, 12, bh, 4); ctx.fill();
+            ctx.fillStyle = '#e8b690';
+            ctx.beginPath(); ctx.arc(sx, ry - bh - 3, 4.4, 0, Math.PI * 2); ctx.fill();
+        }
+    }
+    drawHuman(ctx, cw * 0.36, ch * 0.92, 0.92, { name: FAMILY.heroineShort, isHeroine: true, emotion: 'happy', pose: mPose, quote: `ما شاء الله صوت ${imamName} في سورة ${surahName} يشرح القلب!` });
+    drawHuman(ctx, cw * 0.64, ch * 0.92, 0.92, { name: FAMILY.motherShort, hijabColor: '#c2410c', isDress: true, shirtColor: '#ea580c', emotion: 'happy', pose: mPose, quote: 'ربنا يتقبل مننا كلنا ويبارك في بيتنا وأولادنا يا حبيبه.' });
+}
+
+function renderMarketScene() {
+    const light = drawDynamicSky(ctx, cw, ch, state.timeMinutes);
+    const isNight = light.isNight;
+    ctx.fillStyle = isNight ? '#57534e' : '#d6d3d1'; ctx.fillRect(0, ch * 0.64, cw, ch * 0.36);
+    const stalls = [
+        { x: 0.03, title: 'خضار وفواكه', bg: '#15803d', fg: '#fef08a', awn: '#dc2626', goods: '#ea580c' },
+        { x: 0.27, title: 'عطارة وتوابل', bg: '#78350f', fg: '#fde047', awn: '#f59e0b', goods: '#b45309' },
+        { x: 0.51, title: 'فرن بلدي',    bg: '#9a3412', fg: '#fffbeb', awn: '#b91c1c', goods: '#d97706' },
+        { x: 0.75, title: 'أقمشة وطرح',  bg: '#581c87', fg: '#f3e8ff', awn: '#9333ea', goods: '#be185d' }
+    ];
+    stalls.forEach(st => {
+        const sx = cw * st.x, sw = cw * 0.22;
+        ctx.fillStyle = isNight ? '#44403c' : '#fef3c7'; ctx.fillRect(sx, ch * 0.34, sw, ch * 0.31);
+        ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.6; ctx.strokeRect(sx, ch * 0.34, sw, ch * 0.31);
+        ctx.fillStyle = st.bg; ctx.fillRect(sx + 4, ch * 0.36, sw - 8, 22);
+        ctx.fillStyle = st.fg; ctx.font = 'bold 10.5px Cairo'; ctx.textAlign = 'center'; ctx.fillText(st.title, sx + sw / 2, ch * 0.36 + 15);
+        for (let a = 0; a < 5; a++) { ctx.fillStyle = a % 2 === 0 ? st.awn : '#ffffff'; ctx.fillRect(sx + a * (sw / 5), ch * 0.45, sw / 5, 11); }
+        ctx.fillStyle = '#78350f'; ctx.fillRect(sx + 6, ch * 0.57, sw - 12, 16);
+        ctx.fillStyle = st.goods;
+        for (let g = 0; g < 3; g++) { ctx.beginPath(); ctx.arc(sx + 18 + g * ((sw - 36) / 2), ch * 0.57, 7, Math.PI, 0); ctx.fill(); }
+    });
+    const omX = cw * 0.22 + Math.sin(frame * 0.015) * cw * 0.08;
+    drawHuman(ctx, cw * 0.38, ch * 0.72, 0.96, { name: 'الحاج محمود', isGalabeya: true, shirtColor: '#78350f', beard: true, quote: 'أهلاً بأهل العياط! التوابل والكمون طازة النهاردة.' });
+    drawHuman(ctx, cw * 0.62, ch * 0.72, 0.96, { name: 'الأسطى رضا', shirtColor: '#f8fafc', emotion: 'joy', quote: 'العيش البلدي سخن طالع من الفرن حالاً يا ست الكل!' });
+    drawHuman(ctx, omX, ch * 0.85, 0.95, { name: 'أم محمد', hijabColor: '#065f46', isDress: true, shirtColor: '#10b981', pose: 'walk', quote: 'السوق النهاردة عامر بالخير والأسعار حلوة أوي!' });
+    const h = state.activeHero || 'habiba';
+    drawHuman(ctx, cw * 0.50, ch * 0.88, 1.08, {
+        name: h === 'yusuf' ? FAMILY.husband : (h === 'magdy' ? 'مستر ' + FAMILY.father : (h === 'omar' ? FAMILY.son : (h === 'salma' ? FAMILY.daughter : FAMILY.heroineShort))),
+        isHeroine: h === 'habiba', whiteCoat: h === 'habiba' && hasAcademicCoat(),
+        hijabColor: h === 'salma' ? '#be185d' : null, isDress: h === 'salma',
+        shirtColor: h === 'yusuf' ? '#4338ca' : (h === 'magdy' ? '#d97706' : (h === 'omar' ? '#16a34a' : '#f472b6')),
+        glasses: h === 'yusuf', beard: h === 'magdy', isGalabeya: h === 'magdy',
+        emotion: 'joy', pose: 'walk', quote: 'سوق العياط الكبير فيه كل حاجة طازة للبيت والمزرعة!'
+    });
+    drawWeatherRain(ctx, cw, ch);
+}
+
+function renderStationScene() {
+    const light = drawDynamicSky(ctx, cw, ch, state.timeMinutes);
+    const isNight = light.isNight;
+    // Classic Red-Brick Egyptian Station Building + Sign + Clock
+    ctx.fillStyle = isNight ? '#450a0a' : '#991b1b'; ctx.fillRect(cw * 0.14, ch * 0.25, cw * 0.72, ch * 0.30);
+    ctx.strokeStyle = '#e7d5b8'; ctx.lineWidth = 2.5; ctx.strokeRect(cw * 0.14, ch * 0.25, cw * 0.72, ch * 0.30);
+    ctx.fillStyle = '#fef3c7'; ctx.fillRect(cw * 0.26, ch * 0.28, cw * 0.48, 34);
+    ctx.fillStyle = '#7f1d1d'; ctx.font = 'bold 14px Cairo'; ctx.textAlign = 'center';
+    ctx.fillText('محطة قطار العياط — الجيزة / القاهرة / الصعيد', cw * 0.50, ch * 0.28 + 22);
+    // Steel Tracks & Ties
+    ctx.fillStyle = '#44403c'; ctx.fillRect(0, ch * 0.55, cw, ch * 0.14);
+    ctx.fillStyle = '#78350f'; for (let x = 0; x < cw; x += 22) ctx.fillRect(x, ch * 0.58, 6, ch * 0.08);
+    ctx.fillStyle = '#cbd5e1'; ctx.fillRect(0, ch * 0.59, cw, 3); ctx.fillRect(0, ch * 0.65, cw, 3);
+    // Animated White-and-Blue Egyptian Express Train!
+    const tx = ((frame * 2.4) % (cw + 420)) - 340;
+    for (let c = 0; c < 3; c++) {
+        const cx = tx + c * 108;
+        ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.roundRect(cx, ch * 0.47, 102, 46, 5); ctx.fill();
+        ctx.fillStyle = '#1d4ed8'; ctx.fillRect(cx, ch * 0.53, 102, 10);
+        ctx.fillStyle = '#7dd3fc'; for (let w = 0; w < 4; w++) ctx.fillRect(cx + 8 + w * 23, ch * 0.49, 17, 14);
+    }
+    // Concrete Platform
+    ctx.fillStyle = isNight ? '#57534e' : '#d6d3d1'; ctx.fillRect(0, ch * 0.69, cw, ch * 0.31);
+    ctx.fillStyle = '#facc15'; ctx.fillRect(0, ch * 0.69, cw, 4);
+    drawHuman(ctx, cw * 0.18, ch * 0.86, 1.0, { name: 'أ. فريد (الناظر)', shirtColor: '#1e293b', beard: true, emotion: 'focused', quote: 'القطار المتجه إلى الجيزة والقاهرة واصل خلال دقايق!' });
+    drawHuman(ctx, cw * 0.44, ch * 0.88, 1.08, { name: FAMILY.heroineShort, isHeroine: true, whiteCoat: hasAcademicCoat(), quote: 'القطار سريع ومريح جداً في السفر لجامعة القاهرة!' });
+    drawHuman(ctx, cw * 0.58, ch * 0.88, 1.08, { name: FAMILY.husband, shirtColor: '#4338ca', glasses: true, emotion: 'love', quote: 'تحبي نسافر بالقطار للجيزة النهاردة ولا نتمشى في العياط؟' });
+    drawHuman(ctx, cw * 0.82, ch * 0.86, 0.96, { name: 'عم حمدي', isGalabeya: true, shirtColor: '#0f766e', pose: 'walk', quote: 'بالسلامة للي مسافرين الجامعة والشغل!' });
+    drawWeatherRain(ctx, cw, ch);
+}
+
+function renderClubScene() {
+    const light = drawDynamicSky(ctx, cw, ch, state.timeMinutes);
+    const isNight = light.isNight;
+    // Lush Football Turf & Crisp Pitch Lines
+    ctx.fillStyle = isNight ? '#14532d' : '#16a34a'; ctx.fillRect(0, ch * 0.48, cw, ch * 0.52);
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 2.5;
+    ctx.strokeRect(cw * 0.42, ch * 0.56, cw * 0.54, ch * 0.34);
+    ctx.beginPath(); ctx.arc(cw * 0.69, ch * 0.73, 28, 0, Math.PI * 2); ctx.stroke();
+    // Goalpost Net
+    ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 3.5;
+    ctx.strokeRect(cw * 0.90, ch * 0.60, cw * 0.06, ch * 0.18);
+    // Clean Egyptian Health Clinic Building (Left)
+    ctx.fillStyle = isNight ? '#064e3b' : '#f0fdf4'; ctx.fillRect(cw * 0.03, ch * 0.28, cw * 0.34, ch * 0.32);
+    ctx.strokeStyle = '#065f46'; ctx.lineWidth = 2; ctx.strokeRect(cw * 0.03, ch * 0.28, cw * 0.34, ch * 0.32);
+    ctx.fillStyle = '#065f46'; ctx.fillRect(cw * 0.05, ch * 0.31, cw * 0.30, 26);
+    ctx.fillStyle = '#fef08a'; ctx.font = 'bold 11.5px Cairo'; ctx.textAlign = 'center';
+    ctx.fillText('عيادة العياط الصحية ✚', cw * 0.20, ch * 0.31 + 17);
+    ctx.fillStyle = '#0284c7'; ctx.fillRect(cw * 0.16, ch * 0.45, cw * 0.08, ch * 0.15);
+    drawPalmTree(ctx, cw * 0.40, ch * 0.52, 0.85, isNight);
+    drawPalmTree(ctx, cw * 0.93, ch * 0.52, 0.90, isNight);
+    // Bouncing Animated Football
+    const bx = cw * 0.66 + Math.sin(frame * 0.06) * 65, by = ch * 0.80 - Math.abs(Math.sin(frame * 0.12)) * 18;
+    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(bx, by, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    drawHuman(ctx, cw * 0.14, ch * 0.72, 0.98, { name: 'د. هاني', shirtColor: '#f8fafc', whiteCoat: true, glasses: true, quote: 'أهلاً بيكم! ضغط بابا مجدي ممتاز النهاردة مع المتابعة.' });
+    drawHuman(ctx, cw * 0.28, ch * 0.78, 1.02, { name: FAMILY.heroineShort, isHeroine: true, quote: 'ساعة رياضة وفحص صحي في العيادة بتجدد طاقة العيلة كلها!' });
+    drawHuman(ctx, cw * 0.41, ch * 0.86, 0.84, { name: FAMILY.daughter, hijabColor: '#be185d', isDress: true, shirtColor: '#f472b6', emotion: 'joy', pose: 'paint', quote: 'برسم الملعب والشجر والسما في نادي العياط!' });
+    drawHuman(ctx, cw * 0.56, ch * 0.84, 0.86, { name: FAMILY.son, shirtColor: '#16a34a', emotion: 'joy', pose: 'walk', quote: 'هيا يا مصطفى شوط الكورة ناحية الجون!' });
+    drawHuman(ctx, cw * 0.78, ch * 0.84, 0.84, { name: FAMILY.siblings, shirtColor: '#f59e0b', emotion: 'joy', pose: 'walk', quote: 'يا سلام أحلى ماتش كورة في نادي العياط!' });
+    drawWeatherRain(ctx, cw, ch);
+}
+
 /* =========================================================================
    10. MAIN 60FPS GAME LOOP & INIT
    ========================================================================= */
@@ -2578,8 +2879,14 @@ function gameLoop(ts) {
     if (use3D && typeof Engine3D !== 'undefined') {
         Engine3D.render(state, activeActivity, frame);
     } else if (ctx) {
+        clickableChars = [];
         if (state.activeScene === 'street')       renderStreetScene();
         else if (state.activeScene === 'house')   renderHouseInteriorScene();
+        else if (state.activeScene === 'mihrab')  renderMihrabScene();
+        else if (state.activeScene === 'mosque')  renderMosqueScene();
+        else if (state.activeScene === 'market')  renderMarketScene();
+        else if (state.activeScene === 'station') renderStationScene();
+        else if (state.activeScene === 'club')    renderClubScene();
         else if (state.activeScene === 'farm')    renderFarmScene();
         else if (state.activeScene === 'school')  renderSchoolScene();
         else if (state.activeScene === 'travel')  renderTravelScene();
@@ -2594,12 +2901,9 @@ function gameLoop(ts) {
 window.addEventListener('resize', resizeCanvas);
 window.addEventListener('DOMContentLoaded', () => {
     loadState();
-    if (typeof Engine3D !== 'undefined' && Engine3D.init(canvas)) {
-        use3D = true;
-    } else {
-        use3D = false;
-        ctx = canvas.getContext('2d');
-    }
+    // Crisp, Expressive Illustrated 2D Vector Canvas (fast & sharp on all phones!)
+    use3D = false;
+    ctx = canvas.getContext('2d');
     resizeCanvas();
     setGameSpeed(state.speed || 1);
     switchScene(state.activeScene || 'street');
