@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>بيت العيلة ومزرعة العياط — حبيبه مجدي ويوسف (Photorealistic 3D 10.0)</title>
+    <title>عالم العياط الكامل — بيت العيلة والمزرعة (Mobile 3D + 8D 11.0)</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2392400e'/><path d='M12 34L32 16l20 18v18H12z' fill='%23fef3c7'/><rect x='26' y='36' width='12' height='16' rx='3' fill='%2378350f'/></svg>">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -11,108 +11,121 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=10.0">
+    <link rel="stylesheet" href="style.css?v=11.0">
 </head>
 <body class="min-h-screen flex flex-col">
 
-    <!-- ==================== TOP HUD HEADER ==================== -->
+    <!-- ==================== MOBILE-FIRST TOP HUD HEADER ==================== -->
     <header class="bg-gradient-to-l from-stone-950 via-amber-950 to-amber-900 text-white shadow-xl sticky top-0 z-30 border-b border-amber-700/60">
-        <div class="max-w-7xl mx-auto px-2.5 py-2 flex flex-col gap-2">
-            <!-- Row 1: Identity, Season, Weather, Live Clock, 5 Speed Controls & Quick Modals -->
-            <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-200 to-amber-400 border-2 border-yellow-200 flex items-center justify-center shadow-inner shrink-0 text-amber-950 font-black text-xs text-center leading-tight" id="hud-rank-badge">
+        <div class="max-w-7xl mx-auto px-2.5 py-2 flex flex-col gap-1.5">
+            <!-- Row 1: Identity, Clock, Sound/8D & Quality -->
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-200 to-amber-400 border-2 border-yellow-200 flex items-center justify-center shadow-inner shrink-0 text-amber-950 font-black text-[11px] text-center leading-tight" id="hud-rank-badge">
                         طالبة
                     </div>
-                    <div>
-                        <div class="flex items-center gap-1.5 flex-wrap">
-                            <h1 class="font-black text-sm sm:text-base leading-tight">حبيبه مجدي</h1>
-                            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400 text-amber-950" id="hud-heroine-title">طالبة بجامعة القاهرة</span>
-                            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-500/35 text-sky-100 border border-sky-300/30" id="hud-season-badge">❄️ الشتاء</span>
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/15 text-amber-100" id="hud-weather-badge">🌧️ مطر شتوي خفيف</span>
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/35 text-amber-100 border border-indigo-300/30" id="hud-phase-badge">الشروق</span>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1 flex-wrap">
+                            <h1 class="font-black text-sm leading-tight truncate">عالم العياط الكامل</h1>
+                            <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-amber-400 text-amber-950 truncate" id="hud-heroine-title">طالبة بجامعة القاهرة</span>
+                            <span class="hidden sm:inline text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-sky-500/35 text-sky-100" id="hud-season-badge">❄️ الشتاء</span>
+                            <span class="hidden sm:inline text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-white/15 text-amber-100" id="hud-weather-badge">🌧️ مطر</span>
                         </div>
-                        <div class="text-[11px] text-amber-200/95 flex items-center gap-2 mt-0.5">
+                        <div class="text-[10px] sm:text-[11px] text-amber-200/95 flex items-center gap-1.5 mt-0.5">
                             <span id="hud-date">السبت، 1 يناير 2026</span>
                             <span>•</span>
-                            <span id="hud-clock" class="font-black text-yellow-300 bg-black/35 px-2 py-0.5 rounded-lg tracking-wide">06:00 ص</span>
+                            <span id="hud-phase-badge" class="text-sky-200 font-bold">الشروق</span>
+                            <span id="hud-clock" class="font-black text-yellow-300 bg-black/35 px-1.5 py-0.5 rounded-md">06:00 ص</span>
                         </div>
                     </div>
                 </div>
-
-                <!-- 5 SPEED & TIME CONTROLS -->
-                <div class="flex flex-wrap items-center gap-1 bg-black/30 p-1 rounded-xl border border-white/10">
-                    <button onclick="setGameSpeed(1)" id="speed-1" class="speed-btn active px-2 py-1 rounded-lg text-[11px] font-extrabold bg-white/10 text-white border border-white/15">1x عادية</button>
-                    <button onclick="setGameSpeed(1.5)" id="speed-1.5" class="speed-btn px-2 py-1 rounded-lg text-[11px] font-extrabold bg-white/10 text-white border border-white/15">1.5x بسيطة</button>
-                    <button onclick="setGameSpeed(3)" id="speed-3" class="speed-btn px-2 py-1 rounded-lg text-[11px] font-extrabold bg-white/10 text-white border border-white/15">3x متوسطة</button>
-                    <button onclick="setGameSpeed(6)" id="speed-6" class="speed-btn px-2 py-1 rounded-lg text-[11px] font-extrabold bg-white/10 text-white border border-white/15">6x عالية</button>
-                    <button onclick="skipEntireDay()" class="game-btn px-2.5 py-1 rounded-lg text-[11px] font-black bg-gradient-to-l from-orange-500 to-amber-400 text-stone-950">⏭️ تخطي اليوم</button>
-                </div>
-
-                <!-- Quick Action Modals -->
-                <div class="flex flex-wrap items-center gap-1">
-                    <button onclick="openWardrobeModal()" class="game-btn bg-pink-600 text-white px-2 py-1.5 rounded-xl text-xs font-extrabold">👗 الدولاب</button>
-                    <button onclick="openCoupleModal()" id="btn-couple-modal" class="game-btn bg-rose-600 text-white px-2 py-1.5 rounded-xl text-xs font-extrabold">🌹 حبيبه ويوسف</button>
-                    <button onclick="openCoffeeModal()" class="game-btn bg-amber-700 text-white px-2 py-1.5 rounded-xl text-xs font-extrabold">☕ القهوة</button>
-                    <button onclick="openSkincareModal()" class="game-btn bg-fuchsia-600 text-white px-2 py-1.5 rounded-xl text-xs font-extrabold">🌿 عناية طبيعية</button>
-                    <button onclick="openOutingModal()" class="game-btn bg-red-600 text-white px-2 py-1.5 rounded-xl text-xs font-extrabold">🚗 فسحة العياط</button>
-                    <button onclick="openKitchenModal()" class="game-btn bg-orange-600 text-white px-2 py-1.5 rounded-xl text-xs font-extrabold">🍲 المطبخ</button>
-                    <button onclick="openPhoneModal()" class="game-btn bg-emerald-600 text-white px-2 py-1.5 rounded-xl text-xs font-extrabold relative">
-                        📱 واتساب
-                        <span id="phone-badge" class="hidden absolute -top-1 -left-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center">1</span>
-                    </button>
-                    <button onclick="toggleSound()" id="btn-sound" class="game-btn bg-white/15 text-white px-2 py-1.5 rounded-xl text-xs font-bold border border-white/20" title="كتم / تشغيل الصوت">🔊</button>
-                    <button onclick="openResetModal()" class="game-btn bg-red-700/85 text-white px-2 py-1.5 rounded-xl text-xs font-bold" title="بداية جديدة">🔄</button>
+                <div class="flex items-center gap-1 shrink-0">
+                    <button onclick="toggleGraphicsQuality()" id="btn-quality" class="game-btn bg-sky-600/85 text-white px-2 py-1 rounded-lg text-[10px] font-extrabold border border-sky-300/40" title="جودة الجرافيك (متوازن للموبايل / عالي)">📱 متوازن</button>
+                    <button onclick="toggle8DAudio()" id="btn-8d" class="game-btn bg-indigo-600/85 text-white px-2 py-1 rounded-lg text-[10px] font-extrabold border border-indigo-300/40" title="تشغيل/إيقاف الصوت المكاني 8D">🎧 8D</button>
+                    <button onclick="toggleSound()" id="btn-sound" class="game-btn bg-white/15 text-white px-2 py-1 rounded-lg text-xs font-bold border border-white/20" title="كتم / تشغيل الصوت">🔊</button>
+                    <button onclick="openResetModal()" class="game-btn bg-red-700/85 text-white px-2 py-1 rounded-lg text-xs font-bold" title="بداية جديدة">🔄</button>
                 </div>
             </div>
 
-            <!-- Row 2: Stats Pills & 5 Obligatory Prayers Bar -->
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-white/10">
-                <div class="flex flex-wrap items-center gap-1.5 text-[11px] sm:text-xs font-bold">
-                    <div class="stat-pill px-2 py-1 rounded-lg"><span class="text-amber-300">ج.م</span> <span id="hud-money">3,200</span></div>
-                    <div class="stat-pill px-2 py-1 rounded-lg"><span class="text-yellow-300">⚡</span> <span id="hud-energy">100</span>%</div>
-                    <div class="stat-pill px-2 py-1 rounded-lg"><span class="text-rose-300">❤️</span> <span id="hud-happiness">88</span>%</div>
-                    <div class="stat-pill px-2 py-1 rounded-lg"><span class="text-emerald-300">✨ بركة</span> <span id="hud-baraka">55</span></div>
-                    <div class="stat-pill px-2 py-1 rounded-lg"><span class="text-sky-300">🎓 أكاديمي</span> <span id="hud-academic">12</span>%</div>
-                    <div class="stat-pill px-2 py-1 rounded-lg"><span class="text-purple-300">📜 خبرة</span> <span id="hud-exp">10</span></div>
-                </div>
+            <!-- Row 2: Multi-Hero Character Switcher Rail (Thumb-friendly!) -->
+            <div class="mobile-rail items-center pt-0.5">
+                <span class="text-[10px] text-amber-300 font-extrabold shrink-0 ml-1">البطل:</span>
+                <button onclick="switchHero('habiba')" id="hero-btn-habiba" class="hero-pill active shrink-0 px-2.5 py-1 rounded-full text-[11px] font-extrabold">👩 حبيبه</button>
+                <button onclick="switchHero('yusuf')" id="hero-btn-yusuf" class="hero-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-extrabold">👨‍💻 يوسف</button>
+                <button onclick="switchHero('magdy')" id="hero-btn-magdy" class="hero-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-extrabold">👨‍🏫 مستر مجدي</button>
+                <button onclick="switchHero('omar')" id="hero-btn-omar" class="hero-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-extrabold">👦 عمر</button>
+                <button onclick="switchHero('salma')" id="hero-btn-salma" class="hero-pill shrink-0 px-2.5 py-1 rounded-full text-[11px] font-extrabold">🎨 سلمى</button>
+            </div>
 
-                <!-- 5 OBLIGATORY PRAYERS TRACKER -->
-                <div class="flex flex-wrap items-center gap-1" id="prayers-bar"></div>
+            <!-- Row 3: Quick Modals Rail + Speed Controls (Clean Horizontal Swipe on Mobile!) -->
+            <div class="mobile-rail items-center">
+                <button onclick="openWardrobeModal()" class="game-btn shrink-0 bg-pink-600 text-white px-2.5 py-1 rounded-lg text-[11px] font-extrabold">👗 الدولاب</button>
+                <button onclick="openCoupleModal()" id="btn-couple-modal" class="game-btn shrink-0 bg-rose-600 text-white px-2.5 py-1 rounded-lg text-[11px] font-extrabold">🌹 حبيبه ويوسف</button>
+                <button onclick="openCoffeeModal()" class="game-btn shrink-0 bg-amber-700 text-white px-2.5 py-1 rounded-lg text-[11px] font-extrabold">☕ القهوة</button>
+                <button onclick="openSkincareModal()" class="game-btn shrink-0 bg-fuchsia-600 text-white px-2.5 py-1 rounded-lg text-[11px] font-extrabold">🌿 عناية</button>
+                <button onclick="openOutingModal()" class="game-btn shrink-0 bg-red-600 text-white px-2.5 py-1 rounded-lg text-[11px] font-extrabold">🚗 فسحة</button>
+                <button onclick="openKitchenModal()" class="game-btn shrink-0 bg-orange-600 text-white px-2.5 py-1 rounded-lg text-[11px] font-extrabold">🍲 المطبخ</button>
+                <button onclick="openPhoneModal()" class="game-btn shrink-0 bg-emerald-600 text-white px-2.5 py-1 rounded-lg text-[11px] font-extrabold relative">
+                    📱 واتساب
+                    <span id="phone-badge" class="hidden absolute -top-1 -left-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center">1</span>
+                </button>
+                <div class="flex items-center gap-1 bg-black/30 p-0.5 rounded-lg border border-white/10 shrink-0 mr-auto">
+                    <button onclick="setGameSpeed(1)" id="speed-1" class="speed-btn active px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-white/10 text-white">1x</button>
+                    <button onclick="setGameSpeed(1.5)" id="speed-1.5" class="speed-btn px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-white/10 text-white">1.5x</button>
+                    <button onclick="setGameSpeed(3)" id="speed-3" class="speed-btn px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-white/10 text-white">3x</button>
+                    <button onclick="setGameSpeed(6)" id="speed-6" class="speed-btn px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-white/10 text-white">6x</button>
+                    <button onclick="skipEntireDay()" class="game-btn px-2 py-0.5 rounded text-[10px] font-black bg-amber-400 text-stone-950">⏭️</button>
+                </div>
+            </div>
+
+            <!-- Row 4: Stats & 5 Prayers Compact Rail -->
+            <div class="mobile-rail items-center justify-between pt-1 border-t border-white/10">
+                <div class="flex items-center gap-1 text-[11px] font-bold shrink-0">
+                    <div class="stat-pill px-2 py-0.5 rounded-lg"><span class="text-amber-300">ج.م</span> <span id="hud-money">3,200</span></div>
+                    <div class="stat-pill px-2 py-0.5 rounded-lg"><span class="text-yellow-300">⚡</span> <span id="hud-energy">100</span>%</div>
+                    <div class="stat-pill px-2 py-0.5 rounded-lg"><span class="text-rose-300">❤️</span> <span id="hud-happiness">88</span>%</div>
+                    <div class="stat-pill px-2 py-0.5 rounded-lg"><span class="text-emerald-300">✨</span> <span id="hud-baraka">55</span></div>
+                    <div class="stat-pill px-2 py-0.5 rounded-lg"><span class="text-sky-300">🎓</span> <span id="hud-academic">12</span>%</div>
+                    <div class="stat-pill px-2 py-0.5 rounded-lg"><span class="text-purple-300">📜</span> <span id="hud-exp">10</span></div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0" id="prayers-bar"></div>
             </div>
         </div>
     </header>
 
     <!-- ==================== MAIN GAME AREA ==================== -->
-    <main class="max-w-7xl w-full mx-auto px-2.5 py-2 flex-1 flex flex-col gap-2">
+    <main class="max-w-7xl w-full mx-auto px-2 py-2 flex-1 flex flex-col gap-2">
 
-        <!-- INTERACTIVE 3D SCENES SWITCHER (Includes Mosque & Mihrab Office!) -->
-        <nav class="flex overflow-x-auto gap-1.5 bg-white p-1.5 rounded-2xl shadow-sm border border-amber-200/80">
-            <button onclick="switchScene('street')" id="scene-btn-street" class="scene-pill active shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold text-amber-950 bg-amber-50">🏘️ الشارع والعياط</button>
-            <button onclick="switchScene('house')" id="scene-btn-house" class="scene-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold text-amber-950 bg-amber-50">🏠 داخل بيت العيلة</button>
-            <button onclick="switchScene('mihrab')" id="scene-btn-mihrab" class="scene-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold text-indigo-950 bg-indigo-50">💻 مكتب محراب (يوسف)</button>
+        <!-- 13-DISTRICT OPEN WORLD MAP BAR (Smooth Mobile Swipe!) -->
+        <nav class="mobile-rail bg-white p-1.5 rounded-2xl shadow-sm border border-amber-200/80">
+            <button onclick="switchScene('street')" id="scene-btn-street" class="scene-pill active shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold text-amber-950 bg-amber-50">🏘️ الشارع</button>
+            <button onclick="switchScene('house')" id="scene-btn-house" class="scene-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold text-amber-950 bg-amber-50">🏠 بيت العيلة</button>
+            <button onclick="switchScene('market')" id="scene-btn-market" class="scene-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold text-emerald-950 bg-emerald-50">🏪 سوق العياط</button>
+            <button onclick="switchScene('station')" id="scene-btn-station" class="scene-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold text-sky-950 bg-sky-50">🚆 محطة القطار</button>
+            <button onclick="switchScene('club')" id="scene-btn-club" class="scene-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold text-teal-950 bg-teal-50">⚽ النادي والعيادة</button>
+            <button onclick="switchScene('mihrab')" id="scene-btn-mihrab" class="scene-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold text-indigo-950 bg-indigo-50">💻 مكتب محراب</button>
             <button onclick="switchScene('mosque')" id="scene-btn-mosque" class="scene-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold text-emerald-950 bg-emerald-50">🕌 المسجد الكبير</button>
-            <button onclick="switchScene('farm')" id="scene-btn-farm" class="scene-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold text-amber-950 bg-amber-50">🌾 المزرعة الكبيرة</button>
-            <button onclick="switchScene('school')" id="scene-btn-school" class="scene-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold text-amber-950 bg-amber-50">🏫 مدرسة أ. مجدي</button>
+            <button onclick="switchScene('farm')" id="scene-btn-farm" class="scene-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold text-amber-950 bg-amber-50">🌾 المزرعة</button>
+            <button onclick="switchScene('school')" id="scene-btn-school" class="scene-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold text-amber-950 bg-amber-50">🏫 مدرسة بابا</button>
             <button onclick="switchScene('travel')" id="scene-btn-travel" class="scene-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold text-amber-950 bg-amber-50">🚌 طريق السفر</button>
-            <button onclick="switchScene('uni')" id="scene-btn-uni" class="scene-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold text-amber-950 bg-amber-50">🏛️ جامعة القاهرة والمدرج</button>
+            <button onclick="switchScene('uni')" id="scene-btn-uni" class="scene-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold text-amber-950 bg-amber-50">🏛️ جامعة القاهرة</button>
             <button onclick="switchScene('worship')" id="scene-btn-worship" class="scene-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold text-amber-950 bg-amber-50">📿 ركن العبادة</button>
-            <button onclick="openOutingModal()" id="scene-btn-outing" class="scene-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold text-rose-950 bg-rose-50">🚗 فسحة العياط (15)</button>
+            <button onclick="openOutingModal()" id="scene-btn-outing" class="scene-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold text-rose-950 bg-rose-50">🚗 فسحة (15)</button>
         </nav>
 
         <!-- URGENT STATUS, FATHER CARE & COUPLE MOOD STRIP -->
-        <div class="flex flex-wrap items-center justify-between gap-2 bg-white border-2 border-amber-200 rounded-2xl px-3 py-2 shadow-sm">
-            <div class="text-xs sm:text-sm font-bold text-amber-950 flex items-center gap-2" id="status-banner-text">
-                أهلاً يا حبيبه! يوم جديد في العياط — دوسي على أي شخصية في المشهد 3D للتقريب ومشاهدة تعبيراتها!
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 bg-white border-2 border-amber-200 rounded-2xl px-3 py-2 shadow-sm">
+            <div class="text-xs font-bold text-amber-950" id="status-banner-text">
+                أهلاً في عالم العياط الكامل! بدّلي البطل أو استكشفي السوق ومحطة القطار والنادي — ودوسي على أي وش للتقريب!
             </div>
-            <div class="flex flex-wrap items-center gap-1.5">
-                <button id="btn-quarrel-alert" onclick="openCoupleModal()" class="hidden game-btn bg-rose-600 text-white px-2.5 py-1.5 rounded-xl text-xs font-extrabold animate-urgent">💔 زعل بسيط مع يوسف! صالحي/اتصالحي</button>
-                <button id="btn-father-bp" onclick="remindFatherBpMed()" class="game-btn bg-teal-600 text-white px-2.5 py-1.5 rounded-xl text-xs font-extrabold">💊 دواء ضغط بابا</button>
-                <button id="btn-father-meal" onclick="remindFatherMeal()" class="game-btn bg-amber-600 text-white px-2.5 py-1.5 rounded-xl text-xs font-extrabold">🍽️ أكل بابا مجدي</button>
-                <button id="btn-father-back" onclick="massageFatherBack()" class="hidden game-btn bg-rose-500 text-white px-2.5 py-1.5 rounded-xl text-xs font-extrabold animate-urgent">💆‍♂️ تدليك ضهر بابا</button>
-                <button onclick="openCoursesModal()" class="game-btn bg-purple-700 text-white px-2.5 py-1.5 rounded-xl text-xs font-extrabold">🎓 كورسات مجانية</button>
-                <button id="btn-commute" onclick="prepareOutingForUni()" class="hidden game-btn bg-indigo-600 text-white px-3 py-1.5 rounded-xl text-xs font-extrabold animate-urgent">🚌 سفر لجامعة القاهرة</button>
-                <button id="btn-shoo-stray" onclick="shooStrayAnimal()" class="hidden game-btn bg-rose-600 text-white px-3 py-1.5 rounded-xl text-xs font-extrabold animate-panic">😱 الحقوني! كلب/قطة!</button>
+            <div class="mobile-rail items-center">
+                <button id="btn-quarrel-alert" onclick="openCoupleModal()" class="hidden shrink-0 game-btn bg-rose-600 text-white px-2.5 py-1 rounded-xl text-[11px] font-extrabold animate-urgent">💔 مصالحة يوسف</button>
+                <button id="btn-father-bp" onclick="remindFatherBpMed()" class="shrink-0 game-btn bg-teal-600 text-white px-2.5 py-1 rounded-xl text-[11px] font-extrabold">💊 دواء بابا</button>
+                <button id="btn-father-meal" onclick="remindFatherMeal()" class="shrink-0 game-btn bg-amber-600 text-white px-2.5 py-1 rounded-xl text-[11px] font-extrabold">🍽️ أكل بابا</button>
+                <button id="btn-father-back" onclick="massageFatherBack()" class="hidden shrink-0 game-btn bg-rose-500 text-white px-2.5 py-1 rounded-xl text-[11px] font-extrabold animate-urgent">💆‍♂️ تدليك ضهر بابا</button>
+                <button onclick="openCoursesModal()" class="shrink-0 game-btn bg-purple-700 text-white px-2.5 py-1 rounded-xl text-[11px] font-extrabold">🎓 كورسات</button>
+                <button id="btn-commute" onclick="prepareOutingForUni()" class="hidden shrink-0 game-btn bg-indigo-600 text-white px-2.5 py-1 rounded-xl text-[11px] font-extrabold animate-urgent">🚌 جامعة القاهرة</button>
+                <button id="btn-shoo-stray" onclick="shooStrayAnimal()" class="hidden shrink-0 game-btn bg-rose-600 text-white px-2.5 py-1 rounded-xl text-[11px] font-extrabold animate-panic">😱 كلب/قطة!</button>
             </div>
         </div>
 
@@ -360,7 +373,7 @@
     </div>
 
     <script src="three.min.js"></script>
-    <script src="engine3d.js?v=10.0"></script>
-    <script src="game.js?v=10.0"></script>
+    <script src="engine3d.js?v=11.0"></script>
+    <script src="game.js?v=11.0"></script>
 </body>
 </html>

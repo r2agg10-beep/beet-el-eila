@@ -60,7 +60,7 @@ const DAILY_MATH_LESSONS = [
    2. PROCEDURAL WEB AUDIO ENGINE
    ========================================================================= */
 const AudioEngine = {
-    ctx: null, muted: false, lastAmbientAt: 0,
+    ctx: null, muted: false, enabled8D: true, lastAmbientAt: 0, panPhase: 0,
     init() {
         if (!this.ctx) {
             const AC = window.AudioContext || window.webkitAudioContext;
@@ -68,7 +68,7 @@ const AudioEngine = {
         }
         if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
     },
-    tone(freq, type = 'sine', dur = 0.13, vol = 0.06, delay = 0) {
+    tone(freq, type = 'sine', dur = 0.13, vol = 0.06, delay = 0, panVal = null) {
         if (this.muted) return;
         try {
             this.init(); if (!this.ctx) return;
@@ -78,19 +78,27 @@ const AudioEngine = {
             g.gain.setValueAtTime(0.0001, start);
             g.gain.linearRampToValueAtTime(vol, start + 0.015);
             g.gain.exponentialRampToValueAtTime(0.0008, start + dur);
-            o.connect(g); g.connect(this.ctx.destination);
+            o.connect(g);
+            if (this.enabled8D && typeof this.ctx.createStereoPanner === 'function') {
+                const pan = this.ctx.createStereoPanner();
+                pan.pan.setValueAtTime(panVal !== null ? panVal : Math.sin(this.panPhase) * 0.72, start);
+                g.connect(pan); pan.connect(this.ctx.destination);
+            } else {
+                g.connect(this.ctx.destination);
+            }
             o.start(start); o.stop(start + dur + 0.02);
         } catch (e) {}
     },
     click()     { this.tone(540, 'sine', 0.06, 0.045); },
     tasbih()    { this.tone(660, 'sine', 0.05, 0.035); },
-    sparkle()   { this.tone(920, 'sine', 0.08, 0.045, 0); this.tone(1280, 'sine', 0.12, 0.045, 0.07); },
-    love()      { this.tone(587, 'sine', 0.14, 0.055, 0); this.tone(740, 'sine', 0.16, 0.055, 0.1); this.tone(880, 'sine', 0.25, 0.055, 0.2); },
-    coin()      { this.tone(880, 'triangle', 0.09, 0.07, 0); this.tone(1320, 'triangle', 0.15, 0.07, 0.065); },
-    prayer()    { this.tone(440, 'sine', 0.32, 0.055, 0); this.tone(554.37, 'sine', 0.35, 0.055, 0.18); this.tone(659.25, 'sine', 0.55, 0.055, 0.38); },
-    celebrate() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 'triangle', 0.17, 0.065, i * 0.085)); },
-    msg()       { this.tone(760, 'sine', 0.07, 0.055, 0); this.tone(1020, 'sine', 0.1, 0.055, 0.07); },
-    bark()      { this.tone(190, 'sawtooth', 0.085, 0.055, 0); this.tone(145, 'sawtooth', 0.11, 0.055, 0.11); },
+    sparkle()   { this.tone(920, 'sine', 0.08, 0.045, 0, -0.5); this.tone(1280, 'sine', 0.12, 0.045, 0.07, 0.5); },
+    love()      { this.tone(587, 'sine', 0.14, 0.055, 0, -0.4); this.tone(740, 'sine', 0.16, 0.055, 0.1, 0); this.tone(880, 'sine', 0.25, 0.055, 0.2, 0.4); },
+    coin()      { this.tone(880, 'triangle', 0.09, 0.07, 0, -0.3); this.tone(1320, 'triangle', 0.15, 0.07, 0.065, 0.3); },
+    prayer()    { this.tone(440, 'sine', 0.32, 0.055, 0, -0.6); this.tone(554.37, 'sine', 0.35, 0.055, 0.18, 0); this.tone(659.25, 'sine', 0.55, 0.055, 0.38, 0.6); },
+    celebrate() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 'triangle', 0.17, 0.065, i * 0.085, (i - 1.5) * 0.45)); },
+    msg()       { this.tone(760, 'sine', 0.07, 0.055, 0, -0.4); this.tone(1020, 'sine', 0.1, 0.055, 0.07, 0.4); },
+    bark()      { this.tone(190, 'sawtooth', 0.085, 0.055, 0, 0.6); this.tone(145, 'sawtooth', 0.11, 0.055, 0.11, 0.7); },
+    trainHorn() { this.tone(240, 'triangle', 0.45, 0.032, 0, -0.8); this.tone(300, 'triangle', 0.5, 0.028, 0.08, 0.8); },
     meow() {
         if (this.muted) return;
         try {
@@ -103,11 +111,16 @@ const AudioEngine = {
     },
     ambientChirp(nowMs, isDaytime, scene) {
         if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
-        if (!isDaytime || (scene !== 'farm' && scene !== 'street' && scene !== 'outing')) return;
-        if (nowMs - this.lastAmbientAt < 6800) return;
+        this.panPhase = nowMs * 0.0008;
+        if (nowMs - this.lastAmbientAt < 6500) return;
         this.lastAmbientAt = nowMs;
-        const base = 1850 + Math.random() * 450;
-        this.tone(base, 'sine', 0.06, 0.014, 0); this.tone(base * 1.18, 'sine', 0.07, 0.014, 0.08);
+        const p = Math.sin(this.panPhase) * 0.85;
+        if (scene === 'station') { this.trainHorn(); return; }
+        if (isDaytime && ['farm', 'street', 'outing', 'club', 'market'].includes(scene)) {
+            const base = 1750 + Math.random() * 480;
+            this.tone(base, 'sine', 0.06, 0.015, 0, p);
+            this.tone(base * 1.18, 'sine', 0.07, 0.015, 0.09, -p * 0.6);
+        }
     }
 };
 
@@ -416,6 +429,12 @@ const DEFAULT_STATE = {
     kidsDroppedAtSchoolToday: false,
     seasonPrepDone: false,
 
+    // Full Living World Expansion (Multi-Hero + Market + Train Station + Club/Clinic)
+    activeHero: 'habiba',
+    marketBoughtToday: false,
+    clubPlayedToday: false,
+    clinicCheckedToday: false,
+
     // Daily Flags
     outingDoneToday: false,
     cookedDish: null,
@@ -448,7 +467,7 @@ const DEFAULT_STATE = {
     usedEventIndices: [],
     examQuestionIdx: 0,
     unreadMsgs: 2,
-    logs: ['بدأت حكاية حبيبه مجدي ويوسف في بيت العيلة ومزرعة العياط (الإصدار الواقعي الفائق 6.0)!']
+    logs: ['بدأت حكاية عالم العياط الكامل — حبيبه مجدي ويوسف وكل العيلة (الإصدار 11.0)!']
 };
 
 let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
@@ -582,6 +601,7 @@ function startNewDay(wasSkipped = false) {
     state.visitedSchoolToday = false;
     state.mihrabCollectedToday = false; state.visitedMihrabToday = false;
     state.kidsDroppedAtSchoolToday = false;
+    state.marketBoughtToday = false; state.clubPlayedToday = false; state.clinicCheckedToday = false;
     state.sweetWordsGivenToday = false;
     state.coffeeServedToday = false; state.coffeeRequestedToday = false;
     state.skincareStepsDone = []; state.skincareDoneToday = false;
@@ -893,7 +913,7 @@ function checkAcademicMilestones() {
 function switchScene(scene) {
     state.activeScene = scene;
     resetCameraZoom();
-    ['street', 'house', 'mihrab', 'mosque', 'farm', 'school', 'travel', 'uni', 'worship', 'outing'].forEach(sc => {
+    ['street', 'house', 'mihrab', 'mosque', 'farm', 'market', 'station', 'club', 'school', 'travel', 'uni', 'worship', 'outing'].forEach(sc => {
         const btn = document.getElementById(`scene-btn-${sc}`);
         if (btn) btn.classList.toggle('active', sc === scene);
     });
@@ -904,8 +924,21 @@ function setUniSubView(sub) { state.uniSubView = sub; AudioEngine.click(); updat
 
 function updateUI() {
     const rank = getCareerRank(), outfit = getOutfit(), season = getCurrentSeason();
-    document.getElementById('hud-rank-badge').textContent = rank.short;
-    document.getElementById('hud-heroine-title').textContent = rank.full;
+    const heroNames = { habiba: 'حبيبه مجدي', yusuf: 'يوسف (مؤسس محراب)', magdy: 'أستاذ مجدي شعبان', omar: 'عمر (بطل المزرعة)', salma: 'سلمى (الرسامة)' };
+    const heroBadges = { habiba: rank.short, yusuf: 'مبرمج', magdy: 'مدرس', omar: 'فلاح', salma: 'رسامة' };
+    const curHero = state.activeHero || 'habiba';
+    document.getElementById('hud-rank-badge').textContent = heroBadges[curHero] || rank.short;
+    document.getElementById('hud-heroine-title').textContent = curHero === 'habiba' ? rank.full : `تلعب الآن بشخصية: ${heroNames[curHero]}`;
+    ['habiba', 'yusuf', 'magdy', 'omar', 'salma'].forEach(h => {
+        const hb = document.getElementById(`hero-btn-${h}`);
+        if (hb) hb.classList.toggle('active', h === curHero);
+    });
+    const qBtnEl = document.getElementById('btn-quality');
+    if (qBtnEl && typeof Engine3D !== 'undefined' && Engine3D.getQualityMode) {
+        qBtnEl.textContent = Engine3D.getQualityMode() === 'high' ? '✨ عالي' : '📱 متوازن';
+    }
+    const s8dBtn = document.getElementById('btn-8d');
+    if (s8dBtn) s8dBtn.textContent = AudioEngine.enabled8D ? '🎧 8D' : '🔊 عادي';
     const sBadge = document.getElementById('hud-season-badge');
     if (sBadge) sBadge.textContent = season.name;
     document.getElementById('hud-weather-badge').textContent = WEATHERS[state.weatherIdx].label;
@@ -956,6 +989,9 @@ function updateUI() {
         mihrab:  'شركة ومكتب «محراب» للأدوات الرقمية — يوسف',
         mosque:  `مسجد العياط الكبير (${state.mosqueWorshippers || 62} مصلّياً) — الإمام ${imamName} يقرأ سورة ${getCurrentSurah()}`,
         farm:    'المزرعة الكبيرة — حقول وحيوانات وطيور العياط',
+        market:  'سوق العياط الكبير — خضار، عطارة، فرن بلدي، وأقمشة محتشمة',
+        station: 'محطة قطار العياط — خط الجيزة والقاهرة والصعيد',
+        club:    'نادي وعيادة العياط — رياضة للأولاد وفحص صحي للعائلة',
         school:  `مدرسة مستر مجدي — درس اليوم: ${lesson.title}`,
         travel:  'طريق السفر — من العياط إلى جامعة القاهرة',
         uni:     state.uniSubView === 'hall' ? 'مدرج جامعة القاهرة الكبير (200 طالب) — مع روضه وساره وحنين ونور' : 'حرم جامعة القاهرة بالقبة ومكتبة شراء المحاضرات',
@@ -1141,6 +1177,50 @@ function renderScenePanel() {
         const place = AYYAT_OUTINGS.find(o => o.id === state.activeOutingId) || AYYAT_OUTINGS[0];
         title.textContent = `🚗 فسحة حبيبه مجدي ويوسف — ${place.name}`;
         panel.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-3 bg-rose-50 border-2 border-rose-200 rounded-2xl p-3"><div><div class="font-black text-sm text-rose-950">${place.name}</div><div class="text-xs text-gray-700 mt-0.5">${place.quote}</div></div><div class="flex gap-2"><button onclick="openOutingModal()" class="game-btn bg-rose-600 text-white px-4 py-2 rounded-xl text-xs font-extrabold">🚗 اختيار مكان آخر (15 مكان)</button><button onclick="switchScene('house')" class="game-btn bg-amber-600 text-white px-4 py-2 rounded-xl text-xs font-extrabold">🏠 العودة لبيت العيلة</button></div></div>`;
+    } else if (state.activeScene === 'market') {
+        title.textContent = '🏪 سوق العياط الكبير — خضار، عطارة، فرن بلدي، وأقمشة محتشمة';
+        panel.innerHTML = `
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-2.5 flex flex-col justify-between gap-2">
+                    <div><div class="font-black text-xs text-emerald-950">🥕 خضار وتوابل وعيش بلدي</div><div class="text-[11px] text-gray-600">تجهيز طلبات البيت الطازة من الحاج محمود والأسطى رضا (-85 ج.م، +12 سعادة، +8 طاقة)</div></div>
+                    <button onclick="buyMarketGroceries()" ${state.marketBoughtToday ? 'disabled' : ''} class="game-btn bg-emerald-600 text-white py-1.5 rounded-xl text-xs font-extrabold">${state.marketBoughtToday ? '✅ تم الشراء اليوم' : 'شراء طلبات السوق'}</button>
+                </div>
+                <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-2.5 flex flex-col justify-between gap-2">
+                    <div><div class="font-black text-xs text-amber-950">🌾 بيع محصول المزرعة (بونص +25%)</div><div class="text-[11px] text-gray-600">بِيعي المحاصيل الجاهزة للتجار بسعر أعلى في سوق العياط الكبير!</div></div>
+                    <button onclick="sellHarvestBonus()" class="game-btn bg-amber-600 text-white py-1.5 rounded-xl text-xs font-extrabold">بيع الجاهز بسعر السوق 💰</button>
+                </div>
+                <div class="bg-purple-50 border-2 border-purple-200 rounded-2xl p-2.5 flex flex-col justify-between gap-2">
+                    <div><div class="font-black text-xs text-purple-950">🧕 ركن الأقمشة والطرح</div><div class="text-[11px] text-gray-600">افتحي الدولاب لاختيار طقم محتشم جديد من 15 طقم!</div></div>
+                    <button onclick="openWardrobeModal()" class="game-btn bg-purple-600 text-white py-1.5 rounded-xl text-xs font-extrabold">فتح الدولاب (15 طقماً) 👗</button>
+                </div>
+            </div>`;
+    } else if (state.activeScene === 'station') {
+        title.textContent = '🚆 محطة قطار العياط — رحلات الجيزة والقاهرة والصعيد';
+        panel.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-sky-50 border-2 border-sky-200 rounded-2xl p-3">
+                <div><div class="font-black text-sm text-sky-950">القطار السريع جاهز على الرصيف!</div><div class="text-xs text-gray-700 mt-0.5">اسمعي صوت القطار بنظام 8D Spatial وسافري بسرعة لجامعة القاهرة أو جولة في الجيزة!</div></div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="rideExpressTrain('uni')" class="game-btn bg-indigo-600 text-white px-3.5 py-2 rounded-xl text-xs font-extrabold">🚆 سفر سريع لجامعة القاهرة (-25 ج.م)</button>
+                    <button onclick="rideExpressTrain('giza')" class="game-btn bg-amber-600 text-white px-3.5 py-2 rounded-xl text-xs font-extrabold">🕌 نزهة سريعة بالجيزة (-45 ج.م)</button>
+                </div>
+            </div>`;
+    } else if (state.activeScene === 'club') {
+        title.textContent = '⚽ نادي وعيادة العياط — رياضة للأولاد واطمئنان صحي للعائلة';
+        panel.innerHTML = `
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-2.5 flex flex-col justify-between gap-2">
+                    <div><div class="font-black text-xs text-emerald-950">⚽ ماتش كورة للعائلة</div><div class="text-[11px] text-gray-600">عمر ومصطفى وعبد الرحمن بيلعبوا في الملعب (+16 سعادة، +10 طاقة)</div></div>
+                    <button onclick="visitClubFootball()" ${state.clubPlayedToday ? 'disabled' : ''} class="game-btn bg-emerald-600 text-white py-1.5 rounded-xl text-xs font-extrabold">${state.clubPlayedToday ? '✅ لعبنا النهاردة' : 'يلا نلعب! ⚽'}</button>
+                </div>
+                <div class="bg-teal-50 border-2 border-teal-200 rounded-2xl p-2.5 flex flex-col justify-between gap-2">
+                    <div><div class="font-black text-xs text-teal-950">🏥 عيادة العياط الصحية</div><div class="text-[11px] text-gray-600">فحص وضغط لبابا مجدي شعبان عند د. هاني (-60 ج.م، +12 بركة)</div></div>
+                    <button onclick="visitClinicCheckup()" ${state.clinicCheckedToday ? 'disabled' : ''} class="game-btn bg-teal-600 text-white py-1.5 rounded-xl text-xs font-extrabold">${state.clinicCheckedToday ? '✅ تم الفحص اليوم' : 'فحص صحي الآن 🩺'}</button>
+                </div>
+                <div class="bg-pink-50 border-2 border-pink-200 rounded-2xl p-2.5 flex flex-col justify-between gap-2">
+                    <div><div class="font-black text-xs text-pink-950">🎨 رسم سلمى في النادي</div><div class="text-[11px] text-gray-600">سلمى بترسم الملعب والشجر في الهوا الطلق!</div></div>
+                    <button onclick="switchScene('house')" class="game-btn bg-pink-600 text-white py-1.5 rounded-xl text-xs font-extrabold">العودة لبيت العيلة 🏠</button>
+                </div>
+            </div>`;
     }
 }
 
@@ -1148,6 +1228,84 @@ function renderScenePanel() {
    7. GAMEPLAY ACTIONS
    ========================================================================= */
 function setActivity(type, duration = 260, label = '') { activeActivity = { type, timer: duration, maxTimer: duration, label }; }
+
+// Multi-Hero Switcher & Mobile Quality / 8D Spatial Audio Toggles
+function switchHero(heroId) {
+    state.activeHero = heroId;
+    const msg = {
+        habiba: 'أنتِ الآن تلعبين بشخصية حبيبه مجدي — الطبيعة الهادية والجامعة والمزرعة! 🌿',
+        yusuf:  'أنت الآن تلعب بشخصية يوسف — شركة محراب للذكاء الاصطناعي والعائلة! 💻',
+        magdy:  'أنت الآن تلعب بشخصية أستاذ مجدي شعبان — مدرس الرياضيات والمزرعة والمسجد! 📐',
+        omar:   'أنت الآن تلعب بشخصية عمر — بطل المزرعة والمذاكرة ونادي العياط! 🌱',
+        salma:  'أنتِ الآن تلعبين بشخصية سلمى — الرسامة المبدعة الصغيرة! 🎨'
+    };
+    AudioEngine.click();
+    showToast(msg[heroId] || msg.habiba);
+    updateUI();
+}
+function toggle8DAudio() {
+    AudioEngine.enabled8D = !AudioEngine.enabled8D;
+    if (AudioEngine.enabled8D) AudioEngine.celebrate(); else AudioEngine.click();
+    showToast(AudioEngine.enabled8D ? 'تم تشغيل الصوت المكاني 8D (يفضل بسماعات الأذن) 🎧' : 'تم التحويل للصوت العادي 🔊');
+    updateUI();
+}
+function toggleGraphicsQuality() {
+    if (typeof Engine3D === 'undefined' || !Engine3D.setQualityMode) return;
+    const next = Engine3D.getQualityMode() === 'balanced' ? 'high' : 'balanced';
+    Engine3D.setQualityMode(next);
+    AudioEngine.click();
+    showToast(next === 'balanced' ? '📱 وضع متوازن وخفيف للموبايل (60fps سلس!)' : '✨ وضع دقة عالية للكمبيوتر والأجهزة القوية');
+    updateUI();
+}
+
+// New Open World District Actions (Market, Station, Club & Clinic)
+function buyMarketGroceries() {
+    if (state.marketBoughtToday) return;
+    if (state.money < 85) return showToast('الرصيد غير كافٍ لشراء طلبات السوق (85 ج.م)');
+    state.money -= 85; state.marketBoughtToday = true;
+    state.happiness = Math.min(100, state.happiness + 12); state.energy = Math.min(100, state.energy + 8); state.baraka = Math.min(100, state.baraka + 5);
+    AudioEngine.coin(); showToast('اشترينا خضار وتوابل وعيش بلدي سخن من سوق العياط! 🥕🍞');
+    addLog('تسوق طلبات البيت من سوق العياط الكبير.'); updateUI();
+}
+function sellHarvestBonus() {
+    let gained = 0;
+    state.plots.forEach(p => { if (p.crop && p.ready) { gained += Math.round(CROPS[p.crop].sell * 1.25); p.crop = null; p.ready = false; p.progress = 0; } });
+    if (gained <= 0) return showToast('لا يوجد محصول جاهز للحصاد والبيع حالياً — ازرع في المزرعة أولاً! 🌾');
+    state.money += gained; state.exp += 6; AudioEngine.celebrate();
+    showToast(`بعتِ المحصول بسعر السوق (+25% بونص): +${gained} ج.م! 💰`);
+    addLog(`بيع محصول المزرعة ببونص سوق العياط (+${gained} ج.م).`); updateUI();
+}
+function rideExpressTrain(dest) {
+    const cost = dest === 'uni' ? 25 : 45;
+    if (state.money < cost) return showToast(`الرصيد غير كافٍ لتذكرة القطار (${cost} ج.م)`);
+    state.money -= cost; AudioEngine.trainHorn();
+    if (dest === 'uni') {
+        state.commutedToday = true; state.happiness = Math.min(100, state.happiness + 6);
+        showToast('وصلنا بالقطار السريع لجامعة القاهرة بكل راحة! 🚆🏛️');
+        addLog('سفر بالقطار السريع من محطة العياط لجامعة القاهرة.');
+        switchScene('uni');
+    } else {
+        state.happiness = Math.min(100, state.happiness + 14); state.exp += 5;
+        showToast('جولة سريعة جميلة بالقطار للجيزة ورجعنا مبسوطين! 🚆✨');
+        addLog('رحلة سريعة بالقطار إلى الجيزة من محطة العياط.');
+        updateUI();
+    }
+}
+function visitClubFootball() {
+    if (state.clubPlayedToday) return;
+    state.clubPlayedToday = true; state.happiness = Math.min(100, state.happiness + 16); state.energy = Math.min(100, state.energy + 10);
+    AudioEngine.celebrate(); showToast('أحلى ماتش كورة في نادي العياط مع عمر ومصطفى وعبد الرحمن! ⚽❤️');
+    addLog('يوم رياضي عائلي في نادي العياط.'); updateUI();
+}
+function visitClinicCheckup() {
+    if (state.clinicCheckedToday) return;
+    if (state.money < 60) return showToast('الرصيد غير كافٍ للكشف الصحي (60 ج.م)');
+    state.money -= 60; state.clinicCheckedToday = true;
+    state.fatherBpMedDone = true; state.fatherBackAche = false;
+    state.baraka = Math.min(100, state.baraka + 12); state.happiness = Math.min(100, state.happiness + 10);
+    AudioEngine.sparkle(); showToast('د. هاني طمّنّا على صحة بابا مجدي شعبان وضغطه ممتاز الحمد لله! 🩺❤️');
+    addLog('فحص صحي مطمئن للوالد مجدي شعبان بعيادة العياط.'); updateUI();
+}
 
 // Mosque Actions (60+ Worshippers, Magdy & Yusuf as Imam, All 114 Surahs)
 function sendFamilyToMosque() {

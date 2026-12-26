@@ -1,8 +1,8 @@
 /* =========================================================================
-   بيت العيلة ومزرعة العياط — الإصدار الواقعي الفائق Photorealistic 3D 10.0
-   PMREM IBL Reflections, GLSL Atmospheric Sky Dome & Volumetric 3D Clouds,
-   2048px Soft Shadows, 3-Point Cinema Lighting, PBR Bump Maps, Contact AO,
-   MeshPhysicalMaterial Water/Glass/Car-Paint, Zero-Makeup Natural Faces
+   بيت العيلة ومزرعة العياط — العالم الكامل المفتوح Mobile-Smart 3D + 8D 11.0
+   13 Living 3D Districts (Market, Train Station, Club/Clinic), Townspeople,
+   Multi-Hero Switcher, Anatomically Realistic Natural Faces (Zero Makeup),
+   Live Blinking, Mobile-Balanced Adaptive Shadows & Pixel Ratio
    ========================================================================= */
 
 'use strict';
@@ -20,6 +20,10 @@ const Engine3D = (function () {
     let animatedObjects = [];
     let clickableObjects = [];
     let raycaster = null;
+
+    // Mobile-Smart Adaptive Quality ('mobile' balanced by default on phones, 'high' on desktop)
+    const isPhoneScreen = (typeof window !== 'undefined') && (window.innerWidth <= 820 || (navigator && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)));
+    let qualityMode = isPhoneScreen ? 'balanced' : 'high';
 
     let camTargetPos = new THREE.Vector3(0, 6, 16);
     let camTargetLook = new THREE.Vector3(0, 2.2, 0);
@@ -367,91 +371,170 @@ const Engine3D = (function () {
     }
 
     /* =====================================================================
-       2. HANDSOME & GRACEFUL 512px NATURAL FACE TEXTURE (ZERO MAKEUP!)
+       2. ANATOMICALLY REALISTIC 512px NATURAL FACE TEXTURE (ZERO MAKEUP!)
        ===================================================================== */
     function makeExpressiveFaceTexture(opts) {
         const emo = opts.emotion || (opts.scared ? 'scared' : 'happy');
         const isFemale = !!(opts.isHeroine || opts.hijabColor || opts.isDress);
-        const key = `f9_${isFemale ? 'f' : 'm'}_${opts.isHeroine ? 'h' : 'n'}_${opts.beard ? 'b' : '0'}_${opts.glasses ? 'g' : '0'}_${emo}`;
+        const key = `f11_${isFemale ? 'f' : 'm'}_${opts.isHeroine ? 'h' : 'n'}_${opts.beard ? 'b' : '0'}_${opts.glasses ? 'g' : '0'}_${emo}`;
         if (texCache[key]) return texCache[key];
         const c = document.createElement('canvas'); c.width = 512; c.height = 512;
         const g = c.getContext('2d');
 
-        // Sculpted natural skin shading (ZERO blush, ZERO lipstick, ZERO makeup!)
-        const skin = g.createRadialGradient(256, 232, 24, 256, 260, 270);
-        skin.addColorStop(0, isFemale ? '#fae0c8' : '#f4cfa8');
-        skin.addColorStop(0.7, isFemale ? '#eec6a2' : '#e4b78c');
-        skin.addColorStop(1, '#d59e74');
+        // Realistic warm Egyptian natural skin tone with subsurface cheek/jaw warmth (ZERO makeup/blush/lipstick!)
+        const skin = g.createRadialGradient(256, 224, 28, 256, 260, 275);
+        skin.addColorStop(0, isFemale ? '#fbe2cb' : '#f1caa2');
+        skin.addColorStop(0.58, isFemale ? '#eec39d' : '#dfb184');
+        skin.addColorStop(1, isFemale ? '#cf986e' : '#c0885c');
         g.fillStyle = skin; g.fillRect(0, 0, 512, 512);
 
-        // Subtle natural face contouring (forehead highlight + chin softness)
-        const hl = g.createRadialGradient(256, 175, 5, 256, 175, 95);
-        hl.addColorStop(0, 'rgba(255,250,242,0.22)'); hl.addColorStop(1, 'rgba(255,250,242,0)');
-        g.fillStyle = hl; g.fillRect(0, 0, 512, 512);
-
-        // Expressive Eyebrows (clean, defined, handsome for men, soft natural arch for women)
-        g.strokeStyle = isFemale ? '#3b2214' : '#231710';
-        g.lineWidth = isFemale ? 7.5 : 11.5;
-        g.lineCap = 'round';
-        g.beginPath();
-        if (emo === 'angry') { g.moveTo(148, 186); g.lineTo(226, 212); g.moveTo(364, 186); g.lineTo(286, 212); }
-        else if (emo === 'sad') { g.moveTo(148, 212); g.quadraticCurveTo(188, 198, 224, 188); g.moveTo(364, 212); g.quadraticCurveTo(324, 198, 288, 188); }
-        else if (emo === 'annoyed') { g.moveTo(148, 200); g.lineTo(224, 206); g.moveTo(288, 198); g.quadraticCurveTo(328, 180, 364, 196); }
-        else if (emo === 'scared') { g.moveTo(148, 188); g.quadraticCurveTo(188, 164, 226, 184); g.moveTo(286, 184); g.quadraticCurveTo(324, 164, 364, 188); }
-        else if (emo === 'bored') { g.moveTo(148, 206); g.lineTo(224, 206); g.moveTo(288, 206); g.lineTo(364, 206); }
-        else { g.moveTo(146, 202); g.quadraticCurveTo(190, 184, 226, 200); g.moveTo(286, 200); g.quadraticCurveTo(322, 184, 366, 202); }
-        g.stroke();
-
-        // Deep Natural Expressive Eyes with Layered Iris Gradient & Catchlights
-        const drawEye = (ex) => {
-            const eyeH = emo === 'scared' ? 28 : (emo === 'bored' ? 12 : (emo === 'annoyed' ? 16 : 22));
-            g.fillStyle = '#ffffff';
-            g.beginPath(); g.ellipse(ex, 248, 31, eyeH, 0, 0, Math.PI * 2); g.fill();
-            const iris = g.createRadialGradient(ex, 248, 3, ex, 248, 18);
-            iris.addColorStop(0, '#1e1008');
-            iris.addColorStop(0.55, opts.isHeroine ? '#4a2511' : '#331c0e');
-            iris.addColorStop(1, '#1a0f08');
-            g.fillStyle = iris;
-            g.beginPath(); g.arc(ex, 248, Math.min(17.5, eyeH * 0.85), 0, Math.PI * 2); g.fill();
-            g.fillStyle = '#090d16';
-            g.beginPath(); g.arc(ex, 248, Math.min(8.5, eyeH * 0.44), 0, Math.PI * 2); g.fill();
-            g.fillStyle = '#ffffff';
-            g.beginPath(); g.arc(ex - 6, 241, 5.5, 0, Math.PI * 2); g.arc(ex + 6, 254, 2.5, 0, Math.PI * 2); g.fill();
-            g.strokeStyle = 'rgba(72, 42, 24, 0.65)'; g.lineWidth = 4.2;
-            g.beginPath(); g.ellipse(ex, 246, 32, eyeH + 2, 0, Math.PI * 1.08, Math.PI * 1.92); g.stroke();
+        // Subtle anatomical plane shadows (temples, jawline, under cheekbones, eye sockets)
+        const shadowSocket = (ex, ey) => {
+            const sg = g.createRadialGradient(ex, ey, 8, ex, ey, 58);
+            sg.addColorStop(0, 'rgba(135, 86, 54, 0.22)');
+            sg.addColorStop(1, 'rgba(135, 86, 54, 0)');
+            g.fillStyle = sg; g.beginPath(); g.arc(ex, ey, 58, 0, Math.PI * 2); g.fill();
         };
-        drawEye(188); drawEye(324);
+        shadowSocket(188, 244); shadowSocket(324, 244);
 
-        // Subtle Nose Bridge & Natural Smile (100% Natural — ZERO Lipstick!)
-        g.strokeStyle = 'rgba(138, 86, 54, 0.34)'; g.lineWidth = 4.5;
-        g.beginPath(); g.moveTo(256, 250); g.lineTo(247, 298); g.quadraticCurveTo(256, 306, 265, 298); g.stroke();
+        // Soft temple & jawline contouring
+        const jawL = g.createRadialGradient(90, 340, 12, 110, 340, 125);
+        jawL.addColorStop(0, 'rgba(120, 74, 44, 0.22)'); jawL.addColorStop(1, 'rgba(120, 74, 44, 0)');
+        g.fillStyle = jawL; g.fillRect(0, 0, 260, 512);
+        const jawR = g.createRadialGradient(422, 340, 12, 402, 340, 125);
+        jawR.addColorStop(0, 'rgba(120, 74, 44, 0.22)'); jawR.addColorStop(1, 'rgba(120, 74, 44, 0)');
+        g.fillStyle = jawR; g.fillRect(252, 0, 260, 512);
 
-        g.strokeStyle = '#8e513c'; g.lineWidth = 7; g.lineCap = 'round';
-        g.beginPath();
-        if (emo === 'joy') { g.fillStyle = '#ffffff'; g.arc(256, 336, 35, 0.08 * Math.PI, 0.92 * Math.PI); g.closePath(); g.fill(); g.stroke(); }
-        else if (emo === 'happy' || emo === 'love') { g.arc(256, 334, 33, 0.16 * Math.PI, 0.84 * Math.PI); g.stroke(); }
-        else if (emo === 'angry' || emo === 'sad') { g.arc(256, 382, 30, 1.18 * Math.PI, 1.82 * Math.PI); g.stroke(); }
-        else if (emo === 'annoyed') { g.moveTo(226, 356); g.quadraticCurveTo(256, 346, 288, 358); g.stroke(); }
-        else if (emo === 'bored') { g.moveTo(230, 354); g.lineTo(282, 354); g.stroke(); }
-        else if (emo === 'scared') { g.arc(256, 358, 22, 0, Math.PI * 2); g.stroke(); }
-        else { g.arc(256, 340, 24, 0.2 * Math.PI, 0.8 * Math.PI); g.stroke(); }
+        // Forehead & nose-bridge natural light
+        const hl = g.createRadialGradient(256, 168, 6, 256, 168, 92);
+        hl.addColorStop(0, 'rgba(255,250,242,0.28)'); hl.addColorStop(1, 'rgba(255,250,242,0)');
+        g.fillStyle = hl; g.fillRect(0, 0, 512, 512);
+        const bridgeHL = g.createLinearGradient(246, 232, 266, 232);
+        bridgeHL.addColorStop(0, 'rgba(140,90,56,0.16)'); bridgeHL.addColorStop(0.5, 'rgba(255,248,236,0.34)'); bridgeHL.addColorStop(1, 'rgba(140,90,56,0.16)');
+        g.fillStyle = bridgeHL; g.fillRect(244, 232, 24, 62);
 
-        // Sleek Handsome Glasses (Yusuf)
+        // Subtle nostril & philtrum shadows
+        g.fillStyle = 'rgba(115, 68, 42, 0.42)';
+        g.beginPath(); g.ellipse(244, 300, 6.5, 4.2, 0.25, 0, Math.PI * 2); g.ellipse(268, 300, 6.5, 4.2, -0.25, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = 'rgba(138, 86, 54, 0.25)'; g.lineWidth = 3;
+        g.beginPath(); g.moveTo(251, 309); g.lineTo(251, 326); g.moveTo(261, 309); g.lineTo(261, 326); g.stroke();
+
+        // Fine hair-stroke eyebrows
+        const drawBrow = (x1, y1, cx, cy, x2, y2, side) => {
+            g.strokeStyle = isFemale ? '#3b2214' : '#231710';
+            g.lineCap = 'round';
+            g.lineWidth = isFemale ? 6.2 : 9.8;
+            g.beginPath(); g.moveTo(x1, y1); g.quadraticCurveTo(cx, cy, x2, y2); g.stroke();
+            g.strokeStyle = isFemale ? 'rgba(59,34,20,0.55)' : 'rgba(28,18,12,0.55)';
+            g.lineWidth = 1.8;
+            for (let i = 0; i <= 10; i++) {
+                const t = i / 10;
+                const px = (1 - t) * (1 - t) * x1 + 2 * (1 - t) * t * cx + t * t * x2;
+                const py = (1 - t) * (1 - t) * y1 + 2 * (1 - t) * t * cy + t * t * y2;
+                g.beginPath(); g.moveTo(px, py + 2.5); g.lineTo(px + side * 4.5, py - 4.5); g.stroke();
+            }
+        };
+        if (emo === 'angry') { drawBrow(144, 184, 186, 196, 228, 214, 1); drawBrow(368, 184, 326, 196, 284, 214, -1); }
+        else if (emo === 'sad') { drawBrow(144, 214, 186, 198, 226, 186, 1); drawBrow(368, 214, 326, 198, 286, 186, -1); }
+        else if (emo === 'annoyed') { drawBrow(144, 200, 186, 202, 226, 207, 1); drawBrow(286, 200, 326, 179, 368, 196, -1); }
+        else if (emo === 'scared') { drawBrow(144, 188, 186, 160, 228, 184, 1); drawBrow(284, 184, 326, 160, 368, 188, -1); }
+        else if (emo === 'bored') { drawBrow(146, 206, 186, 207, 226, 206, 1); drawBrow(286, 206, 326, 207, 366, 206, -1); }
+        else { drawBrow(142, 203, 186, 181, 228, 199, 1); drawBrow(284, 199, 326, 181, 370, 203, -1); }
+
+        // Deep Realistic Eyes with Sclera Shading, Layered Honey-Brown Iris, Radial Fibers, Tear Ducts & Natural Lashes
+        const drawEye = (ex, side) => {
+            const eyeH = emo === 'scared' ? 27 : (emo === 'bored' ? 11.5 : (emo === 'annoyed' ? 15.5 : 21));
+            // Upper crease fold
+            g.strokeStyle = 'rgba(110, 66, 40, 0.35)'; g.lineWidth = 2.6;
+            g.beginPath(); g.ellipse(ex, 240, 34, eyeH + 6, 0, Math.PI * 1.12, Math.PI * 1.88); g.stroke();
+            // Sclera with natural soft top shadow
+            g.save();
+            g.beginPath(); g.ellipse(ex, 248, 32, eyeH, 0, 0, Math.PI * 2); g.clip();
+            const scGrad = g.createLinearGradient(ex, 248 - eyeH, ex, 248 + eyeH);
+            scGrad.addColorStop(0, '#d8d2cc'); scGrad.addColorStop(0.28, '#ffffff'); scGrad.addColorStop(1, '#f4efe9');
+            g.fillStyle = scGrad; g.fillRect(ex - 36, 215, 72, 66);
+            // Tear duct
+            g.fillStyle = 'rgba(195, 130, 118, 0.55)';
+            g.beginPath(); g.arc(ex + (side > 0 ? 29 : -29), 251, 5.2, 0, Math.PI * 2); g.fill();
+            // Iris with warm Egyptian honey-brown depth
+            const irR = Math.min(18, eyeH * 0.88);
+            const iris = g.createRadialGradient(ex, 248, 2, ex, 248, irR);
+            iris.addColorStop(0, '#140b06');
+            iris.addColorStop(0.42, opts.isHeroine ? '#5e3116' : '#3d2211');
+            iris.addColorStop(0.84, opts.isHeroine ? '#3e1e0e' : '#261409');
+            iris.addColorStop(1, '#120a05');
+            g.fillStyle = iris; g.beginPath(); g.arc(ex, 248, irR, 0, Math.PI * 2); g.fill();
+            // Subtle iris fiber striations
+            g.strokeStyle = 'rgba(170, 115, 65, 0.28)'; g.lineWidth = 1.1;
+            for (let a = 0; a < 14; a++) {
+                const ang = (a / 14) * Math.PI * 2;
+                g.beginPath(); g.moveTo(ex + Math.cos(ang) * 7, 248 + Math.sin(ang) * 7);
+                g.lineTo(ex + Math.cos(ang) * (irR - 1), 248 + Math.sin(ang) * (irR - 1)); g.stroke();
+            }
+            // Pupil + Dual Sky Catchlights
+            g.fillStyle = '#07090e'; g.beginPath(); g.arc(ex, 248, Math.min(8.4, eyeH * 0.42), 0, Math.PI * 2); g.fill();
+            g.fillStyle = 'rgba(255,255,255,0.95)'; g.beginPath(); g.arc(ex - 6, 241, 5.2, 0, Math.PI * 2); g.fill();
+            g.fillStyle = 'rgba(255,255,255,0.65)'; g.beginPath(); g.arc(ex + 6, 254, 2.4, 0, Math.PI * 2); g.fill();
+            g.restore();
+            // Natural upper lash line (soft natural thickness — ZERO eyeliner!)
+            g.strokeStyle = 'rgba(54, 30, 16, 0.72)'; g.lineWidth = 3.6;
+            g.beginPath(); g.ellipse(ex, 247, 32, eyeH + 1, 0, Math.PI * 1.06, Math.PI * 1.94); g.stroke();
+            // Subtle lower rim shadow
+            g.strokeStyle = 'rgba(145, 96, 68, 0.28)'; g.lineWidth = 2.0;
+            g.beginPath(); g.ellipse(ex, 249, 29, eyeH, 0, Math.PI * 0.14, Math.PI * 0.86); g.stroke();
+        };
+        drawEye(188, 1); drawEye(324, -1);
+
+        // Realistic Natural Mouth (soft skin-toned lip curve, ZERO lipstick!)
+        if (emo === 'joy') {
+            g.fillStyle = '#ffffff';
+            g.beginPath(); g.arc(256, 336, 34, 0.08 * Math.PI, 0.92 * Math.PI); g.closePath(); g.fill();
+            g.strokeStyle = '#995c48'; g.lineWidth = 5; g.stroke();
+        } else if (emo === 'happy' || emo === 'love') {
+            g.fillStyle = 'rgba(176, 108, 92, 0.22)';
+            g.beginPath(); g.ellipse(256, 353, 30, 9, 0, 0, Math.PI * 2); g.fill();
+            g.strokeStyle = '#965a47'; g.lineWidth = 5.4; g.lineCap = 'round';
+            g.beginPath(); g.arc(256, 330, 35, 0.20 * Math.PI, 0.80 * Math.PI); g.stroke();
+            // Soft chin dimple shadow
+            g.strokeStyle = 'rgba(120,74,46,0.22)'; g.lineWidth = 3;
+            g.beginPath(); g.arc(256, 382, 18, 1.2 * Math.PI, 1.8 * Math.PI); g.stroke();
+        } else if (emo === 'angry' || emo === 'sad') {
+            g.strokeStyle = '#965a47'; g.lineWidth = 5.5; g.lineCap = 'round';
+            g.beginPath(); g.arc(256, 384, 30, 1.18 * Math.PI, 1.82 * Math.PI); g.stroke();
+        } else if (emo === 'annoyed') {
+            g.strokeStyle = '#965a47'; g.lineWidth = 5.5; g.lineCap = 'round';
+            g.beginPath(); g.moveTo(226, 357); g.quadraticCurveTo(256, 346, 288, 359); g.stroke();
+        } else if (emo === 'bored') {
+            g.strokeStyle = '#965a47'; g.lineWidth = 5; g.lineCap = 'round';
+            g.beginPath(); g.moveTo(230, 354); g.lineTo(282, 354); g.stroke();
+        } else if (emo === 'scared') {
+            g.fillStyle = 'rgba(110, 56, 46, 0.55)';
+            g.beginPath(); g.ellipse(256, 358, 19, 21, 0, 0, Math.PI * 2); g.fill();
+            g.strokeStyle = '#8b513e'; g.lineWidth = 4; g.stroke();
+        } else {
+            g.strokeStyle = '#965a47'; g.lineWidth = 5; g.lineCap = 'round';
+            g.beginPath(); g.arc(256, 336, 26, 0.22 * Math.PI, 0.78 * Math.PI); g.stroke();
+        }
+
+        // Sleek Handsome Glasses with Subtle Reflection (Yusuf)
         if (opts.glasses) {
-            g.strokeStyle = '#0f172a'; g.lineWidth = 6.5;
+            g.fillStyle = 'rgba(186, 230, 253, 0.14)';
+            g.beginPath(); g.roundRect(142, 220, 92, 56, 12); g.roundRect(278, 220, 92, 56, 12); g.fill();
+            g.strokeStyle = '#0f172a'; g.lineWidth = 6.2;
             g.beginPath(); g.roundRect(142, 220, 92, 56, 12); g.roundRect(278, 220, 92, 56, 12); g.stroke();
             g.beginPath(); g.moveTo(234, 246); g.lineTo(278, 246); g.stroke();
         }
-        // Well-Groomed Beard & Mustache (Baba Magdy)
+        // Well-Groomed Beard & Mustache (Baba Magdy / Townspeople)
         if (opts.beard) {
-            g.fillStyle = '#525b66';
-            g.beginPath(); g.arc(256, 356, 86, 0.04 * Math.PI, 0.96 * Math.PI); g.fill();
-            g.strokeStyle = '#8e513c'; g.lineWidth = 6;
-            g.beginPath(); g.arc(256, 342, 24, 0.16 * Math.PI, 0.84 * Math.PI); g.stroke();
+            const bGrad = g.createLinearGradient(256, 326, 256, 450);
+            bGrad.addColorStop(0, '#64748b'); bGrad.addColorStop(1, '#334155');
+            g.fillStyle = bGrad;
+            g.beginPath(); g.arc(256, 354, 88, 0.04 * Math.PI, 0.96 * Math.PI); g.fill();
+            g.strokeStyle = '#965a47'; g.lineWidth = 5.5;
+            g.beginPath(); g.arc(256, 340, 24, 0.18 * Math.PI, 0.82 * Math.PI); g.stroke();
         } else if (!isFemale && opts.glasses) {
-            // Subtle light handsome stubble for Yusuf
-            g.fillStyle = 'rgba(30, 24, 20, 0.10)';
-            g.beginPath(); g.arc(256, 356, 82, 0.1 * Math.PI, 0.9 * Math.PI); g.fill();
+            g.fillStyle = 'rgba(30, 24, 20, 0.12)';
+            g.beginPath(); g.arc(256, 354, 84, 0.08 * Math.PI, 0.92 * Math.PI); g.fill();
         }
 
         const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding;
@@ -570,28 +653,41 @@ const Engine3D = (function () {
             armR.add(stem, r1, r2, r3); armL.add(choc);
         }
 
-        // Sculpted 3D Head + 3D Nose + Styled Hair / Layered Modest Hijab (ZERO Makeup!)
+        // Sculpted 3D Head + 3D Nose + Blinking Eyelids + Ears + Styled Hair / Layered Modest Hijab (ZERO Makeup!)
         const headGroup = new THREE.Group(); headGroup.position.set(0, 1.12, 0); upper.add(headGroup);
-        const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.275, 28, 28), new THREE.MeshStandardMaterial({ map: makeExpressiveFaceTexture(opts), roughness: 0.54, envMapIntensity: 0.45 }));
+        const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.275, 24, 24), new THREE.MeshStandardMaterial({ map: makeExpressiveFaceTexture(opts), roughness: 0.54, envMapIntensity: 0.45 }));
         headMesh.scale.set(0.96, 1.04, 0.98);
         headMesh.rotation.y = -Math.PI / 2; headMesh.castShadow = true; headGroup.add(headMesh);
 
-        const nose = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 10), matSkin);
-        nose.scale.set(0.8, 1.25, 1.15); nose.position.set(0, -0.02, 0.268); headGroup.add(nose);
+        const nose = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 10), matSkin);
+        nose.scale.set(0.75, 1.32, 1.25); nose.position.set(0, -0.02, 0.268); headGroup.add(nose);
+
+        // Live Blinking Eyelid Strips (natural skin color)
+        const lidGeo = new THREE.PlaneGeometry(0.072, 0.044);
+        const lidMat = new THREE.MeshStandardMaterial({ color: isFemale ? '#eec39d' : '#dfb184', roughness: 0.58 });
+        const lidL = new THREE.Mesh(lidGeo, lidMat); lidL.position.set(-0.078, 0.015, 0.256); lidL.rotation.y = -0.22; lidL.scale.y = 0.05;
+        const lidR = new THREE.Mesh(lidGeo, lidMat); lidR.position.set(0.078, 0.015, 0.256); lidR.rotation.y = 0.22; lidR.scale.y = 0.05;
+        headGroup.add(lidL, lidR);
 
         if (hijabCol) {
             const hMat = new THREE.MeshStandardMaterial({ color: hijabCol, roughness: 0.72, bumpMap: fBump, bumpScale: 0.012, envMapIntensity: 0.55 });
-            const hood = new THREE.Mesh(new THREE.SphereGeometry(0.312, 24, 24, 0, Math.PI * 2, 0, Math.PI * 0.78), hMat);
+            const hood = new THREE.Mesh(new THREE.SphereGeometry(0.312, 20, 20, 0, Math.PI * 2, 0, Math.PI * 0.78), hMat);
             hood.position.set(0, 0.02, -0.04); hood.rotation.x = -0.22; hood.castShadow = true; headGroup.add(hood);
-            const cap = new THREE.Mesh(new THREE.SphereGeometry(0.29, 18, 18, 0, Math.PI * 2, 0, Math.PI * 0.44), new THREE.MeshStandardMaterial({ color: undercapCol, roughness: 0.78 }));
+            const cap = new THREE.Mesh(new THREE.SphereGeometry(0.29, 16, 16, 0, Math.PI * 2, 0, Math.PI * 0.44), new THREE.MeshStandardMaterial({ color: undercapCol, roughness: 0.78 }));
             cap.position.set(0, 0.03, 0.01); cap.rotation.x = -0.35; headGroup.add(cap);
-            const drape = new THREE.Mesh(new THREE.ConeGeometry(isKhimar ? 0.52 : 0.36, isKhimar ? 1.08 : 0.50, 20), hMat);
+            const drape = new THREE.Mesh(new THREE.ConeGeometry(isKhimar ? 0.52 : 0.36, isKhimar ? 1.08 : 0.50, 18), hMat);
             drape.position.set(0, isKhimar ? -0.49 : -0.29, -0.04); drape.castShadow = true; headGroup.add(drape);
-            const wrap = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.055, 10, 18), hMat);
+            const wrap = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.055, 8, 16), hMat);
             wrap.rotation.x = Math.PI / 2; wrap.position.set(0, -0.23, 0.02); headGroup.add(wrap);
         } else {
+            // Sculpted 3D Ears on male characters
+            const earGeo = new THREE.SphereGeometry(0.045, 8, 8);
+            const earL = new THREE.Mesh(earGeo, matSkin); earL.scale.set(0.45, 1.15, 0.75); earL.position.set(-0.265, -0.01, -0.01);
+            const earR = new THREE.Mesh(earGeo, matSkin); earR.scale.set(0.45, 1.15, 0.75); earR.position.set(0.265, -0.01, -0.01);
+            headGroup.add(earL, earR);
+
             const hairMat = new THREE.MeshStandardMaterial({ color: opts.hairColor || '#1c1917', roughness: 0.76, envMapIntensity: 0.5 });
-            const hairBase = new THREE.Mesh(new THREE.SphereGeometry(0.285, 20, 20, 0, Math.PI * 2, 0, Math.PI * 0.52), hairMat);
+            const hairBase = new THREE.Mesh(new THREE.SphereGeometry(0.285, 18, 18, 0, Math.PI * 2, 0, Math.PI * 0.52), hairMat);
             hairBase.position.set(0, 0.045, -0.02); hairBase.castShadow = true; headGroup.add(hairBase);
             const hairTop = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.11, 0.38), hairMat);
             hairTop.position.set(0, 0.25, 0.02); hairTop.rotation.x = -0.14; hairTop.castShadow = true; headGroup.add(hairTop);
@@ -608,7 +704,7 @@ const Engine3D = (function () {
             clickableObjects.push(root);
         }
 
-        animatedHumans.push({ root, body, upper, legL, legR, armL, armR, headGroup, pose: opts.pose || 'idle', seed: opts.seed || 0, walkPath: opts.walkPath || null });
+        animatedHumans.push({ root, body, upper, legL, legR, armL, armR, headGroup, lidL, lidR, pose: opts.pose || 'idle', seed: opts.seed || Math.random() * 6, walkPath: opts.walkPath || null });
         return root;
     }
 
@@ -618,6 +714,14 @@ const Engine3D = (function () {
             h.body.position.y = Math.sin(t * 2.2 + h.seed) * 0.02;
             h.upper.rotation.x = 0; h.body.rotation.x = 0; h.legL.rotation.x = 0; h.legR.rotation.x = 0;
             h.armL.rotation.x = 0; h.armR.rotation.x = 0; h.armL.rotation.z = 0.08; h.armR.rotation.z = -0.08;
+            // Subtle lifelike head glance + natural blinking every ~3.8s
+            h.headGroup.rotation.y = Math.sin(t * 0.85 + h.seed) * 0.08;
+            h.headGroup.rotation.x = Math.sin(t * 1.1 + h.seed * 0.7) * 0.03;
+            if (h.lidL && h.lidR) {
+                const blinkCycle = (t + h.seed * 1.3) % 3.8;
+                const blinkVal = blinkCycle > 3.64 ? 1.0 : 0.04;
+                h.lidL.scale.y = blinkVal; h.lidR.scale.y = blinkVal;
+            }
             if (pose === 'walk') {
                 h.legL.rotation.x = Math.sin(s) * 0.55; h.legR.rotation.x = -Math.sin(s) * 0.55;
                 h.armL.rotation.x = -Math.sin(s) * 0.45; h.armR.rotation.x = Math.sin(s) * 0.45;
@@ -863,6 +967,9 @@ const Engine3D = (function () {
             worldGroup.add(create3DHuman({ name: FAMILY.siblings, shirtColor: '#f59e0b', emotion: st.kidsDroppedAtSchoolToday ? 'happy' : 'bored', pose: 'walk', quote: st.kidsDroppedAtSchoolToday ? 'رجعنا من المدرسة وهنجيب الطلبات حالاً يا حبيبه!' : 'يا حبيبه مستر مجدي ويوسف هيودونا المدرسة إمتى؟', pos: [3.2, 0.2, 3.1], scale: 0.85, walkPath: { x0: 3.2, range: 3.0, speed: 0.55 } }));
             if (actType === 'rescue') worldGroup.add(create3DHuman({ name: FAMILY.husband, shirtColor: '#4338ca', glasses: true, emotion: 'angry', pose: 'walk', quote: 'امشي من هنا! ما تخافيش يا حبيبه أنا جنبك أهو.', pos: [0.4, 0.2, 3.3], scale: 1.05 }));
             if (st.strayAnimal) { const stray = create3DAnimal(st.strayAnimal.type, 1.8, 0.16, 4.3); stray.userData = { clickAction: 'shooStray' }; worldGroup.add(stray); clickableObjects.push(stray); }
+            // Living Townspeople in the neighborhood
+            worldGroup.add(create3DHuman({ name: 'عم سلامة (جارنا)', isGalabeya: true, shirtColor: '#64748b', beard: true, emotion: 'happy', pose: 'walk', quote: 'صباح الفل يا أهل بيت العيلة! منورين الشارع والله.', pos: [-5.5, 0.2, 3.0], walkPath: { x0: -5.5, range: 2.2, speed: 0.36 }, scale: 0.98 }));
+            worldGroup.add(create3DHuman({ name: 'خالتو أم كريم', hijabColor: '#1e3a8a', isDress: true, shirtColor: '#3b82f6', emotion: 'happy', pose: 'walk', quote: 'إزيك يا حبيبه يا بنتي؟ سلّميلي على ماما منى ومستر مجدي!', pos: [6.4, 0.2, 2.7], walkPath: { x0: 6.4, range: 1.8, speed: 0.32 }, scale: 0.96 }));
         } else if (sc === 'mihrab') {
             camTargetPos.set(0, 4.6, 11.5); camTargetLook.set(0, 1.8, -1.5);
             const fl = new THREE.Mesh(new THREE.PlaneGeometry(20, 16), new THREE.MeshStandardMaterial({ map: texWoodFloor(), bumpMap: texWoodBump(), bumpScale: 0.035, roughness: 0.36, envMapIntensity: 1.1 })); fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; worldGroup.add(fl);
@@ -876,18 +983,18 @@ const Engine3D = (function () {
             worldGroup.add(create3DHuman({ name: FAMILY.husband, shirtColor: '#1e40af', glasses: true, emotion: yEmo, pose: actType === 'reconcile' ? 'reconcile' : 'laptop', quote: 'منورة مكتب محراب يا حبيبه! كنت لسه برفع تحديث جديد لأدواتنا الرقمية.', pos: [0, 0, -2.2], scale: 1.08 }));
             worldGroup.add(create3DHuman({ name: FAMILY.heroine, isHeroine: true, whiteCoat: hasAcademicCoat(), emotion: hEmo, pose: 'coffee', quote: 'عدّيت عليك يا يوسف أجيبلك قهوة مظبوط وأطمن على شغل محراب!', pos: [2.2, 0, 0.6], rotY: -0.6, scale: 1.08 }));
         } else if (sc === 'mosque') {
-            camTargetPos.set(0, 7.8, 15.8); camTargetLook.set(0, 2.4, -3.5);
+            camTargetPos.set(0, 7.6, 16.4); camTargetLook.set(0, 2.3, -3.5);
             const surahName = typeof getCurrentSurah === 'function' ? getCurrentSurah() : 'الفاتحة';
             const imamName = st.mosqueImam === 'yusuf' ? 'يوسف' : 'مستر مجدي شعبان';
             const carpet = new THREE.Mesh(new THREE.PlaneGeometry(26, 26), new THREE.MeshStandardMaterial({ map: texMosqueCarpet(), bumpMap: texFabricBump(), bumpScale: 0.025, roughness: 0.9 })); carpet.rotation.x = -Math.PI / 2; carpet.receiveShadow = true; worldGroup.add(carpet);
             const qWall = new THREE.Mesh(new THREE.BoxGeometry(26, 9.0, 0.4), new THREE.MeshStandardMaterial({ map: texPlaster('#fef3c7', 4, 2), bumpMap: texPlasterBump(4, 2), bumpScale: 0.04, roughness: 0.72 })); qWall.position.set(0, 4.5, -9.0); worldGroup.add(qWall);
             const mihrabNiche = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.7, 4.6, 20, 1, false, 0, Math.PI), new THREE.MeshStandardMaterial({ color: '#047857', roughness: 0.42 })); mihrabNiche.position.set(0, 2.3, -8.7); mihrabNiche.rotation.y = Math.PI; worldGroup.add(mihrabNiche);
             const mArch = new THREE.Mesh(new THREE.TorusGeometry(1.72, 0.14, 10, 24, Math.PI), new THREE.MeshStandardMaterial({ color: '#fbbf24', metalness: 0.85, roughness: 0.18, envMapIntensity: 1.5 })); mArch.position.set(0, 4.4, -8.7); worldGroup.add(mArch);
-            const banner = new THREE.Mesh(new THREE.PlaneGeometry(11.5, 2.5), new THREE.MeshBasicMaterial({ map: makeSignTexture(`الإمام: ${imamName} — سورة ${surahName}`, '#064e3b', '#fde047', `مسجد العياط الكبير (${st.mosqueWorshippers || 62} مصلّياً)`) })); banner.position.set(0, 6.8, -8.72); worldGroup.add(banner);
+            const banner = new THREE.Mesh(new THREE.PlaneGeometry(11.5, 2.5), new THREE.MeshBasicMaterial({ map: makeSignTexture(`الإمام: ${imamName} — سورة ${surahName}`, '#064e3b', '#fde047', `مسجد العياط الكبير (${st.mosqueWorshippers || 62} مصلّياً)`) })); banner.position.set(0, 6.2, -8.72); worldGroup.add(banner);
             const minbar = new THREE.Mesh(new THREE.BoxGeometry(1.4, 3.2, 1.8), new THREE.MeshStandardMaterial({ color: '#78350f', bumpMap: texWoodBump(), bumpScale: 0.03 })); minbar.position.set(3.8, 1.6, -7.8); worldGroup.add(minbar);
             [-9.5, 9.5].forEach(px => { const pil = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.4, 8.8, 16), new THREE.MeshPhysicalMaterial({ color: '#f8fafc', roughness: 0.18, clearcoat: 0.9, envMapIntensity: 1.3 })); pil.position.set(px, 4.4, -4.5); worldGroup.add(pil); });
-            const chand = new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.08, 8, 24), new THREE.MeshStandardMaterial({ color: '#fbbf24', emissive: '#fde047', emissiveIntensity: 0.75, metalness: 0.88, roughness: 0.15, envMapIntensity: 1.5 })); chand.rotation.x = Math.PI / 2; chand.position.set(0, 6.4, -2.5); worldGroup.add(chand);
-            const chLight = new THREE.PointLight('#fef08a', 1.6, 26); chLight.position.set(0, 6.2, -2.5); worldGroup.add(chLight);
+            const chand = new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.08, 8, 24), new THREE.MeshStandardMaterial({ color: '#fbbf24', emissive: '#fde047', emissiveIntensity: 0.75, metalness: 0.88, roughness: 0.15, envMapIntensity: 1.5 })); chand.rotation.x = Math.PI / 2; chand.position.set(0, 5.2, -3.2); worldGroup.add(chand);
+            const chLight = new THREE.PointLight('#fef08a', 1.6, 26); chLight.position.set(0, 5.0, -3.2); worldGroup.add(chLight);
 
             const mPose = actType === 'mosque_pray' ? getPrayerPose(activeActivity.timer) : 'pray_qiyam';
             worldGroup.add(create3DHuman({ name: 'الإمام: ' + imamName, isGalabeya: true, shirtColor: '#f8fafc', beard: st.mosqueImam !== 'yusuf', glasses: st.mosqueImam === 'yusuf', emotion: 'focused', pose: mPose, quote: `أقرأ الآن سورة ${surahName}.. تقبل الله منا ومنكم.`, pos: [0, 0, -6.8] }));
@@ -1051,7 +1158,7 @@ const Engine3D = (function () {
             const id = st.activeOutingId || 1, place = AYYAT_OUTINGS.find(o => o.id === id) || AYYAT_OUTINGS[0];
             camTargetPos.set(0, 4.8, 13.5); camTargetLook.set(0, 1.8, -1.0);
             if (id === 1 || id === 2) {
-                const water = new THREE.Mesh(new THREE.PlaneGeometry(60, 26), new THREE.MeshPhysicalMaterial({ color: '#0369a1', roughness: 0.06, metalness: 0.18, clearcoat: 1.0, clearcoatRoughness: 0.05, bumpMap: texWaterBump(), bumpScale: 0.08, reflectivity: 1.0, envMapIntensity: 1.65 })); water.rotation.x = -Math.PI / 2; water.position.set(0, -0.1, -9); worldGroup.add(water);
+                const water = new THREE.Mesh(new THREE.PlaneGeometry(60, 26), new THREE.MeshPhysicalMaterial({ color: '#024d7a', roughness: 0.08, metalness: 0.22, clearcoat: 1.0, clearcoatRoughness: 0.05, bumpMap: texWaterBump(), bumpScale: 0.14, reflectivity: 1.0, envMapIntensity: 1.45 })); water.rotation.x = -Math.PI / 2; water.position.set(0, -0.1, -9); worldGroup.add(water);
                 const walk = new THREE.Mesh(new THREE.BoxGeometry(60, 0.4, 9), new THREE.MeshStandardMaterial({ map: texPlaster('#d6d3d1', 10, 2), bumpMap: texPlasterBump(10, 2), bumpScale: 0.04 })); walk.position.set(0, 0.1, 4.5); walk.receiveShadow = true; worldGroup.add(walk);
                 const boat = new THREE.Group(); const hull = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.5, 1.0), new THREE.MeshStandardMaterial({ color: '#78350f', bumpMap: texWoodBump(), bumpScale: 0.03 })); const sail = new THREE.Mesh(new THREE.ConeGeometry(1.4, 3.2, 3), new THREE.MeshStandardMaterial({ color: '#fffbeb', side: THREE.DoubleSide })); sail.position.y = 1.9; boat.add(hull, sail); boat.position.set(-8, 0.2, -7); worldGroup.add(boat);
                 animatedObjects.push({ obj: boat, update: (t) => { boat.position.x = ((t * 1.5) % 28) - 14; } });
@@ -1059,7 +1166,7 @@ const Engine3D = (function () {
                 if (id === 2) { const tbl = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.85, 14), new THREE.MeshStandardMaterial({ color: '#92400e', bumpMap: texWoodBump(), bumpScale: 0.025 })); tbl.position.set(0, 0.7, 2.8); worldGroup.add(tbl); }
             } else if (id === 4) {
                 const sq = new THREE.Mesh(new THREE.PlaneGeometry(50, 40), new THREE.MeshStandardMaterial({ map: texPlaster('#d6d3d1', 8, 6), bumpMap: texPlasterBump(8, 6), bumpScale: 0.04 })); sq.rotation.x = -Math.PI / 2; sq.receiveShadow = true; worldGroup.add(sq);
-                const basin = new THREE.Mesh(new THREE.CylinderGeometry(3.5, 3.8, 0.5, 24), new THREE.MeshPhysicalMaterial({ color: '#0284c7', roughness: 0.06, clearcoat: 1.0, bumpMap: texWaterBump(), bumpScale: 0.06, envMapIntensity: 1.5 })); basin.position.set(0, 0.25, -4); worldGroup.add(basin);
+                const basin = new THREE.Mesh(new THREE.CylinderGeometry(3.5, 3.8, 0.5, 24), new THREE.MeshPhysicalMaterial({ color: '#025c8f', roughness: 0.06, clearcoat: 1.0, bumpMap: texWaterBump(), bumpScale: 0.1, envMapIntensity: 1.4 })); basin.position.set(0, 0.25, -4); worldGroup.add(basin);
                 const ob = new THREE.Mesh(new THREE.BoxGeometry(0.9, 4.8, 0.9), new THREE.MeshStandardMaterial({ map: texPlaster('#fef3c7', 1, 3), bumpMap: texPlasterBump(1, 3), bumpScale: 0.04 })); ob.position.set(0, 2.4, -4); worldGroup.add(ob);
             } else if (id === 5) {
                 const fl = new THREE.Mesh(new THREE.PlaneGeometry(60, 40), new THREE.MeshStandardMaterial({ color: '#15803d', bumpMap: texGrassBump(), bumpScale: 0.08 })); fl.rotation.x = -Math.PI / 2; fl.position.y = -2.2; worldGroup.add(fl);
@@ -1075,6 +1182,90 @@ const Engine3D = (function () {
             const cp = (id === 2 || id === 8 || id === 14) ? 'sit' : 'walk';
             worldGroup.add(create3DHuman({ name: FAMILY.heroine, isHeroine: true, whiteCoat: hasAcademicCoat(), emotion: 'joy', pose: cp, quote: place.quote, pos: [-1.1, 0.25, 2.8], scale: 1.08 }));
             worldGroup.add(create3DHuman({ name: FAMILY.husband, shirtColor: '#4338ca', glasses: true, emotion: 'love', pose: id === 2 ? 'reconcile' : cp, quote: 'أحلى خروجة في الدنيا طول ما إنتِ جنبي يا حبيبه!', pos: [1.1, 0.25, 2.8], scale: 1.08 }));
+        } else if (sc === 'market') {
+            // NEW DISTRICT 1: سوق العياط الكبير (Bustling Egyptian Market)
+            camTargetPos.set(0, 5.4, 15.8); camTargetLook.set(0, 1.8, -1.5);
+            const fl = new THREE.Mesh(new THREE.PlaneGeometry(56, 42), new THREE.MeshStandardMaterial({ map: texPlaster('#d6d3d1', 10, 6), bumpMap: texPlasterBump(10, 6), bumpScale: 0.04, roughness: 0.88 }));
+            fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; worldGroup.add(fl);
+            const stallData = [
+                { x: -7.5, title: 'خضار وفواكه طازة', bg: '#15803d', fg: '#fef08a', awn: '#dc2626', crateCol: '#ea580c' },
+                { x: -2.5, title: 'عطارة وتوابل مصرية', bg: '#78350f', fg: '#fde047', awn: '#f59e0b', crateCol: '#b45309' },
+                { x:  2.5, title: 'فرن العيش البلدي',   bg: '#9a3412', fg: '#fffbeb', awn: '#b91c1c', crateCol: '#d97706' },
+                { x:  7.5, title: 'أقمشة وطرح محتشمة',  bg: '#581c87', fg: '#f3e8ff', awn: '#9333ea', crateCol: '#be185d' }
+            ];
+            stallData.forEach(s => {
+                const stGrp = new THREE.Group(); stGrp.position.set(s.x, 0, -4.0);
+                const wall = new THREE.Mesh(new THREE.BoxGeometry(4.0, 3.2, 3.0), new THREE.MeshStandardMaterial({ map: texPlaster('#fef3c7', 2, 1), bumpMap: texPlasterBump(2, 1), bumpScale: 0.04 })); wall.position.y = 1.6; wall.castShadow = true; stGrp.add(wall);
+                const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.7, 0.9), new THREE.MeshBasicMaterial({ map: makeSignTexture(s.title, s.bg, s.fg) })); sign.position.set(0, 2.75, 1.54); stGrp.add(sign);
+                for (let a = 0; a < 5; a++) {
+                    const stp = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.12, 1.3), new THREE.MeshStandardMaterial({ color: a % 2 === 0 ? s.awn : '#ffffff' }));
+                    stp.position.set(-1.52 + a * 0.76, 2.05, 2.05); stp.rotation.x = 0.28; stGrp.add(stp);
+                }
+                const tbl = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.7, 1.0), new THREE.MeshStandardMaterial({ color: '#78350f', bumpMap: texWoodBump(), bumpScale: 0.03 })); tbl.position.set(0, 0.35, 2.0); stGrp.add(tbl);
+                const goods = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.3, 0.7), new THREE.MeshStandardMaterial({ color: s.crateCol, roughness: 0.65 })); goods.position.set(0, 0.85, 2.0); stGrp.add(goods);
+                worldGroup.add(stGrp);
+            });
+            worldGroup.add(create3DStreetLamp(-5.2, 2.8, isNight), create3DStreetLamp(5.2, 2.8, isNight));
+            worldGroup.add(create3DHuman({ name: 'الحاج محمود (العطار)', isGalabeya: true, shirtColor: '#78350f', beard: true, emotion: 'happy', quote: 'أهلاً بأهل العياط! التوابل واليانسون والكمون طازة النهاردة.', pos: [-2.5, 0, -1.2] }));
+            worldGroup.add(create3DHuman({ name: 'الأسطى رضا (الخباز)', shirtColor: '#f8fafc', emotion: 'joy', quote: 'العيش البلدي سخن طالع من الفرن حالاً يا ست الكل!', pos: [2.5, 0, -1.2] }));
+            worldGroup.add(create3DHuman({ name: 'أم محمد (تسوّق)', hijabColor: '#065f46', isDress: true, shirtColor: '#10b981', emotion: 'happy', pose: 'walk', quote: 'السوق النهاردة عامر بالخير والأسعار حلوة أوي!', pos: [-5.0, 0, 2.4], walkPath: { x0: -4.5, range: 2.5, speed: 0.42 } }));
+            worldGroup.add(create3DHuman({ name: st.activeHero === 'yusuf' ? FAMILY.husband : (st.activeHero === 'magdy' ? 'مستر ' + FAMILY.father : FAMILY.heroineShort), isHeroine: !st.activeHero || st.activeHero === 'habiba', whiteCoat: (!st.activeHero || st.activeHero === 'habiba') && hasAcademicCoat(), shirtColor: st.activeHero === 'yusuf' ? '#4338ca' : '#d97706', glasses: st.activeHero === 'yusuf', beard: st.activeHero === 'magdy', isGalabeya: st.activeHero === 'magdy', emotion: 'joy', pose: 'walk', quote: 'سوق العياط الكبير فيه كل حاجة طازة للبيت والمزرعة!', pos: [0.5, 0, 2.8], walkPath: { x0: 0.5, range: 2.2, speed: 0.5 }, scale: 1.06 }));
+        } else if (sc === 'station') {
+            // NEW DISTRICT 2: محطة قطار العياط (Classic Egyptian Railway Station + Moving Train!)
+            camTargetPos.set(0, 5.2, 16.5); camTargetLook.set(0, 2.0, -1.5);
+            const platform = new THREE.Mesh(new THREE.BoxGeometry(60, 0.7, 9.0), new THREE.MeshStandardMaterial({ map: texPlaster('#d6d3d1', 12, 2), bumpMap: texPlasterBump(12, 2), bumpScale: 0.045 }));
+            platform.position.set(0, 0.35, 3.0); platform.receiveShadow = true; worldGroup.add(platform);
+            const trackBed = new THREE.Mesh(new THREE.PlaneGeometry(70, 12), new THREE.MeshStandardMaterial({ color: '#44403c', bumpMap: texRoadBump(), bumpScale: 0.08, roughness: 0.95 }));
+            trackBed.rotation.x = -Math.PI / 2; trackBed.position.set(0, 0.01, -4.5); worldGroup.add(trackBed);
+            // Steel Rails
+            const railMat = new THREE.MeshStandardMaterial({ color: '#cbd5e1', metalness: 0.85, roughness: 0.25 });
+            [-3.2, -5.2].forEach(rz => { const rail = new THREE.Mesh(new THREE.BoxGeometry(70, 0.14, 0.14), railMat); rail.position.set(0, 0.1, rz); worldGroup.add(rail); });
+            // Classic Red-Brick Station Building + Sign
+            const stBld = new THREE.Mesh(new THREE.BoxGeometry(14, 4.4, 4.2), new THREE.MeshStandardMaterial({ map: texBrick('#991b1b', '#e7d5b8', 5, 2), bumpMap: texBrickBump(5, 2), bumpScale: 0.08 }));
+            stBld.position.set(0, 2.2, -9.2); stBld.castShadow = true; worldGroup.add(stBld);
+            const stSign = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 2.0), new THREE.MeshBasicMaterial({ map: makeSignTexture('محطة قطار العياط', '#fef3c7', '#7f1d1d', 'الجيزة — القاهرة — الصعيد') }));
+            stSign.position.set(0, 3.4, -7.05); worldGroup.add(stSign);
+            // Moving Egyptian Express Train!
+            const train = new THREE.Group();
+            const tBodyMat = new THREE.MeshPhysicalMaterial({ color: '#f8fafc', roughness: 0.26, clearcoat: 0.9 });
+            const tStripeMat = new THREE.MeshPhysicalMaterial({ color: '#1d4ed8', roughness: 0.28, clearcoat: 0.9 });
+            const tWinMat = new THREE.MeshPhysicalMaterial({ color: '#7dd3fc', roughness: 0.06, metalness: 0.3, clearcoat: 1.0 });
+            for (let c = 0; c < 3; c++) {
+                const car = new THREE.Mesh(new THREE.BoxGeometry(6.8, 2.4, 2.2), tBodyMat); car.position.set(c * 7.3 - 7.3, 1.75, -4.2); car.castShadow = true; train.add(car);
+                const stripe = new THREE.Mesh(new THREE.BoxGeometry(6.85, 0.45, 2.24), tStripeMat); stripe.position.set(c * 7.3 - 7.3, 1.35, -4.2); train.add(stripe);
+                const win = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.72, 2.26), tWinMat); win.position.set(c * 7.3 - 7.3, 2.15, -4.2); train.add(win);
+            }
+            worldGroup.add(train);
+            animatedObjects.push({ obj: train, update: (t) => { train.position.x = ((t * 5.8) % 64) - 32; } });
+            worldGroup.add(create3DStreetLamp(-6.0, 0.2, isNight), create3DStreetLamp(6.0, 0.2, isNight));
+            worldGroup.add(create3DHuman({ name: 'ناظر المحطة (أ. فريد)', shirtColor: '#1e293b', beard: true, emotion: 'focused', quote: 'القطار المتجه إلى الجيزة والقاهرة واصل خلال دقايق يا أهلاً بيكم!', pos: [-4.0, 0.7, 1.6] }));
+            worldGroup.add(create3DHuman({ name: 'مسافر (عم حمدي)', isGalabeya: true, shirtColor: '#0f766e', emotion: 'happy', pose: 'walk', quote: 'بالسلامة للي مسافرين الجامعة والشغل!', pos: [4.8, 0.7, 2.8], walkPath: { x0: 4.8, range: 2.0, speed: 0.4 } }));
+            worldGroup.add(create3DHuman({ name: FAMILY.heroineShort, isHeroine: true, whiteCoat: hasAcademicCoat(), emotion: 'happy', quote: 'القطار سريع ومريح جداً في السفر للقاهرة!', pos: [0.2, 0.7, 2.5], scale: 1.06 }));
+            worldGroup.add(create3DHuman({ name: FAMILY.husband, shirtColor: '#4338ca', glasses: true, emotion: 'love', quote: 'تحبي نسافر بالقطار للجيزة النهاردة ولا نتمشى في العياط؟', pos: [1.9, 0.7, 2.5], scale: 1.06 }));
+        } else if (sc === 'club') {
+            // NEW DISTRICT 3: نادي وعيادة العياط (Community Sports Club + Medical Clinic)
+            camTargetPos.set(0, 6.2, 16.5); camTargetLook.set(0, 1.8, -1.5);
+            const turf = new THREE.Mesh(new THREE.PlaneGeometry(60, 44), new THREE.MeshStandardMaterial({ color: '#16a34a', bumpMap: texGrassBump(), bumpScale: 0.08, roughness: 0.9 }));
+            turf.rotation.x = -Math.PI / 2; turf.receiveShadow = true; worldGroup.add(turf);
+            // Chalk Pitch Lines & Goalposts
+            const lineMat = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+            const midLine = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 12), lineMat); midLine.rotation.x = -Math.PI / 2; midLine.position.set(1.5, 0.02, 1.0); worldGroup.add(midLine);
+            const goalFrame = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.4, 4.2), new THREE.MeshStandardMaterial({ color: '#f8fafc', metalness: 0.4 })); goalFrame.position.set(10.5, 1.2, 1.0); worldGroup.add(goalFrame);
+            // Moving Football!
+            const ball = new THREE.Mesh(new THREE.SphereGeometry(0.28, 14, 14), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.3 }));
+            ball.position.set(2.0, 0.28, 2.2); ball.castShadow = true; worldGroup.add(ball);
+            animatedObjects.push({ obj: ball, update: (t) => { ball.position.x = 2.0 + Math.sin(t * 2.2) * 3.4; ball.position.y = 0.28 + Math.abs(Math.sin(t * 4.4)) * 0.45; } });
+            // Community Clinic Building (Left)
+            const clinic = new THREE.Group(); clinic.position.set(-8.2, 0, -4.0);
+            const cWall = new THREE.Mesh(new THREE.BoxGeometry(6.4, 4.2, 4.6), new THREE.MeshStandardMaterial({ map: texPlaster('#f0fdf4', 2, 2), bumpMap: texPlasterBump(2, 2), bumpScale: 0.04 })); cWall.position.y = 2.1; cWall.castShadow = true; clinic.add(cWall);
+            const cSign = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 1.3), new THREE.MeshBasicMaterial({ map: makeSignTexture('عيادة العياط الصحية', '#065f46', '#fef08a', 'فحص وضغط واطمئنان') })); cSign.position.set(0, 3.3, 2.34); clinic.add(cSign);
+            worldGroup.add(clinic);
+            worldGroup.add(create3DPalm(-12, 0, -6.5, 1.2, season), create3DPalm(10, 0, -6.5, 1.25, season));
+            worldGroup.add(create3DHuman({ name: 'د. هاني (العيادة)', shirtColor: '#f8fafc', whiteCoat: true, glasses: true, emotion: 'happy', quote: 'أهلاً بيكم! ضغط بابا مجدي ما شاء الله ممتاز النهاردة مع المتابعة.', pos: [-7.2, 0, -0.4] }));
+            worldGroup.add(create3DHuman({ name: FAMILY.son, shirtColor: '#16a34a', emotion: 'joy', pose: 'walk', quote: 'هيا يا مصطفى شوط الكورة ناحية الجون!', pos: [0.5, 0, 2.0], scale: 0.8, walkPath: { x0: 1.5, range: 2.5, speed: 0.9 } }));
+            worldGroup.add(create3DHuman({ name: FAMILY.siblings, shirtColor: '#f59e0b', emotion: 'joy', pose: 'walk', quote: 'يا سلام أحلى ماتش كورة في نادي العياط!', pos: [5.5, 0, 2.2], scale: 0.82, walkPath: { x0: 4.5, range: 2.2, speed: 0.8 } }));
+            worldGroup.add(create3DHuman({ name: FAMILY.daughter, hijabColor: '#be185d', isDress: true, shirtColor: '#f472b6', emotion: 'joy', pose: 'paint', quote: 'برسم الملعب والشجر والسما في نادي العياط!', pos: [-3.2, 0, 3.2], scale: 0.78 }));
+            worldGroup.add(create3DHuman({ name: FAMILY.heroineShort, isHeroine: true, emotion: 'happy', quote: 'ساعة رياضة وفحص صحي في العيادة بتجدد طاقة العيلة كلها!', pos: [-5.2, 0, 2.8], scale: 1.04 }));
         }
     }
 
@@ -1103,7 +1294,7 @@ const Engine3D = (function () {
         else if (state.activeScene === 'school' || (state.activeScene === 'uni' && state.uniSubView === 'hall')) { skyHex = '#e2e8f0'; fogHex = '#e2e8f0'; sunInt = 1.08; ambInt = 0.78; }
 
         scene.background = new THREE.Color(skyHex);
-        scene.fog = new THREE.FogExp2(fogHex, 0.0095);
+        scene.fog = new THREE.FogExp2(fogHex, 0.0082);
         sunLight.color.set(sunCol); sunLight.intensity = sunInt; ambLight.intensity = ambInt;
         const sx = Math.cos(sunP * Math.PI) * 18, sy = Math.max(4, Math.sin(sunP * Math.PI) * 20), sz = 10;
         sunLight.position.set(sx, sy, sz);
@@ -1125,7 +1316,8 @@ const Engine3D = (function () {
         if (cloudsGroup) {
             cloudsGroup.visible = isOutdoor;
             if (isOutdoor) {
-                cloudsGroup.children.forEach(cl => {
+                cloudsGroup.children.forEach((cl, i) => {
+                    cl.visible = qualityMode === 'high' || i < 6;
                     cl.position.x += cl.userData.speed * 0.025;
                     if (cl.position.x > 58) cl.position.x = -58;
                     if (cl.children[0] && cl.children[0].material) cl.children[0].material.color.set(cloudCol);
@@ -1137,11 +1329,30 @@ const Engine3D = (function () {
         if (autumnLeavesMesh) { autumnLeavesMesh.visible = season === 'autumn' && isOutdoor; if (autumnLeavesMesh.visible) { autumnLeavesMesh.position.y -= 0.04; if (autumnLeavesMesh.position.y < -5) autumnLeavesMesh.position.y = 6; } }
     }
 
+    function applyQualitySettings() {
+        if (!renderer || !sunLight) return;
+        const balanced = qualityMode === 'balanced';
+        const maxDpr = balanced ? 1.35 : Math.min(window.devicePixelRatio || 1, 2);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
+        const shadowSize = balanced ? 1024 : 2048;
+        if (sunLight.shadow.mapSize.width !== shadowSize) {
+            sunLight.shadow.mapSize.width = shadowSize;
+            sunLight.shadow.mapSize.height = shadowSize;
+            if (sunLight.shadow.map) { sunLight.shadow.map.dispose(); sunLight.shadow.map = null; }
+        }
+    }
+
+    function setQualityMode(mode) {
+        qualityMode = mode === 'high' ? 'high' : 'balanced';
+        applyQualitySettings();
+        return qualityMode;
+    }
+    function getQualityMode() { return qualityMode; }
+
     function init(canvasEl) {
         if (typeof THREE === 'undefined' || !canvasEl) return false;
         try {
-            renderer = new THREE.WebGLRenderer({ canvas: canvasEl, antialias: true, powerPreference: 'high-performance' });
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer = new THREE.WebGLRenderer({ canvas: canvasEl, antialias: !isPhoneScreen, powerPreference: 'default' });
             renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
             renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
             renderer.outputEncoding = THREE.sRGBEncoding;
@@ -1153,16 +1364,15 @@ const Engine3D = (function () {
             camera = new THREE.PerspectiveCamera(45, 2, 0.1, 180);
             camera.position.set(0, 6, 16);
 
-            // 3-Point Cinema Lighting + Hemisphere Bounce
             hemiLight = new THREE.HemisphereLight('#e0f2fe', '#78350f', 0.52); scene.add(hemiLight);
             ambLight = new THREE.AmbientLight('#ffffff', 0.45); scene.add(ambLight);
             sunLight = new THREE.DirectionalLight('#fffbeb', 1.38);
             sunLight.position.set(10, 18, 10); sunLight.castShadow = true;
-            sunLight.shadow.mapSize.width = 2048; sunLight.shadow.mapSize.height = 2048;
             sunLight.shadow.bias = -0.0004; sunLight.shadow.normalBias = 0.025;
             sunLight.shadow.camera.near = 1; sunLight.shadow.camera.far = 65;
             const d = 22; sunLight.shadow.camera.left = -d; sunLight.shadow.camera.right = d; sunLight.shadow.camera.top = d; sunLight.shadow.camera.bottom = -d;
             scene.add(sunLight);
+            applyQualitySettings();
             rimLight = new THREE.DirectionalLight('#bae6fd', 0.48);
             rimLight.position.set(-12, 10, -14); scene.add(rimLight);
 
@@ -1170,17 +1380,17 @@ const Engine3D = (function () {
             worldGroup = new THREE.Group(); scene.add(worldGroup);
 
             const starGeo = new THREE.BufferGeometry(), starPos = [];
-            for (let i = 0; i < 240; i++) starPos.push((Math.random() - 0.5) * 100, 12 + Math.random() * 28, -22 - Math.random() * 32);
+            for (let i = 0; i < 200; i++) starPos.push((Math.random() - 0.5) * 100, 12 + Math.random() * 28, -22 - Math.random() * 32);
             starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPos, 3));
             starsMesh = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: '#fef9c3', size: 0.36 })); scene.add(starsMesh);
 
             const rainGeo = new THREE.BufferGeometry(), rainPos = [];
-            for (let i = 0; i < 380; i++) rainPos.push((Math.random() - 0.5) * 34, Math.random() * 18, (Math.random() - 0.5) * 26);
+            for (let i = 0; i < 280; i++) rainPos.push((Math.random() - 0.5) * 34, Math.random() * 18, (Math.random() - 0.5) * 26);
             rainGeo.setAttribute('position', new THREE.Float32BufferAttribute(rainPos, 3));
             rainMesh = new THREE.Points(rainGeo, new THREE.PointsMaterial({ color: '#e0f2fe', size: 0.18, transparent: true, opacity: 0.78 })); scene.add(rainMesh);
 
             const leafGeo = new THREE.BufferGeometry(), leafPos = [];
-            for (let i = 0; i < 120; i++) leafPos.push((Math.random() - 0.5) * 30, Math.random() * 14, (Math.random() - 0.5) * 22);
+            for (let i = 0; i < 100; i++) leafPos.push((Math.random() - 0.5) * 30, Math.random() * 14, (Math.random() - 0.5) * 22);
             leafGeo.setAttribute('position', new THREE.Float32BufferAttribute(leafPos, 3));
             autumnLeavesMesh = new THREE.Points(leafGeo, new THREE.PointsMaterial({ color: '#ea580c', size: 0.25 })); scene.add(autumnLeavesMesh);
 
@@ -1240,7 +1450,7 @@ const Engine3D = (function () {
         const seasonId = typeof getCurrentSeason === 'function' ? getCurrentSeason().id : 'summer';
         const isNight = st.timeMinutes < 330 || st.timeMinutes >= 1140;
         const buildKey = [
-            st.activeScene, st.uniSubView, st.activeOutingId, st.outfitId, st.stage, seasonId, isNight ? 'N' : 'D',
+            st.activeScene, st.uniSubView, st.activeOutingId, st.activeHero || 'habiba', st.outfitId, st.stage, seasonId, isNight ? 'N' : 'D',
             actType, prayPhase, st.fatherMode, st.mathLessonIdx, st.mosqueImam, st.currentSurahIdx,
             st.coupleQuarrel ? '1' : '0', st.fatherBackAche ? '1' : '0', st.kidsDroppedAtSchoolToday ? '1' : '0',
             st.house.floor2, st.house.floor3, st.house.fence, st.house.aiOffice,
@@ -1276,5 +1486,5 @@ const Engine3D = (function () {
         renderer.render(scene, camera);
     }
 
-    return { init, resize, render, resetZoom };
+    return { init, resize, render, resetZoom, setQualityMode, getQualityMode };
 })();

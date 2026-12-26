@@ -163,10 +163,64 @@ canvas#gameCanvas {
     backdrop-filter: blur(4px);
 }
 
-/* Mobile Tuning */
+/* Multi-Hero Switcher Pills */
+.hero-pill {
+    transition: all 0.18s ease;
+    border: 1.5px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.10);
+    color: #fef3c7;
+}
+.hero-pill.active {
+    background: linear-gradient(135deg, #f59e0b, #ea580c);
+    color: #ffffff;
+    border-color: #fde047;
+    box-shadow: 0 3px 10px rgba(245, 158, 11, 0.42);
+}
+
+/* Clean Mobile Horizontal Touch Rails */
+.mobile-rail {
+    display: flex;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 0.35rem;
+}
+.mobile-rail::-webkit-scrollbar {
+    display: none;
+}
+
+/* Mobile-First Tuning */
 @media (max-width: 640px) {
+    header {
+        position: relative !important;
+    }
     #canvas-container {
-        height: 46vh;
-        min-height: 310px;
+        height: 44vh;
+        min-height: 285px;
+        max-height: 380px;
+        border-radius: 1rem;
+    }
+    .game-btn {
+        min-height: 34px;
+    }
+    .scene-pill {
+        padding: 0.42rem 0.68rem !important;
+        font-size: 0.72rem !important;
+    }
+    .stat-pill {
+        font-size: 0.68rem !important;
+        padding: 0.2rem 0.46rem !important;
+    }
+    #canvas-scene-label,
+    #canvas-outfit-label {
+        font-size: 0.62rem !important;
+        padding: 0.2rem 0.5rem !important;
+        max-width: 48%;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    #scene-panel-content {
+        max-height: none !important;
     }
 }
