@@ -19,9 +19,13 @@ const FAMILY = {
     husbandShort: 'يوسف',
     son: 'عمر',
     daughter: 'سلمى',
+    mostafa: 'مصطفى',
+    abdelrahman: 'عبد الرحمن',
     siblings: 'مصطفى وعبد الرحمن',
     brother: 'كريم',
     sister: 'منه',
+    nephew1: 'أحمد',
+    nephew2: 'أنس',
     sisterKids: 'أحمد وأنس',
     friends: [
         { name: 'روضه', hijab: '#f3e8ff', dress: '#7e22ce', khimar: false },
@@ -1052,11 +1056,12 @@ function renderScenePanel() {
         panel.innerHTML = `
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
                 <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-2.5 flex flex-col justify-between gap-2">
-                    <div><div class="font-black text-xs text-amber-950">🎒 مدرسة مصطفى وعبد الرحمن</div>
-                    <div class="text-[11px] text-gray-600 mt-0.5">يوسف ومستر مجدي يودّوهم المدرسة الصبح ويجيبوا طلبات البيت!</div></div>
+                    <div><div class="font-black text-xs text-amber-950">🎒 مصطفى و عبد الرحمن</div>
+                    <div class="text-[11px] text-gray-600 mt-0.5">يوسف ومستر مجدي يودّوهم المدرسة، وكل واحد فيهم بيساعد في طلبات البيت!</div></div>
                     <div class="flex gap-1">
-                        <button onclick="dropKidsAtSchool()" ${state.kidsDroppedAtSchoolToday ? 'disabled' : ''} class="game-btn flex-1 bg-teal-600 text-white py-1.5 rounded-xl text-[11px] font-extrabold">${state.kidsDroppedAtSchoolToday ? '✅ وصلوا المدرسة' : 'توصيل للمدرسة'}</button>
-                        <button onclick="sendSiblingsErrand()" ${state.errandDoneToday ? 'disabled' : ''} class="game-btn flex-1 bg-amber-600 text-white py-1.5 rounded-xl text-[11px] font-extrabold">${state.errandDoneToday ? '✅ البقالة' : 'طلبات البقالة'}</button>
+                        <button onclick="dropKidsAtSchool()" ${state.kidsDroppedAtSchoolToday ? 'disabled' : ''} class="game-btn flex-1 bg-teal-600 text-white py-1.5 rounded-xl text-[10.5px] font-extrabold">${state.kidsDroppedAtSchoolToday ? '✅ المدرسة' : '🏫 المدرسة'}</button>
+                        <button onclick="sendSiblingsErrand('مصطفى')" ${state.errandDoneToday ? 'disabled' : ''} class="game-btn flex-1 bg-amber-600 text-white py-1.5 rounded-xl text-[10.5px] font-extrabold">🛍️ مصطفى</button>
+                        <button onclick="sendSiblingsErrand('عبد الرحمن')" ${state.errandDoneToday ? 'disabled' : ''} class="game-btn flex-1 bg-sky-600 text-white py-1.5 rounded-xl text-[10.5px] font-extrabold">🛍️ عبد الرحمن</button>
                     </div>
                 </div>
                 <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-2.5 flex flex-col justify-between gap-2">
@@ -1123,7 +1128,7 @@ function renderScenePanel() {
             </div>`;
         }).join('');
         panel.innerHTML = `
-            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-1.5 mb-3">
+            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-9 gap-1.5 mb-3">
                 <button onclick="openCoupleModal()" class="game-btn bg-rose-600 text-white p-2 rounded-xl text-xs font-extrabold">🌹 مع يوسف<br><span class="font-normal opacity-90">ورد/كلمة حلوة</span></button>
                 <button onclick="openCoffeeModal()" class="game-btn bg-amber-800 text-white p-2 rounded-xl text-xs font-extrabold">☕ القهوة<br><span class="font-normal opacity-90">اعملي أو اطلبي</span></button>
                 <button onclick="openSkincareModal()" class="game-btn bg-fuchsia-600 text-white p-2 rounded-xl text-xs font-extrabold">🧴 سكين كير<br><span class="font-normal opacity-90">روتين المساء</span></button>
@@ -1132,6 +1137,7 @@ function renderScenePanel() {
                 <button onclick="studyAtDesk()" ${state.studiedToday ? 'disabled' : ''} class="game-btn bg-sky-600 text-white p-2 rounded-xl text-xs font-extrabold">📖 مذاكرة<br><span class="font-normal opacity-90">+10% أكاديمي</span></button>
                 <button onclick="workWithHusband()" ${state.workedWithHusbandToday ? 'disabled' : ''} class="game-btn bg-indigo-600 text-white p-2 rounded-xl text-xs font-extrabold">💻 شغل يوسف<br><span class="font-normal opacity-90">ذكاء اصطناعي</span></button>
                 <button onclick="sellDaughterArt()" ${(!state.house.artStudio || state.artSoldToday) ? 'disabled' : ''} class="game-btn bg-pink-600 text-white p-2 rounded-xl text-xs font-extrabold">🎨 لوحة سلمى<br><span class="font-normal opacity-90">${state.house.artStudio ? '+220 ج.م' : 'ابني المرسم'}</span></button>
+                <button onclick="inviteMennaFamily()" class="game-btn bg-purple-700 text-white p-2 rounded-xl text-xs font-extrabold">👨‍👩‍👦‍👦 زيارة منه<br><span class="font-normal opacity-90">${state.visitors.sister ? 'أحمد وأنس هنا!' : 'اعزمي أحمد وأنس'}</span></button>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">${upgradesHtml}</div>`;
     } else if (state.activeScene === 'school') {
@@ -1637,7 +1643,24 @@ function harvestAllReady() {
 function buyAnimal(id) { const a = FARM_ANIMALS.find(x => x.id === id); if (!a || state.animals[id] || state.money < a.cost) return showToast('الرصيد لا يكفي!'); state.money -= a.cost; state.animals[id] = true; AudioEngine.celebrate(); showToast(`تم إضافة ${a.name} للمزرعة 🎉`); updateUI(); }
 function collectAnimalProducts() { if (state.animalCollectedToday) return; let tot = 0; FARM_ANIMALS.forEach(a => { if (state.animals[a.id]) tot += a.income; }); state.money += tot; state.animalCollectedToday = true; AudioEngine.coin(); showToast(`بيع إنتاج الحيوانات والطيور (+${tot} ج.م)`); updateUI(); }
 function buyHouseUpgrade(id) { const u = HOUSE_UPGRADES.find(x => x.id === id); if (!u || state.house[id] || state.money < u.cost) return showToast('الرصيد لا يكفي!'); state.money -= u.cost; state.house[id] = true; state.happiness = Math.min(100, state.happiness + 10); AudioEngine.celebrate(); showToast(`تم إنجاز "${u.name}" في بيت العيلة! 🏠`); updateUI(); }
-function sendSiblingsErrand() { if (state.errandDoneToday) return; state.errandDoneToday = true; state.energy = Math.min(100, state.energy + 10); AudioEngine.click(); showToast('مصطفى وعبد الرحمن جابولكِ طلبات البقالة! 🛍️'); updateUI(); }
+function sendSiblingsErrand(who) {
+    if (state.errandDoneToday) return;
+    state.errandDoneToday = true;
+    state.energy = Math.min(100, state.energy + 10);
+    AudioEngine.click();
+    const runner = who || FAMILY.mostafa;
+    showToast(`${runner} راح البقالة جري وجابلكِ كل طلبات البيت! 🛍️`);
+    addLog(`${runner} جاب طلبات البقالة لبيت العيلة.`);
+    updateUI();
+}
+function inviteMennaFamily() {
+    state.visitors.sister = true;
+    state.happiness = Math.min(100, state.happiness + 8);
+    AudioEngine.celebrate();
+    showToast('أختكِ منه وجوزها وولادها أحمد وأنس وصلوا بيت العيلة ومنورين الصالة! 👨‍👩‍👦‍👦❤️');
+    addLog('زيارة أختكِ منه وجوزها وابنيها أحمد وأنس في بيت العيلة.');
+    updateUI();
+}
 function sellDaughterArt() { if (!state.house.artStudio || state.artSoldToday) return; state.artSoldToday = true; state.money += 220; state.happiness = Math.min(100, state.happiness + 8); AudioEngine.coin(); showToast('سلمى باعت لوحة فنية رائعة (+220 ج.م) 🎨'); updateUI(); }
 function buyLectureItem(id) { const item = PRINT_SHOP_ITEMS.find(x => x.id === id); if (!item || state.money < item.cost) return showToast('الرصيد لا يكفي!'); state.money -= item.cost; state.lectureNotesCount++; state.academic = Math.min(100, state.academic + item.boost); AudioEngine.coin(); showToast(`اشتريتِ ${item.name} (+${item.boost}% أكاديمي) 📚`); checkAcademicMilestones(); updateUI(); }
 function attendLecture() {
@@ -1691,6 +1714,8 @@ let ctx = null;
 let cw = 900, ch = 440, dpr = 1, frame = 0, lastClockTick = 0;
 let clickableChars = [];
 let qualityMode2D = (window.innerWidth <= 820) ? 'balanced' : 'high';
+const spatialCam = { x: 0, targetX: 0, y: 0, targetY: 0 };
+function pxShift(depth = 1) { return (spatialCam.x + Math.sin(frame * 0.012) * 0.22) * depth * 14; }
 const EMO_AR_2D = {
     happy: 'مبسوطة ومبتسمة 😊', joy: 'طايرة من الفرحة 😄', love: 'مودة وحب ❤️',
     angry: 'متعصب شوية 😠', sad: 'حزينة شوية 😔', annoyed: 'متضايقة شوية 😒',
@@ -1706,6 +1731,15 @@ function resizeCanvas() {
     canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
+
+canvas.addEventListener('pointermove', (e) => {
+    const r = canvas.getBoundingClientRect();
+    if (r.width > 0) {
+        spatialCam.targetX = ((e.clientX - r.left) / r.width - 0.5) * 1.8;
+        spatialCam.targetY = ((e.clientY - r.top) / r.height - 0.5) * 0.6;
+    }
+});
+canvas.addEventListener('pointerleave', () => { spatialCam.targetX = 0; spatialCam.targetY = 0; });
 
 canvas.addEventListener('click', (e) => {
     AudioEngine.init();
@@ -1803,26 +1837,236 @@ function drawDynamicSky(targetCtx, w, h, mins) {
 
 function drawWeatherRain(targetCtx, w, h) {
     if (state.weatherIdx !== 3) return;
-    targetCtx.strokeStyle = 'rgba(224,242,254,0.52)'; targetCtx.lineWidth = 1.3;
-    for (let i = 0; i < 48; i++) {
+    targetCtx.strokeStyle = 'rgba(224,242,254,0.55)'; targetCtx.lineWidth = 1.3;
+    for (let i = 0; i < 42; i++) {
         const rx = ((i * 67 + frame * 2.4) % (w + 30)) - 10, ry = ((i * 53 + frame * 8.5) % h);
         targetCtx.beginPath(); targetCtx.moveTo(rx, ry); targetCtx.lineTo(rx - 3.5, ry + 12); targetCtx.stroke();
     }
+    // Animated rain splash ripples on ground
+    targetCtx.strokeStyle = 'rgba(224,242,254,0.38)'; targetCtx.lineWidth = 1.1;
+    for (let s = 0; s < 8; s++) {
+        const sx = ((s * 137 + 31) % Math.max(100, w - 40)) + 20;
+        const sy = h * (0.76 + (s % 4) * 0.055);
+        const rad = 2 + ((frame * 0.45 + s * 7) % 10);
+        targetCtx.beginPath(); targetCtx.ellipse(sx, sy, rad, rad * 0.35, 0, 0, Math.PI * 2); targetCtx.stroke();
+    }
+}
+
+/* --- 2.5D SPATIAL 3D DEPTH & RICH EGYPTIAN NATURE HELPERS (LIGHTWEIGHT 2D) --- */
+function drawNatureHorizon(c, w, h, horizonY, isNight, warmAlpha) {
+    const farShift = pxShift(0.24);
+    const midShift = pxShift(0.45);
+    // Warm golden-hour sunbeams / god-rays
+    if (!isNight && warmAlpha > 0.06) {
+        c.save();
+        c.fillStyle = `rgba(254,240,138,${(warmAlpha * 0.24).toFixed(3)})`;
+        for (let r = 0; r < 3; r++) {
+            const rx = w * (0.18 + r * 0.28) + farShift * 0.5;
+            c.beginPath(); c.moveTo(rx, 0); c.lineTo(rx + 48, 0); c.lineTo(rx - 32, horizonY + 30); c.lineTo(rx - 95, horizonY + 30); c.closePath(); c.fill();
+        }
+        c.restore();
+    }
+    // Far Nile Hills / Desert Ridge (Depth Layer 1)
+    c.fillStyle = isNight ? '#1e293b' : (warmAlpha > 0.14 ? '#c08457' : '#86b6c9');
+    c.beginPath(); c.moveTo(-30, horizonY);
+    for (let x = -30; x <= w + 60; x += 65) {
+        const hy = horizonY - 14 - Math.sin(x * 0.012 + 0.8) * 14 - Math.cos(x * 0.024) * 6;
+        c.lineTo(x + farShift, hy);
+    }
+    c.lineTo(w + 40, horizonY + 20); c.lineTo(-40, horizonY + 20); c.closePath(); c.fill();
+
+    // Distant Village Minaret & Palm Grove Silhouette (Depth Layer 2)
+    c.fillStyle = isNight ? '#0f291e' : '#2e7d4f';
+    c.beginPath(); c.moveTo(-30, horizonY + 6);
+    for (let x = -20; x <= w + 50; x += 28) {
+        const ty = horizonY - 5 - Math.abs(Math.sin(x * 0.055)) * 13;
+        c.lineTo(x + midShift, ty);
+    }
+    c.lineTo(w + 40, horizonY + 26); c.lineTo(-40, horizonY + 26); c.closePath(); c.fill();
+    // Distant Minaret Spire
+    const mx = w * 0.61 + midShift;
+    c.fillStyle = isNight ? '#1e293b' : '#cbd5e1';
+    c.fillRect(mx - 4, horizonY - 34, 8, 34);
+    c.beginPath(); c.moveTo(mx - 5, horizonY - 34); c.lineTo(mx, horizonY - 46); c.lineTo(mx + 5, horizonY - 34); c.closePath(); c.fill();
+    c.beginPath(); c.arc(mx + 14, horizonY - 14, 11, Math.PI, 0); c.fill();
+}
+
+function draw3DExtrusion(c, x, y, w, h, sideW, sideDy, sideCol, roofCol, shadowOffset) {
+    // Ground directional cast shadow
+    const sh = shadowOffset || 0;
+    c.fillStyle = 'rgba(15,23,42,0.18)';
+    c.beginPath();
+    c.moveTo(x, y + h); c.lineTo(x + w, y + h);
+    c.lineTo(x + w + sideW + sh * 0.65, y + h + 9);
+    c.lineTo(x + sh * 0.65, y + h + 9);
+    c.closePath(); c.fill();
+    // 3D Perspective Side Wall (right-side depth face)
+    if (sideW > 0) {
+        c.fillStyle = sideCol;
+        c.beginPath();
+        c.moveTo(x + w, y); c.lineTo(x + w + sideW, y - sideDy);
+        c.lineTo(x + w + sideW, y + h - sideDy); c.lineTo(x + w, y + h);
+        c.closePath(); c.fill();
+    }
+    // 3D Roof Slab
+    if (roofCol && sideDy > 0) {
+        c.fillStyle = roofCol;
+        c.beginPath();
+        c.moveTo(x, y); c.lineTo(x + sideW, y - sideDy);
+        c.lineTo(x + w + sideW, y - sideDy); c.lineTo(x + w, y);
+        c.closePath(); c.fill();
+    }
+}
+
+function drawLushTree(c, x, y, scale, isNight) {
+    c.save(); c.translate(x, y); c.scale(scale, scale);
+    const sway = Math.sin(frame * 0.03 + x * 0.02) * (state.weatherIdx === 1 ? 5 : 2.2);
+    // Ground shadow
+    c.fillStyle = 'rgba(15,23,42,0.22)';
+    c.beginPath(); c.ellipse(4, 3, 28, 7, 0, 0, Math.PI * 2); c.fill();
+    // Curved Tree Trunk & Branches
+    c.strokeStyle = isNight ? '#3f1d0b' : '#6b3a19'; c.lineWidth = 10; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(0, 2); c.quadraticCurveTo(sway * 0.25, -24, sway * 0.5, -48); c.stroke();
+    c.lineWidth = 5;
+    c.beginPath(); c.moveTo(sway * 0.3, -32); c.lineTo(-14 + sway * 0.6, -48); c.moveTo(sway * 0.35, -34); c.lineTo(14 + sway * 0.6, -49); c.stroke();
+    // Multi-layered 3D Foliage Canopy (shadow -> mid -> sunlit highlight)
+    const leafDark = isNight ? '#0a331d' : '#14532d';
+    const leafMid  = isNight ? '#14532d' : (getCurrentSeason().id === 'autumn' ? '#d97706' : '#16a34a');
+    const leafTop  = isNight ? '#166534' : (getCurrentSeason().id === 'autumn' ? '#f59e0b' : '#4ade80');
+    c.fillStyle = leafDark;
+    c.beginPath(); c.arc(-16 + sway, -50, 17, 0, Math.PI * 2); c.arc(16 + sway, -49, 16, 0, Math.PI * 2); c.arc(sway, -60, 20, 0, Math.PI * 2); c.fill();
+    c.fillStyle = leafMid;
+    c.beginPath(); c.arc(-14 + sway, -55, 16, 0, Math.PI * 2); c.arc(14 + sway, -54, 15, 0, Math.PI * 2); c.arc(sway, -67, 21, 0, Math.PI * 2); c.fill();
+    c.fillStyle = leafTop;
+    c.beginPath(); c.arc(-6 + sway, -68, 12, 0, Math.PI * 2); c.arc(9 + sway, -64, 10, 0, Math.PI * 2); c.fill();
+    c.restore();
+}
+
+function drawFlowerBed(c, x, y, width, isNight) {
+    c.save();
+    const count = Math.max(4, Math.floor(width / 16));
+    const sway = Math.sin(frame * 0.04 + x * 0.02) * 1.8;
+    for (let i = 0; i < count; i++) {
+        const fx = x + i * (width / count) + 6;
+        c.strokeStyle = isNight ? '#14532d' : '#15803d'; c.lineWidth = 1.6;
+        c.beginPath(); c.moveTo(fx, y); c.lineTo(fx + sway, y - 9); c.moveTo(fx + 3, y); c.lineTo(fx + 5 + sway, y - 7); c.stroke();
+        const cols = ['#f43f5e', '#facc15', '#ffffff', '#ec4899', '#fb923c'];
+        c.fillStyle = isNight ? '#64748b' : cols[i % cols.length];
+        c.beginPath(); c.arc(fx + sway, y - 10, 2.8, 0, Math.PI * 2); c.fill();
+    }
+    c.restore();
+}
+
+function drawBougainvillea(c, x, y, w, h, isNight) {
+    // Lush Egyptian climbing pink/magenta bougainvillea vines on walls
+    c.save();
+    c.fillStyle = isNight ? '#14532d' : '#15803d';
+    for (let i = 0; i < 6; i++) {
+        const bx = x + (i / 5) * w, by = y + Math.sin(i * 1.4) * (h * 0.25);
+        c.beginPath(); c.arc(bx, by, 7, 0, Math.PI * 2); c.fill();
+    }
+    c.fillStyle = isNight ? '#831843' : '#e11d48';
+    for (let i = 0; i < 9; i++) {
+        const bx = x + ((i * 0.13) % 1) * w, by = y + ((i * 7) % Math.max(8, h));
+        c.beginPath(); c.arc(bx, by, 3.6, 0, Math.PI * 2); c.fill();
+    }
+    c.restore();
+}
+
+function drawCanalWater(c, x, y, w, h, isNight) {
+    c.save();
+    const wg = c.createLinearGradient(0, y, 0, y + h);
+    wg.addColorStop(0, isNight ? '#0f172a' : '#0284c7');
+    wg.addColorStop(1, isNight ? '#1e3a5f' : '#38bdf8');
+    c.fillStyle = wg; c.fillRect(x, y, w, h);
+    // Shimmering animated water ripples
+    c.strokeStyle = isNight ? 'rgba(254,243,199,0.22)' : 'rgba(255,255,255,0.48)';
+    c.lineWidth = 1.4;
+    for (let i = 0; i < 7; i++) {
+        const rx = x + ((i * 93 + frame * 0.55) % Math.max(40, w - 24));
+        const ry = y + 4 + (i % 3) * (h * 0.28);
+        c.beginPath(); c.moveTo(rx, ry); c.lineTo(rx + 18, ry); c.stroke();
+    }
+    c.restore();
+}
+
+function drawPerspectiveGrid(c, yTop, yBot, w, lineCol, count = 7) {
+    c.save();
+    c.strokeStyle = lineCol; c.lineWidth = 1.1;
+    const vx = w * 0.5 + pxShift(0.2);
+    for (let i = -count; i <= count; i++) {
+        c.beginPath();
+        c.moveTo(vx + i * (w * 0.075), yTop);
+        c.lineTo(vx + i * (w * 0.19), yBot);
+        c.stroke();
+    }
+    for (let r = 1; r <= 3; r++) {
+        const t = (r / 4) * (r / 4);
+        const ry = yTop + (yBot - yTop) * t;
+        c.beginPath(); c.moveTo(0, ry); c.lineTo(w, ry); c.stroke();
+    }
+    c.restore();
+}
+
+function drawNatureParticles(c, w, h, isNight) {
+    c.save();
+    const seasonId = getCurrentSeason().id;
+    if (isNight) {
+        // Warm glowing fireflies floating gently at night
+        for (let i = 0; i < 9; i++) {
+            const fx = ((i * 113 + Math.sin(frame * 0.02 + i * 2) * 35) % w + w) % w;
+            const fy = h * (0.48 + (i % 4) * 0.10) + Math.cos(frame * 0.035 + i) * 10;
+            const alpha = 0.35 + 0.55 * Math.abs(Math.sin(frame * 0.06 + i * 1.3));
+            c.fillStyle = `rgba(254,240,138,${alpha.toFixed(2)})`;
+            c.beginPath(); c.arc(fx, fy, 2.6, 0, Math.PI * 2); c.fill();
+        }
+    } else if (state.weatherIdx !== 3) {
+        // Fluttering colorful butterflies in daylight
+        const bCols = ['#facc15', '#fb923c', '#f472b6', '#38bdf8'];
+        for (let i = 0; i < 4; i++) {
+            const bx = ((frame * (0.55 + i * 0.14) + i * 190) % (w + 60)) - 30;
+            const by = h * (0.52 + (i % 3) * 0.09) + Math.sin(frame * 0.09 + i * 2) * 12;
+            const wing = Math.abs(Math.sin(frame * 0.35 + i)) * 4.5 + 1.2;
+            c.fillStyle = bCols[i % bCols.length];
+            c.beginPath(); c.ellipse(bx - 2.5, by, wing, 2.5, -0.3, 0, Math.PI * 2); c.ellipse(bx + 2.5, by, wing, 2.5, 0.3, 0, Math.PI * 2); c.fill();
+        }
+        // Seasonal falling petals (spring) or golden leaves (autumn)
+        if (seasonId === 'spring' || seasonId === 'autumn') {
+            c.fillStyle = seasonId === 'spring' ? 'rgba(244,114,182,0.72)' : 'rgba(217,119,6,0.75)';
+            for (let p = 0; p < 7; p++) {
+                const px = ((p * 139 + frame * 0.8 + Math.sin(frame * 0.04 + p) * 18) % w + w) % w;
+                const py = (p * 67 + frame * 0.9) % (h * 0.92);
+                c.beginPath(); c.ellipse(px, py, 3.6, 2.0, frame * 0.05 + p, 0, Math.PI * 2); c.fill();
+            }
+        }
+    }
+    c.restore();
 }
 
 function drawPalmTree(targetCtx, x, y, scale, isNight) {
     targetCtx.save(); targetCtx.translate(x, y); targetCtx.scale(scale, scale);
     const wind = Math.sin(frame * 0.032 + x * 0.01) * (state.weatherIdx === 1 ? 7 : 3.5);
-    targetCtx.strokeStyle = isNight ? '#451a03' : '#78350f'; targetCtx.lineWidth = 9; targetCtx.lineCap = 'round';
+    // Ground cast shadow
+    targetCtx.fillStyle = 'rgba(15,23,42,0.20)';
+    targetCtx.beginPath(); targetCtx.ellipse(6, 2, 22, 5.5, 0, 0, Math.PI * 2); targetCtx.fill();
+    // Ringed palm trunk
+    targetCtx.strokeStyle = isNight ? '#451a03' : '#78350f'; targetCtx.lineWidth = 9.5; targetCtx.lineCap = 'round';
     targetCtx.beginPath(); targetCtx.moveTo(0, 0); targetCtx.quadraticCurveTo(wind * 0.4, -36, wind, -72); targetCtx.stroke();
+    targetCtx.strokeStyle = isNight ? '#290f02' : '#92400e'; targetCtx.lineWidth = 1.6;
+    for (let r = 1; r <= 6; r++) {
+        const ty = -r * 10.5, tx = wind * (r / 7) * 0.7;
+        targetCtx.beginPath(); targetCtx.moveTo(tx - 4.2, ty); targetCtx.lineTo(tx + 4.2, ty + 1.5); targetCtx.stroke();
+    }
     targetCtx.translate(wind, -72);
-    [-2.6, -2.0, -1.4, -0.7, -0.15, 0.4].forEach((ang, idx) => {
+    [-2.75, -2.2, -1.65, -1.1, -0.55, -0.05, 0.45].forEach((ang, idx) => {
         targetCtx.save(); targetCtx.rotate(ang + Math.sin(frame * 0.045 + idx) * 0.07);
         targetCtx.fillStyle = isNight ? '#14532d' : (idx % 2 === 0 ? '#15803d' : '#16a34a');
-        targetCtx.beginPath(); targetCtx.moveTo(0, 0); targetCtx.quadraticCurveTo(22, -11, 44, 5); targetCtx.quadraticCurveTo(22, -1, 0, 3); targetCtx.closePath(); targetCtx.fill();
+        targetCtx.beginPath(); targetCtx.moveTo(0, 0); targetCtx.quadraticCurveTo(23, -12, 46, 6); targetCtx.quadraticCurveTo(22, -1, 0, 3); targetCtx.closePath(); targetCtx.fill();
         targetCtx.restore();
     });
-    targetCtx.fillStyle = '#b45309'; targetCtx.beginPath(); targetCtx.arc(-3, 4, 3.8, 0, Math.PI * 2); targetCtx.arc(4, 5, 3.8, 0, Math.PI * 2); targetCtx.fill();
+    // Golden Egyptian date clusters (عراجين بلح)
+    targetCtx.fillStyle = '#d97706';
+    targetCtx.beginPath(); targetCtx.arc(-4, 5, 4, 0, Math.PI * 2); targetCtx.arc(4, 6, 4, 0, Math.PI * 2); targetCtx.arc(0, 9, 3.4, 0, Math.PI * 2); targetCtx.fill();
     targetCtx.restore();
 }
 
@@ -2193,38 +2437,52 @@ function getPrayerPose(timer) { const c = Math.floor(timer / 45) % 3; return c =
 function renderStreetScene() {
     const light = drawDynamicSky(ctx, cw, ch, state.timeMinutes);
     const isNight = light.isNight;
-    ctx.fillStyle = isNight ? '#0f3d21' : '#22c55e'; ctx.fillRect(0, ch * 0.47, cw, ch * 0.20);
-    drawPalmTree(ctx, cw * 0.23, ch * 0.64, 0.92, isNight);
-    drawPalmTree(ctx, cw * 0.72, ch * 0.64, 0.98, isNight);
-    drawPalmTree(ctx, cw * 0.96, ch * 0.64, 0.84, isNight);
+    const midPx = pxShift(0.55);
+    const fgPx = pxShift(0.95);
 
-    // Modern Glass "شركة محراب" Office (Left of Family Villa — clickable!)
-    ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.roundRect(cw * 0.02, ch * 0.30, cw * 0.19, ch * 0.35, [8, 8, 0, 0]); ctx.fill();
-    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.strokeRect(cw * 0.02, ch * 0.30, cw * 0.19, ch * 0.35);
+    // Spatial 3D Far Horizon (Nile Hills, Minaret, Palm Grove & Sunbeams)
+    drawNatureHorizon(ctx, cw, ch, ch * 0.48, isNight, light.warmAlpha);
+
+    // Rich Green Countryside Grass Field + El-Ayyat Canal Strip
+    ctx.fillStyle = isNight ? '#0f3d21' : '#22c55e'; ctx.fillRect(0, ch * 0.47, cw, ch * 0.20);
+    drawCanalWater(ctx, 0, ch * 0.48, cw, ch * 0.045, isNight);
+    drawLushTree(ctx, cw * 0.225 + midPx, ch * 0.63, 0.85, isNight);
+    drawPalmTree(ctx, cw * 0.25 + midPx, ch * 0.64, 0.90, isNight);
+    drawLushTree(ctx, cw * 0.725 + midPx, ch * 0.64, 0.88, isNight);
+    drawPalmTree(ctx, cw * 0.75 + midPx, ch * 0.64, 0.96, isNight);
+    drawPalmTree(ctx, cw * 0.96 + midPx, ch * 0.64, 0.84, isNight);
+
+    // Modern 3D Extruded Glass "شركة محراب" Office (Left of Family Villa — clickable!)
+    const mX = cw * 0.02 + midPx, mY = ch * 0.30, mW = cw * 0.185, mH = ch * 0.35;
+    draw3DExtrusion(ctx, mX, mY, mW, mH, 12, 8, '#020617', '#1e293b', light.shadowOffset);
+    ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.roundRect(mX, mY, mW, mH, [6, 6, 0, 0]); ctx.fill();
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.strokeRect(mX, mY, mW, mH);
     const gGlow = ctx.createLinearGradient(0, ch * 0.38, 0, ch * 0.58);
     gGlow.addColorStop(0, isNight ? '#38bdf8' : '#7dd3fc'); gGlow.addColorStop(1, isNight ? '#0284c7' : '#0ea5e9');
-    ctx.fillStyle = gGlow; ctx.fillRect(cw * 0.04, ch * 0.40, cw * 0.15, ch * 0.18);
-    ctx.fillStyle = '#0284c7'; ctx.fillRect(cw * 0.015, ch * 0.30, cw * 0.20, 18);
-    ctx.fillStyle = '#e0f2fe'; ctx.font = 'bold 11px Cairo'; ctx.textAlign = 'center'; ctx.fillText('شركة محراب', cw * 0.115, ch * 0.30 + 13);
+    ctx.fillStyle = gGlow; ctx.fillRect(mX + mW * 0.10, ch * 0.40, mW * 0.80, ch * 0.18);
+    ctx.fillStyle = '#0284c7'; ctx.fillRect(mX - 3, mY, mW + 6, 18);
+    ctx.fillStyle = '#e0f2fe'; ctx.font = 'bold 11px Cairo'; ctx.textAlign = 'center'; ctx.fillText('شركة محراب', mX + mW / 2, mY + 13);
 
-    // El-Ayyat Grocery Store with striped awning & fruit crates
-    ctx.fillStyle = isNight ? '#451a03' : '#fed7aa'; ctx.fillRect(cw * 0.77, ch * 0.39, cw * 0.19, ch * 0.26);
-    ctx.strokeStyle = '#9a3412'; ctx.lineWidth = 1.6; ctx.strokeRect(cw * 0.77, ch * 0.39, cw * 0.19, ch * 0.26);
-    for (let s = 0; s < 6; s++) { ctx.fillStyle = s % 2 === 0 ? '#dc2626' : '#ffffff'; ctx.fillRect(cw * 0.77 + s * (cw * 0.19 / 6), ch * 0.44, cw * 0.19 / 6, 11); }
-    ctx.fillStyle = isNight ? '#fde047' : '#fffbeb'; ctx.fillRect(cw * 0.79, ch * 0.51, cw * 0.15, ch * 0.11);
-    ctx.fillStyle = '#9a3412'; ctx.font = 'bold 11px Cairo'; ctx.textAlign = 'center'; ctx.fillText('بقالة العياط', cw * 0.865, ch * 0.425);
-    ctx.fillStyle = '#92400e'; ctx.fillRect(cw * 0.785, ch * 0.61, 20, 12); ctx.fillStyle = '#ea580c'; ctx.beginPath(); ctx.arc(cw * 0.785 + 10, ch * 0.61, 5, Math.PI, 0); ctx.fill();
+    // 3D Extruded El-Ayyat Grocery Store with striped awning & fruit crates
+    const gX = cw * 0.78 + midPx, gY = ch * 0.39, gW = cw * 0.18, gH = ch * 0.26;
+    draw3DExtrusion(ctx, gX, gY, gW, gH, 10, 7, isNight ? '#290f02' : '#d97706', isNight ? '#451a03' : '#f59e0b', light.shadowOffset);
+    ctx.fillStyle = isNight ? '#451a03' : '#fed7aa'; ctx.fillRect(gX, gY, gW, gH);
+    ctx.strokeStyle = '#9a3412'; ctx.lineWidth = 1.6; ctx.strokeRect(gX, gY, gW, gH);
+    for (let s = 0; s < 6; s++) { ctx.fillStyle = s % 2 === 0 ? '#dc2626' : '#ffffff'; ctx.fillRect(gX + s * (gW / 6), ch * 0.44, gW / 6, 11); }
+    ctx.fillStyle = isNight ? '#fde047' : '#fffbeb'; ctx.fillRect(gX + gW * 0.10, ch * 0.51, gW * 0.80, ch * 0.11);
+    ctx.fillStyle = '#9a3412'; ctx.font = 'bold 11px Cairo'; ctx.textAlign = 'center'; ctx.fillText('بقالة العياط', gX + gW / 2, ch * 0.425);
+    ctx.fillStyle = '#92400e'; ctx.fillRect(gX + 8, ch * 0.61, 20, 12); ctx.fillStyle = '#ea580c'; ctx.beginPath(); ctx.arc(gX + 18, ch * 0.61, 5, Math.PI, 0); ctx.fill();
 
-    // Detailed Architectural Family Villa (1-3 Floors with Egyptian Shutters, Balcony & Cornices!)
+    // Detailed 3D Extruded Architectural Family Villa (1-3 Floors + Shutters + Bougainvillea!)
     const floors = state.house.floor3 ? 3 : (state.house.floor2 ? 2 : 1);
-    const fh = ch * 0.155, hx = cw * 0.27, hw = cw * 0.41, baseY = ch * 0.65;
+    const fh = ch * 0.155, hx = cw * 0.28 + midPx, hw = cw * 0.40, baseY = ch * 0.65;
+    const totalH = floors * fh, topY = baseY - totalH;
+    draw3DExtrusion(ctx, hx, topY, hw, totalH, 16, 10, isNight ? '#45220e' : '#d6bfa0', isNight ? '#5c2d13' : '#e7d5b8', light.shadowOffset);
     for (let f = 0; f < floors; f++) {
         const fy = baseY - (f + 1) * fh;
         ctx.fillStyle = isNight ? '#6e3a1a' : '#fbf2df'; ctx.fillRect(hx, fy, hw, fh);
         ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1.8; ctx.strokeRect(hx, fy, hw, fh);
-        // Cornice molding
         ctx.fillStyle = '#d6bfa0'; ctx.fillRect(hx - 4, fy - 3, hw + 8, 5);
-        // Windows with green wooden Egyptian shutters (شيش مصري)
         [0.10, 0.71].forEach(wx => {
             const px = hx + hw * wx, py = fy + fh * 0.25, ww = hw * 0.18, wh = fh * 0.46;
             ctx.fillStyle = '#14532d'; ctx.fillRect(px - 6, py, 6, wh); ctx.fillRect(px + ww, py, 6, wh);
@@ -2232,7 +2490,6 @@ function renderStreetScene() {
             ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.2; ctx.strokeRect(px, py, ww, wh);
         });
         if (f > 0) {
-            // Balcony with balusters
             ctx.fillStyle = '#d6bfa0'; ctx.fillRect(hx + hw * 0.34, fy + fh * 0.68, hw * 0.32, 6);
             for (let b = 0; b <= 6; b++) ctx.fillRect(hx + hw * 0.36 + b * (hw * 0.045), fy + fh * 0.50, 3, fh * 0.18);
             ctx.fillStyle = isNight ? '#fde047' : '#bae6fd'; ctx.fillRect(hx + hw * 0.43, fy + fh * 0.20, hw * 0.14, fh * 0.48);
@@ -2241,31 +2498,42 @@ function renderStreetScene() {
     ctx.fillStyle = '#78350f'; ctx.beginPath(); ctx.roundRect(hx + hw * 0.43, baseY - fh * 0.68, hw * 0.14, fh * 0.68, [14, 14, 0, 0]); ctx.fill();
     ctx.fillStyle = isNight ? '#fde047' : '#f59e0b';
     ctx.beginPath(); ctx.arc(hx + hw * 0.40, baseY - fh * 0.42, 4, 0, Math.PI * 2); ctx.arc(hx + hw * 0.60, baseY - fh * 0.42, 4, 0, Math.PI * 2); ctx.fill();
+    // Climbing Egyptian Bougainvillea (جهنمية) & Flower Beds around Villa
+    drawBougainvillea(ctx, hx + 6, baseY - fh * 0.88, hw * 0.28, 18, isNight);
+    drawFlowerBed(ctx, hx + 8, baseY + 2, hw * 0.32, isNight);
+    drawFlowerBed(ctx, hx + hw * 0.62, baseY + 2, hw * 0.34, isNight);
     if (state.house.fence) {
         ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.6; ctx.strokeRect(hx - 14, baseY - 16, hw + 28, 22);
         for (let b = hx - 10; b <= hx + hw + 10; b += 12) { ctx.beginPath(); ctx.moveTo(b, baseY - 16); ctx.lineTo(b, baseY + 6); ctx.stroke(); }
     }
 
+    // Spatial 3D Perspective Sidewalk & Asphalt Road
     ctx.fillStyle = isNight ? '#78716c' : '#d6d3d1'; ctx.fillRect(0, ch * 0.65, cw, ch * 0.08);
+    drawPerspectiveGrid(ctx, ch * 0.65, ch * 0.73, cw, 'rgba(120,113,108,0.28)', 8);
     ctx.fillStyle = isNight ? '#1e293b' : '#475569'; ctx.fillRect(0, ch * 0.73, cw, ch * 0.27);
     ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3; ctx.setLineDash([20, 16]); ctx.beginPath(); ctx.moveTo(0, ch * 0.87); ctx.lineTo(cw, ch * 0.87); ctx.stroke(); ctx.setLineDash([]);
 
     const carX = ((frame * 1.4) % (cw + 220)) - 110;
+    ctx.fillStyle = 'rgba(15,23,42,0.28)'; ctx.beginPath(); ctx.ellipse(carX + 33, ch * 0.83 + 24, 34, 5, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#0ea5e9'; ctx.beginPath(); ctx.roundRect(carX, ch * 0.83, 66, 22, 6); ctx.fill();
     ctx.fillStyle = '#bae6fd'; ctx.fillRect(carX + 12, ch * 0.83 + 3, 40, 8);
     ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(carX + 15, ch * 0.83 + 22, 6, 0, Math.PI * 2); ctx.arc(carX + 51, ch * 0.83 + 22, 6, 0, Math.PI * 2); ctx.fill();
 
-    const sibX = ((frame * 0.50) % (cw * 0.42)) + cw * 0.34;
-    const salamaX = cw * 0.16 + Math.sin(frame * 0.012) * cw * 0.06;
-    const omKarimX = cw * 0.84 + Math.cos(frame * 0.010) * cw * 0.05;
+    // TWO SEPARATE BROTHERS: مصطفى (amber) & عبد الرحمن (sky blue) — non-overlapping spacing on mobile & desktop
+    const mostafaX = cw * 0.44 + Math.sin(frame * 0.015) * cw * 0.035 + fgPx;
+    const abdelX   = cw * 0.65 + Math.cos(frame * 0.013) * cw * 0.035 + fgPx;
+    const salamaX  = cw * 0.13 + Math.sin(frame * 0.012) * cw * 0.035 + fgPx;
+    const omKarimX = cw * 0.87 + Math.cos(frame * 0.010) * cw * 0.035 + fgPx;
     const isScared = !!(state.strayAnimal && !state.strayAnimal.fleeing);
 
-    drawHuman(ctx, salamaX, ch * 0.74, 0.96, { name: 'عم سلامة', isGalabeya: true, shirtColor: '#64748b', beard: true, pose: 'walk', quote: 'صباح الفل يا أهل بيت العيلة! منورين الشارع والله.', seed: 1 });
-    drawHuman(ctx, cw * 0.32, ch * 0.74, 1.08, { name: FAMILY.heroine, isHeroine: true, whiteCoat: hasAcademicCoat(), pose: isScared ? 'scared' : 'idle', quote: isScared ? 'يا لهوي! يا يوسف يا بابا الحقوني!' : 'الجو النهاردة في العياط يرد الروح والله!', shadowOffset: light.shadowOffset });
-    drawHuman(ctx, sibX, ch * 0.76, 0.88, { name: FAMILY.siblings, shirtColor: '#f59e0b', pose: 'walk', quote: state.kidsDroppedAtSchoolToday ? 'رجعنا من المدرسة وهنجيب الطلبات حالاً!' : 'يوسف وبابا هيودونا المدرسة إمتى؟', seed: 2, shadowOffset: light.shadowOffset });
-    drawHuman(ctx, omKarimX, ch * 0.75, 0.95, { name: 'أم كريم', hijabColor: '#1e3a8a', isDress: true, shirtColor: '#3b82f6', pose: 'walk', quote: 'إزيك يا حبيبه يا بنتي؟ سلّميلي على ماما منى!', seed: 5 });
-    if (activeActivity.type === 'rescue' && activeActivity.timer > 0) drawHuman(ctx, cw * 0.44, ch * 0.74, 1.05, { name: FAMILY.husband, shirtColor: '#4338ca', glasses: true, pose: 'walk', emotion: 'angry', quote: 'امشي من هنا! ما تخافيش يا حبيبه أنا جنبك أهو.', seed: 4 });
+    drawHuman(ctx, salamaX, ch * 0.74, 0.94, { name: 'عم سلامة', isGalabeya: true, shirtColor: '#64748b', beard: true, pose: 'walk', quote: 'صباح الفل يا أهل بيت العيلة! منورين الشارع والله.', seed: 1, shadowOffset: light.shadowOffset });
+    drawHuman(ctx, cw * 0.28 + fgPx, ch * 0.75, 1.06, { name: FAMILY.heroine, isHeroine: true, whiteCoat: hasAcademicCoat(), pose: isScared ? 'scared' : 'idle', quote: isScared ? 'يا لهوي! يا يوسف يا بابا الحقوني!' : 'الجو النهاردة في العياط والطبيعة ترد الروح والله!', shadowOffset: light.shadowOffset });
+    drawHuman(ctx, mostafaX, ch * 0.74, 0.86, { name: FAMILY.mostafa, shirtColor: '#f59e0b', pantsColor: '#1e293b', pose: 'walk', emotion: 'joy', quote: state.kidsDroppedAtSchoolToday ? 'أنا مصطفى! رجعت من المدرسة وجاهز أجيب طلبات البقالة!' : 'أنا مصطفى! يوسف وبابا هيودونا المدرسة دلوقتي.', seed: 2, shadowOffset: light.shadowOffset });
+    drawHuman(ctx, abdelX, ch * 0.78, 0.84, { name: FAMILY.abdelrahman, shirtColor: '#0284c7', pantsColor: '#334155', pose: 'walk', emotion: 'happy', quote: state.kidsDroppedAtSchoolToday ? 'أنا عبد الرحمن! حليت كل مسائل الرياضة بتاعة بابا في المدرسة!' : 'أنا عبد الرحمن! يا مصطفى استناني عشان نروح المدرسة سوا!', seed: 6, shadowOffset: light.shadowOffset });
+    drawHuman(ctx, omKarimX, ch * 0.75, 0.94, { name: 'أم كريم', hijabColor: '#1e3a8a', isDress: true, shirtColor: '#3b82f6', pose: 'walk', quote: 'إزيك يا حبيبه يا بنتي؟ سلّميلي على ماما منى!', seed: 5, shadowOffset: light.shadowOffset });
+    if (activeActivity.type === 'rescue' && activeActivity.timer > 0) drawHuman(ctx, cw * 0.40 + fgPx, ch * 0.75, 1.05, { name: FAMILY.husband, shirtColor: '#4338ca', glasses: true, pose: 'walk', emotion: 'angry', quote: 'امشي من هنا! ما تخافيش يا حبيبه أنا جنبك أهو.', seed: 4 });
     if (state.strayAnimal) { if (state.strayAnimal.fleeing) state.strayAnimal.x += 0.012; drawAnimal(state.strayAnimal.type, cw * state.strayAnimal.x, ch * 0.80, 1.15); }
+    drawNatureParticles(ctx, cw, ch, isNight);
     drawWeatherRain(ctx, cw, ch);
 }
 
@@ -2281,11 +2549,11 @@ function renderHouseInteriorScene() {
     ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(cw, midY); ctx.moveTo(cw * 0.25, 0); ctx.lineTo(cw * 0.25, midY); ctx.moveTo(cw * 0.45, 0); ctx.lineTo(cw * 0.45, midY); ctx.moveTo(cw * 0.50, midY); ctx.lineTo(cw * 0.50, ch); ctx.stroke();
 
     ctx.fillStyle = '#78350f'; ctx.font = 'bold 11px Cairo'; ctx.textAlign = 'center';
-    ctx.fillText('الصالة والسفرة ودرس الرياضيات', cw * 0.72, 42);
-    ctx.fillText('ركن العبادة (انقري)', cw * 0.35, 42);
-    ctx.fillText('المطبخ المصري', cw * 0.125, 42);
-    ctx.fillText('ركن يوسف (الذكاء الاصطناعي)', cw * 0.75, midY + 18);
-    ctx.fillText('غرفة المذاكرة، مرسم سلمى والسكين كير', cw * 0.25, midY + 18);
+    ctx.fillText('الصالة والسفرة ودرس الرياضيات', cw * 0.725, 42, cw * 0.52);
+    ctx.fillText('ركن العبادة (انقري)', cw * 0.35, 42, cw * 0.18);
+    ctx.fillText('المطبخ المصري', cw * 0.125, 42, cw * 0.23);
+    ctx.fillText('ركن يوسف (الذكاء الاصطناعي)', cw * 0.75, midY + 18, cw * 0.46);
+    ctx.fillText('غرفة المذاكرة، مرسم سلمى والسكين كير', cw * 0.25, midY + 18, cw * 0.46);
 
     ctx.fillStyle = '#0d9488'; ctx.beginPath(); ctx.roundRect(cw * 0.30, ch * 0.28, cw * 0.10, ch * 0.16, 4); ctx.fill();
     ctx.fillStyle = '#94a3b8'; ctx.fillRect(cw * 0.03, ch * 0.32, cw * 0.09, ch * 0.14);
@@ -2344,10 +2612,10 @@ function renderHouseInteriorScene() {
             drawHuman(ctx, cw * 0.80, ch * 0.44, 0.75, { name: FAMILY.father, isGalabeya: true, shirtColor: '#d97706', beard: true });
         }
         if (state.visitors.sister) {
-            drawHuman(ctx, cw * 0.51, ch * 0.44, 0.70, { name: FAMILY.sister, hijabColor: '#7e22ce', khimar: true, isDress: true, shirtColor: '#a855f7' });
-            drawHuman(ctx, cw * 0.58, ch * 0.44, 0.70, { name: 'جوز منه', shirtColor: '#334155' });
-            drawHuman(ctx, cw * 0.64, ch * 0.45, 0.46, { name: 'أحمد', shirtColor: '#0ea5e9', pose: 'walk', seed: 5 });
-            drawHuman(ctx, cw * 0.69, ch * 0.45, 0.44, { name: 'أنس', shirtColor: '#16a34a', seed: 7 });
+            drawHuman(ctx, cw * 0.49, ch * 0.39, 0.68, { name: FAMILY.sister, hijabColor: '#7e22ce', khimar: true, isDress: true, shirtColor: '#a855f7', emotion: 'joy', quote: 'إزيك يا حبيبه! جيتلك أنا وجوزي وأحمد وأنس نقضي اليوم معاكم!' });
+            drawHuman(ctx, cw * 0.59, ch * 0.39, 0.68, { name: 'جوز منه', shirtColor: '#334155', emotion: 'happy', quote: 'أهلاً بأهل بيت العيلة الكرام! عاملة إيه يا حبيبه؟' });
+            drawHuman(ctx, cw * 0.52, ch * 0.48, 0.58, { name: FAMILY.nephew1, shirtColor: '#0ea5e9', pantsColor: '#1e3a8a', pose: 'walk', emotion: 'joy', quote: 'يا خالتو حبيبه أنا أحمد! هغلب عمر في الكورة النهاردة!', seed: 5 });
+            drawHuman(ctx, cw * 0.64, ch * 0.48, 0.56, { name: FAMILY.nephew2, shirtColor: '#16a34a', pantsColor: '#14532d', pose: 'idle', emotion: 'happy', quote: 'خالتو حبيبه أنا أنس! عايز أرسم عربية حلوة مع سلمى!', seed: 7 });
         }
         if (state.visitors.brother) drawHuman(ctx, cw * 0.92, ch * 0.44, 0.74, { name: FAMILY.brother, shirtColor: '#0284c7', pose: 'sit' });
         if (state.visitors.relative) {
@@ -2393,16 +2661,21 @@ function renderSchoolScene() {
     const lesson = getTodayMathLesson();
     ctx.fillStyle = '#fefce8'; ctx.fillRect(0, 0, cw, ch);
     ctx.fillStyle = '#e7e5e4'; ctx.fillRect(0, ch * 0.62, cw, ch * 0.38);
+    drawPerspectiveGrid(ctx, ch * 0.62, ch, cw, 'rgba(120,113,108,0.22)', 6);
+    // Classroom window looking out at El-Ayyat sky & palm tree
+    ctx.fillStyle = '#7dd3fc'; ctx.fillRect(cw * 0.02, ch * 0.14, cw * 0.09, ch * 0.28);
+    ctx.fillStyle = '#16a34a'; ctx.beginPath(); ctx.arc(cw * 0.065, ch * 0.37, 16, Math.PI, 0); ctx.fill();
+    ctx.strokeStyle = '#78350f'; ctx.lineWidth = 3; ctx.strokeRect(cw * 0.02, ch * 0.14, cw * 0.09, ch * 0.28);
 
     // Chalkboard with Daily Changing Math Lesson & Geometric Diagram!
     ctx.fillStyle = '#14532d'; ctx.fillRect(cw * 0.14, ch * 0.08, cw * 0.72, ch * 0.36);
     ctx.strokeStyle = '#78350f'; ctx.lineWidth = 6; ctx.strokeRect(cw * 0.14, ch * 0.08, cw * 0.72, ch * 0.36);
     ctx.fillStyle = '#fde047'; ctx.font = 'bold 13px Cairo'; ctx.textAlign = 'center';
-    ctx.fillText(`درس اليوم (أ. مجدي شعبان): ${lesson.title}`, cw * 0.53, ch * 0.17);
+    ctx.fillText(`درس اليوم (أ. مجدي شعبان): ${lesson.title}`, cw * 0.53, ch * 0.17, cw * 0.50);
     ctx.fillStyle = '#ffffff'; ctx.font = 'bold 12px Cairo';
-    ctx.fillText(lesson.eq1, cw * 0.53, ch * 0.27);
+    ctx.fillText(lesson.eq1, cw * 0.53, ch * 0.27, cw * 0.50);
     ctx.fillStyle = '#bbf7d0'; ctx.font = 'bold 11px Cairo';
-    ctx.fillText(lesson.eq2, cw * 0.53, ch * 0.36);
+    ctx.fillText(lesson.eq2, cw * 0.53, ch * 0.36, cw * 0.50);
 
     // Dynamic Math Diagram on Left side of Chalkboard
     ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2;
@@ -2417,25 +2690,45 @@ function renderSchoolScene() {
         ctx.beginPath(); ctx.moveTo(cw * 0.18, ch * 0.36); ctx.quadraticCurveTo(cw * 0.24, ch * 0.12, cw * 0.30, ch * 0.36); ctx.stroke();
     }
 
-    drawHuman(ctx, cw * 0.44, ch * 0.58, 0.96, { name: 'أ. ' + FAMILY.father, shirtColor: '#334155', pantsColor: '#1e293b', beard: true, pose: 'teach' });
-    drawHuman(ctx, cw * 0.62, ch * 0.60, 0.94, { name: FAMILY.heroine, isHeroine: true, whiteCoat: hasAcademicCoat(), pose: 'coffee' });
+    drawHuman(ctx, cw * 0.44, ch * 0.58, 0.96, { name: 'أ. ' + FAMILY.father, shirtColor: '#334155', pantsColor: '#1e293b', beard: true, pose: 'teach', quote: `ركزوا يا أولاد في درس ${lesson.title}!` });
+    drawHuman(ctx, cw * 0.62, ch * 0.60, 0.94, { name: FAMILY.heroine, isHeroine: true, whiteCoat: hasAcademicCoat(), pose: 'coffee', quote: 'جبتلك فنجان قهوة يا بابا وأطمن على مصطفى وعبد الرحمن!' });
 
-    ctx.fillStyle = '#b45309'; ctx.fillRect(cw * 0.12, ch * 0.78, cw * 0.76, 12);
-    for (let s = 0; s < 5; s++) drawHuman(ctx, cw * (0.20 + s * 0.15), ch * 0.88, 0.66, { shirtColor: s % 2 === 0 ? '#0284c7' : '#059669', pose: 'study', seed: s });
+    ctx.fillStyle = '#b45309'; ctx.fillRect(cw * 0.10, ch * 0.78, cw * 0.80, 12);
+    drawHuman(ctx, cw * 0.18, ch * 0.89, 0.72, { name: FAMILY.mostafa, shirtColor: '#f59e0b', pose: 'study', emotion: 'focused', quote: 'أنا مصطفى! فهمت المعادلة يا بابا وهحلها على السبورة!', seed: 1 });
+    drawHuman(ctx, cw * 0.34, ch * 0.89, 0.70, { name: FAMILY.abdelrahman, shirtColor: '#0284c7', pose: 'study', emotion: 'happy', quote: 'أنا عبد الرحمن! شرح بابا مجدي في الرياضة مفيش أسهل منه!', seed: 2 });
+    drawHuman(ctx, cw * 0.52, ch * 0.89, 0.68, { name: 'طالب', shirtColor: '#059669', pose: 'study', seed: 3 });
+    drawHuman(ctx, cw * 0.68, ch * 0.89, 0.68, { name: 'طالبة', hijabColor: '#f3e8ff', isDress: true, shirtColor: '#7e22ce', pose: 'study', seed: 4 });
+    drawHuman(ctx, cw * 0.83, ch * 0.89, 0.68, { name: 'طالب', shirtColor: '#334155', pose: 'study', seed: 5 });
 }
 
 function renderFarmScene() {
     const light = drawDynamicSky(ctx, cw, ch, state.timeMinutes);
     const isNight = light.isNight;
-    ctx.fillStyle = isNight ? '#14532d' : '#4ade80'; ctx.fillRect(0, ch * 0.40, cw, ch * 0.60);
-    drawPalmTree(ctx, cw * 0.24, ch * 0.46, 0.85, isNight); drawPalmTree(ctx, cw * 0.66, ch * 0.45, 0.92, isNight); drawPalmTree(ctx, cw * 0.89, ch * 0.46, 0.82, isNight);
+    const midPx = pxShift(0.50);
+    const fgPx = pxShift(0.95);
 
-    ctx.fillStyle = isNight ? '#7f1d1d' : '#b91c1c'; ctx.fillRect(cw * 0.03, ch * 0.28, cw * 0.17, ch * 0.22);
-    ctx.fillStyle = '#450a0a'; ctx.beginPath(); ctx.moveTo(cw * 0.01, ch * 0.28); ctx.lineTo(cw * 0.115, ch * 0.18); ctx.lineTo(cw * 0.22, ch * 0.28); ctx.closePath(); ctx.fill();
+    // Spatial 3D Far Horizon & Lush Countryside Fields
+    drawNatureHorizon(ctx, cw, ch, ch * 0.42, isNight, light.warmAlpha);
+    ctx.fillStyle = isNight ? '#14532d' : '#4ade80'; ctx.fillRect(0, ch * 0.40, cw, ch * 0.60);
+    drawPerspectiveGrid(ctx, ch * 0.44, ch, cw, isNight ? 'rgba(20,83,45,0.35)' : 'rgba(22,163,74,0.22)', 7);
+    // El-Ayyat Irrigation Canal running across the upper farm
+    drawCanalWater(ctx, 0, ch * 0.41, cw, ch * 0.055, isNight);
+    drawFlowerBed(ctx, cw * 0.38 + midPx, ch * 0.48, cw * 0.24, isNight);
+    drawLushTree(ctx, cw * 0.21 + midPx, ch * 0.46, 0.88, isNight);
+    drawPalmTree(ctx, cw * 0.26 + midPx, ch * 0.47, 0.86, isNight);
+    drawLushTree(ctx, cw * 0.72 + midPx, ch * 0.46, 0.90, isNight);
+    drawPalmTree(ctx, cw * 0.66 + midPx, ch * 0.45, 0.92, isNight);
+    drawPalmTree(ctx, cw * 0.90 + midPx, ch * 0.46, 0.84, isNight);
+
+    // 3D Extruded Red Egyptian Farm Barn
+    const bX = cw * 0.03 + midPx, bY = ch * 0.28, bW = cw * 0.16, bH = ch * 0.22;
+    draw3DExtrusion(ctx, bX, bY, bW, bH, 12, 8, isNight ? '#450a0a' : '#7f1d1d', null, light.shadowOffset);
+    ctx.fillStyle = isNight ? '#7f1d1d' : '#b91c1c'; ctx.fillRect(bX, bY, bW, bH);
+    ctx.fillStyle = '#450a0a'; ctx.beginPath(); ctx.moveTo(bX - 6, bY); ctx.lineTo(bX + bW / 2, ch * 0.17); ctx.lineTo(bX + bW + 14, bY - 6); ctx.lineTo(bX + bW + 6, bY); ctx.closePath(); ctx.fill();
 
     if (state.animals.pigeons) {
         ctx.fillStyle = isNight ? '#78716c' : '#d6d3d1';
-        ctx.beginPath(); ctx.moveTo(cw * 0.26, ch * 0.50); ctx.lineTo(cw * 0.28, ch * 0.22); ctx.lineTo(cw * 0.34, ch * 0.22); ctx.lineTo(cw * 0.36, ch * 0.50); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(cw * 0.26 + midPx, ch * 0.50); ctx.lineTo(cw * 0.28 + midPx, ch * 0.22); ctx.lineTo(cw * 0.34 + midPx, ch * 0.22); ctx.lineTo(cw * 0.36 + midPx, ch * 0.50); ctx.closePath(); ctx.fill();
         drawAnimal('pigeon', cw * 0.31 + Math.sin(frame * 0.04) * 38, ch * 0.17, 0.95);
     }
     if (state.animals.ducks) { ctx.fillStyle = isNight ? '#0369a1' : '#38bdf8'; ctx.beginPath(); ctx.ellipse(cw * 0.15, ch * 0.79, cw * 0.105, ch * 0.085, 0, 0, Math.PI * 2); ctx.fill(); drawAnimal('duck', cw * 0.14 + Math.sin(frame * 0.03) * 14, ch * 0.78, 1.0); }
@@ -2446,6 +2739,8 @@ function renderFarmScene() {
     const fx = cw * 0.44, fy = ch * 0.53, fw = cw * 0.52, fh = ch * 0.41, pw = fw / 3 - 8, ph = fh / 2 - 8;
     state.plots.forEach((p, i) => {
         const px = fx + (i % 3) * (fw / 3) + 4, py = fy + Math.floor(i / 3) * (fh / 2) + 4;
+        // 3D Raised Earthen Crop Bed
+        ctx.fillStyle = isNight ? '#290f02' : '#572606'; ctx.beginPath(); ctx.roundRect(px + 3, py + 4, pw, ph, 10); ctx.fill();
         ctx.fillStyle = isNight ? '#451a03' : '#78350f'; ctx.beginPath(); ctx.roundRect(px, py, pw, ph, 10); ctx.fill();
         if (p.crop) {
             const c = CROPS[p.crop], sw = Math.sin(frame * 0.05 + i) * 2.5;
@@ -2458,10 +2753,11 @@ function renderFarmScene() {
         }
     });
 
-    drawHuman(ctx, cw * 0.37, ch * 0.56, 0.88, { name: FAMILY.heroineShort, isHeroine: true, pose: 'walk', shadowOffset: light.shadowOffset });
-    drawHuman(ctx, cw * 0.49, ch * 0.49, 0.86, { name: FAMILY.father, isGalabeya: true, shirtColor: '#d97706', beard: true, shadowOffset: light.shadowOffset });
-    drawHuman(ctx, cw * 0.59, ch * 0.49, 0.84, { name: FAMILY.husband, shirtColor: '#4338ca', glasses: true, shadowOffset: light.shadowOffset });
-    drawHuman(ctx, cw * 0.68, ch * 0.49, 0.68, { name: FAMILY.son, shirtColor: '#16a34a', seed: 3, shadowOffset: light.shadowOffset });
+    drawHuman(ctx, cw * 0.37 + fgPx, ch * 0.56, 0.88, { name: FAMILY.heroineShort, isHeroine: true, pose: 'walk', shadowOffset: light.shadowOffset });
+    drawHuman(ctx, cw * 0.49 + fgPx, ch * 0.49, 0.86, { name: FAMILY.father, isGalabeya: true, shirtColor: '#d97706', beard: true, shadowOffset: light.shadowOffset });
+    drawHuman(ctx, cw * 0.59 + fgPx, ch * 0.49, 0.84, { name: FAMILY.husband, shirtColor: '#4338ca', glasses: true, shadowOffset: light.shadowOffset });
+    drawHuman(ctx, cw * 0.68 + fgPx, ch * 0.49, 0.68, { name: FAMILY.son, shirtColor: '#16a34a', seed: 3, shadowOffset: light.shadowOffset });
+    drawNatureParticles(ctx, cw, ch, isNight);
     drawWeatherRain(ctx, cw, ch);
 }
 
@@ -2748,7 +3044,10 @@ function renderMosqueScene() {
 function renderMarketScene() {
     const light = drawDynamicSky(ctx, cw, ch, state.timeMinutes);
     const isNight = light.isNight;
+    const midPx = pxShift(0.45), fgPx = pxShift(0.90);
+    drawNatureHorizon(ctx, cw, ch, ch * 0.46, isNight, light.warmAlpha);
     ctx.fillStyle = isNight ? '#57534e' : '#d6d3d1'; ctx.fillRect(0, ch * 0.64, cw, ch * 0.36);
+    drawPerspectiveGrid(ctx, ch * 0.64, ch, cw, 'rgba(120,113,108,0.26)', 7);
     const stalls = [
         { x: 0.03, title: 'خضار وفواكه', bg: '#15803d', fg: '#fef08a', awn: '#dc2626', goods: '#ea580c' },
         { x: 0.27, title: 'عطارة وتوابل', bg: '#78350f', fg: '#fde047', awn: '#f59e0b', goods: '#b45309' },
@@ -2756,7 +3055,8 @@ function renderMarketScene() {
         { x: 0.75, title: 'أقمشة وطرح',  bg: '#581c87', fg: '#f3e8ff', awn: '#9333ea', goods: '#be185d' }
     ];
     stalls.forEach(st => {
-        const sx = cw * st.x, sw = cw * 0.22;
+        const sx = cw * st.x + midPx, sw = cw * 0.21;
+        draw3DExtrusion(ctx, sx, ch * 0.34, sw, ch * 0.31, 8, 6, isNight ? '#292524' : '#d6bfa0', isNight ? '#44403c' : '#fde68a', light.shadowOffset);
         ctx.fillStyle = isNight ? '#44403c' : '#fef3c7'; ctx.fillRect(sx, ch * 0.34, sw, ch * 0.31);
         ctx.strokeStyle = '#78350f'; ctx.lineWidth = 1.6; ctx.strokeRect(sx, ch * 0.34, sw, ch * 0.31);
         ctx.fillStyle = st.bg; ctx.fillRect(sx + 4, ch * 0.36, sw - 8, 22);
@@ -2766,31 +3066,38 @@ function renderMarketScene() {
         ctx.fillStyle = st.goods;
         for (let g = 0; g < 3; g++) { ctx.beginPath(); ctx.arc(sx + 18 + g * ((sw - 36) / 2), ch * 0.57, 7, Math.PI, 0); ctx.fill(); }
     });
-    const omX = cw * 0.22 + Math.sin(frame * 0.015) * cw * 0.08;
-    drawHuman(ctx, cw * 0.38, ch * 0.72, 0.96, { name: 'الحاج محمود', isGalabeya: true, shirtColor: '#78350f', beard: true, quote: 'أهلاً بأهل العياط! التوابل والكمون طازة النهاردة.' });
-    drawHuman(ctx, cw * 0.62, ch * 0.72, 0.96, { name: 'الأسطى رضا', shirtColor: '#f8fafc', emotion: 'joy', quote: 'العيش البلدي سخن طالع من الفرن حالاً يا ست الكل!' });
-    drawHuman(ctx, omX, ch * 0.85, 0.95, { name: 'أم محمد', hijabColor: '#065f46', isDress: true, shirtColor: '#10b981', pose: 'walk', quote: 'السوق النهاردة عامر بالخير والأسعار حلوة أوي!' });
+    const omX = cw * 0.22 + Math.sin(frame * 0.015) * cw * 0.08 + fgPx;
+    drawHuman(ctx, cw * 0.38 + fgPx, ch * 0.72, 0.96, { name: 'الحاج محمود', isGalabeya: true, shirtColor: '#78350f', beard: true, quote: 'أهلاً بأهل العياط! التوابل والكمون طازة النهاردة.', shadowOffset: light.shadowOffset });
+    drawHuman(ctx, cw * 0.62 + fgPx, ch * 0.72, 0.96, { name: 'الأسطى رضا', shirtColor: '#f8fafc', emotion: 'joy', quote: 'العيش البلدي سخن طالع من الفرن حالاً يا ست الكل!', shadowOffset: light.shadowOffset });
+    drawHuman(ctx, omX, ch * 0.85, 0.95, { name: 'أم محمد', hijabColor: '#065f46', isDress: true, shirtColor: '#10b981', pose: 'walk', quote: 'السوق النهاردة عامر بالخير والأسعار حلوة أوي!', shadowOffset: light.shadowOffset });
     const h = state.activeHero || 'habiba';
-    drawHuman(ctx, cw * 0.50, ch * 0.88, 1.08, {
+    drawHuman(ctx, cw * 0.50 + fgPx, ch * 0.88, 1.08, {
         name: h === 'yusuf' ? FAMILY.husband : (h === 'magdy' ? 'مستر ' + FAMILY.father : (h === 'omar' ? FAMILY.son : (h === 'salma' ? FAMILY.daughter : FAMILY.heroineShort))),
         isHeroine: h === 'habiba', whiteCoat: h === 'habiba' && hasAcademicCoat(),
         hijabColor: h === 'salma' ? '#be185d' : null, isDress: h === 'salma',
         shirtColor: h === 'yusuf' ? '#4338ca' : (h === 'magdy' ? '#d97706' : (h === 'omar' ? '#16a34a' : '#f472b6')),
         glasses: h === 'yusuf', beard: h === 'magdy', isGalabeya: h === 'magdy',
-        emotion: 'joy', pose: 'walk', quote: 'سوق العياط الكبير فيه كل حاجة طازة للبيت والمزرعة!'
+        emotion: 'joy', pose: 'walk', quote: 'سوق العياط الكبير فيه كل حاجة طازة للبيت والمزرعة!', shadowOffset: light.shadowOffset
     });
+    drawNatureParticles(ctx, cw, ch, isNight);
     drawWeatherRain(ctx, cw, ch);
 }
 
 function renderStationScene() {
     const light = drawDynamicSky(ctx, cw, ch, state.timeMinutes);
     const isNight = light.isNight;
-    // Classic Red-Brick Egyptian Station Building + Sign + Clock
-    ctx.fillStyle = isNight ? '#450a0a' : '#991b1b'; ctx.fillRect(cw * 0.14, ch * 0.25, cw * 0.72, ch * 0.30);
-    ctx.strokeStyle = '#e7d5b8'; ctx.lineWidth = 2.5; ctx.strokeRect(cw * 0.14, ch * 0.25, cw * 0.72, ch * 0.30);
-    ctx.fillStyle = '#fef3c7'; ctx.fillRect(cw * 0.26, ch * 0.28, cw * 0.48, 34);
+    const midPx = pxShift(0.45), fgPx = pxShift(0.90);
+    drawNatureHorizon(ctx, cw, ch, ch * 0.45, isNight, light.warmAlpha);
+    drawLushTree(ctx, cw * 0.06 + midPx, ch * 0.55, 0.86, isNight);
+    drawPalmTree(ctx, cw * 0.93 + midPx, ch * 0.55, 0.90, isNight);
+    // Classic 3D Red-Brick Egyptian Station Building + Sign
+    const stX = cw * 0.14 + midPx, stY = ch * 0.25, stW = cw * 0.70, stH = ch * 0.30;
+    draw3DExtrusion(ctx, stX, stY, stW, stH, 14, 9, isNight ? '#2b0606' : '#7f1d1d', isNight ? '#3f0808' : '#b91c1c', light.shadowOffset);
+    ctx.fillStyle = isNight ? '#450a0a' : '#991b1b'; ctx.fillRect(stX, stY, stW, stH);
+    ctx.strokeStyle = '#e7d5b8'; ctx.lineWidth = 2.5; ctx.strokeRect(stX, stY, stW, stH);
+    ctx.fillStyle = '#fef3c7'; ctx.fillRect(stX + stW * 0.16, ch * 0.28, stW * 0.68, 34);
     ctx.fillStyle = '#7f1d1d'; ctx.font = 'bold 14px Cairo'; ctx.textAlign = 'center';
-    ctx.fillText('محطة قطار العياط — الجيزة / القاهرة / الصعيد', cw * 0.50, ch * 0.28 + 22);
+    ctx.fillText('محطة قطار العياط — الجيزة / القاهرة / الصعيد', stX + stW / 2, ch * 0.28 + 22, stW * 0.64);
     // Steel Tracks & Ties
     ctx.fillStyle = '#44403c'; ctx.fillRect(0, ch * 0.55, cw, ch * 0.14);
     ctx.fillStyle = '#78350f'; for (let x = 0; x < cw; x += 22) ctx.fillRect(x, ch * 0.58, 6, ch * 0.08);
@@ -2803,46 +3110,59 @@ function renderStationScene() {
         ctx.fillStyle = '#1d4ed8'; ctx.fillRect(cx, ch * 0.53, 102, 10);
         ctx.fillStyle = '#7dd3fc'; for (let w = 0; w < 4; w++) ctx.fillRect(cx + 8 + w * 23, ch * 0.49, 17, 14);
     }
-    // Concrete Platform
+    // Concrete Platform with Perspective Lines
     ctx.fillStyle = isNight ? '#57534e' : '#d6d3d1'; ctx.fillRect(0, ch * 0.69, cw, ch * 0.31);
+    drawPerspectiveGrid(ctx, ch * 0.69, ch, cw, 'rgba(120,113,108,0.26)', 7);
     ctx.fillStyle = '#facc15'; ctx.fillRect(0, ch * 0.69, cw, 4);
-    drawHuman(ctx, cw * 0.18, ch * 0.86, 1.0, { name: 'أ. فريد (الناظر)', shirtColor: '#1e293b', beard: true, emotion: 'focused', quote: 'القطار المتجه إلى الجيزة والقاهرة واصل خلال دقايق!' });
-    drawHuman(ctx, cw * 0.44, ch * 0.88, 1.08, { name: FAMILY.heroineShort, isHeroine: true, whiteCoat: hasAcademicCoat(), quote: 'القطار سريع ومريح جداً في السفر لجامعة القاهرة!' });
-    drawHuman(ctx, cw * 0.58, ch * 0.88, 1.08, { name: FAMILY.husband, shirtColor: '#4338ca', glasses: true, emotion: 'love', quote: 'تحبي نسافر بالقطار للجيزة النهاردة ولا نتمشى في العياط؟' });
-    drawHuman(ctx, cw * 0.82, ch * 0.86, 0.96, { name: 'عم حمدي', isGalabeya: true, shirtColor: '#0f766e', pose: 'walk', quote: 'بالسلامة للي مسافرين الجامعة والشغل!' });
+    drawHuman(ctx, cw * 0.18 + fgPx, ch * 0.86, 1.0, { name: 'أ. فريد (الناظر)', shirtColor: '#1e293b', beard: true, emotion: 'focused', quote: 'القطار المتجه إلى الجيزة والقاهرة واصل خلال دقايق!', shadowOffset: light.shadowOffset });
+    drawHuman(ctx, cw * 0.44 + fgPx, ch * 0.88, 1.08, { name: FAMILY.heroineShort, isHeroine: true, whiteCoat: hasAcademicCoat(), quote: 'القطار سريع ومريح جداً في السفر لجامعة القاهرة!', shadowOffset: light.shadowOffset });
+    drawHuman(ctx, cw * 0.58 + fgPx, ch * 0.88, 1.08, { name: FAMILY.husband, shirtColor: '#4338ca', glasses: true, emotion: 'love', quote: 'تحبي نسافر بالقطار للجيزة النهاردة ولا نتمشى في العياط؟', shadowOffset: light.shadowOffset });
+    drawHuman(ctx, cw * 0.82 + fgPx, ch * 0.86, 0.96, { name: 'عم حمدي', isGalabeya: true, shirtColor: '#0f766e', pose: 'walk', quote: 'بالسلامة للي مسافرين الجامعة والشغل!', shadowOffset: light.shadowOffset });
+    drawNatureParticles(ctx, cw, ch, isNight);
     drawWeatherRain(ctx, cw, ch);
 }
 
 function renderClubScene() {
     const light = drawDynamicSky(ctx, cw, ch, state.timeMinutes);
     const isNight = light.isNight;
-    // Lush Football Turf & Crisp Pitch Lines
+    const midPx = pxShift(0.45), fgPx = pxShift(0.90);
+    drawNatureHorizon(ctx, cw, ch, ch * 0.48, isNight, light.warmAlpha);
+    // Lush Football Turf & Crisp Perspective Pitch Lines
     ctx.fillStyle = isNight ? '#14532d' : '#16a34a'; ctx.fillRect(0, ch * 0.48, cw, ch * 0.52);
+    drawPerspectiveGrid(ctx, ch * 0.48, ch, cw, isNight ? 'rgba(20,83,45,0.38)' : 'rgba(255,255,255,0.14)', 7);
     ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 2.5;
     ctx.strokeRect(cw * 0.42, ch * 0.56, cw * 0.54, ch * 0.34);
     ctx.beginPath(); ctx.arc(cw * 0.69, ch * 0.73, 28, 0, Math.PI * 2); ctx.stroke();
     // Goalpost Net
     ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 3.5;
     ctx.strokeRect(cw * 0.90, ch * 0.60, cw * 0.06, ch * 0.18);
-    // Clean Egyptian Health Clinic Building (Left)
-    ctx.fillStyle = isNight ? '#064e3b' : '#f0fdf4'; ctx.fillRect(cw * 0.03, ch * 0.28, cw * 0.34, ch * 0.32);
-    ctx.strokeStyle = '#065f46'; ctx.lineWidth = 2; ctx.strokeRect(cw * 0.03, ch * 0.28, cw * 0.34, ch * 0.32);
-    ctx.fillStyle = '#065f46'; ctx.fillRect(cw * 0.05, ch * 0.31, cw * 0.30, 26);
+    // Clean 3D Extruded Egyptian Health Clinic Building (Left)
+    const clX = cw * 0.03 + midPx, clY = ch * 0.28, clW = cw * 0.32, clH = ch * 0.32;
+    draw3DExtrusion(ctx, clX, clY, clW, clH, 12, 8, isNight ? '#042f2e' : '#bbf7d0', isNight ? '#064e3b' : '#dcfce7', light.shadowOffset);
+    ctx.fillStyle = isNight ? '#064e3b' : '#f0fdf4'; ctx.fillRect(clX, clY, clW, clH);
+    ctx.strokeStyle = '#065f46'; ctx.lineWidth = 2; ctx.strokeRect(clX, clY, clW, clH);
+    ctx.fillStyle = '#065f46'; ctx.fillRect(clX + clW * 0.06, ch * 0.31, clW * 0.88, 26);
     ctx.fillStyle = '#fef08a'; ctx.font = 'bold 11.5px Cairo'; ctx.textAlign = 'center';
-    ctx.fillText('عيادة العياط الصحية ✚', cw * 0.20, ch * 0.31 + 17);
-    ctx.fillStyle = '#0284c7'; ctx.fillRect(cw * 0.16, ch * 0.45, cw * 0.08, ch * 0.15);
-    drawPalmTree(ctx, cw * 0.40, ch * 0.52, 0.85, isNight);
-    drawPalmTree(ctx, cw * 0.93, ch * 0.52, 0.90, isNight);
+    ctx.fillText('عيادة العياط الصحية ✚', clX + clW / 2, ch * 0.31 + 17, clW * 0.84);
+    ctx.fillStyle = '#0284c7'; ctx.fillRect(clX + clW * 0.38, ch * 0.45, clW * 0.24, ch * 0.15);
+    drawFlowerBed(ctx, clX + 6, clY + clH + 3, clW - 12, isNight);
+    drawLushTree(ctx, cw * 0.40 + midPx, ch * 0.53, 0.86, isNight);
+    drawPalmTree(ctx, cw * 0.44 + midPx, ch * 0.52, 0.85, isNight);
+    drawLushTree(ctx, cw * 0.90 + midPx, ch * 0.53, 0.88, isNight);
+    drawPalmTree(ctx, cw * 0.95 + midPx, ch * 0.52, 0.90, isNight);
     // Bouncing Animated Football
-    const bx = cw * 0.66 + Math.sin(frame * 0.06) * 65, by = ch * 0.80 - Math.abs(Math.sin(frame * 0.12)) * 18;
+    const bx = cw * 0.69 + Math.sin(frame * 0.06) * 58, by = ch * 0.80 - Math.abs(Math.sin(frame * 0.12)) * 18;
     ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(bx, by, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-    drawHuman(ctx, cw * 0.14, ch * 0.72, 0.98, { name: 'د. هاني', shirtColor: '#f8fafc', whiteCoat: true, glasses: true, quote: 'أهلاً بيكم! ضغط بابا مجدي ممتاز النهاردة مع المتابعة.' });
-    drawHuman(ctx, cw * 0.28, ch * 0.78, 1.02, { name: FAMILY.heroineShort, isHeroine: true, quote: 'ساعة رياضة وفحص صحي في العيادة بتجدد طاقة العيلة كلها!' });
-    drawHuman(ctx, cw * 0.41, ch * 0.86, 0.84, { name: FAMILY.daughter, hijabColor: '#be185d', isDress: true, shirtColor: '#f472b6', emotion: 'joy', pose: 'paint', quote: 'برسم الملعب والشجر والسما في نادي العياط!' });
-    drawHuman(ctx, cw * 0.56, ch * 0.84, 0.86, { name: FAMILY.son, shirtColor: '#16a34a', emotion: 'joy', pose: 'walk', quote: 'هيا يا مصطفى شوط الكورة ناحية الجون!' });
-    drawHuman(ctx, cw * 0.78, ch * 0.84, 0.84, { name: FAMILY.siblings, shirtColor: '#f59e0b', emotion: 'joy', pose: 'walk', quote: 'يا سلام أحلى ماتش كورة في نادي العياط!' });
+    drawHuman(ctx, cw * 0.12 + fgPx, ch * 0.72, 0.96, { name: 'د. هاني', shirtColor: '#f8fafc', whiteCoat: true, glasses: true, quote: 'أهلاً بيكم! ضغط بابا مجدي ممتاز النهاردة مع المتابعة.', shadowOffset: light.shadowOffset });
+    drawHuman(ctx, cw * 0.25 + fgPx, ch * 0.78, 1.00, { name: FAMILY.heroineShort, isHeroine: true, quote: 'ساعة رياضة وفحص صحي في العيادة بتجدد طاقة العيلة كلها!', shadowOffset: light.shadowOffset });
+    drawHuman(ctx, cw * 0.38 + fgPx, ch * 0.86, 0.82, { name: FAMILY.daughter, hijabColor: '#be185d', isDress: true, shirtColor: '#f472b6', emotion: 'joy', pose: 'paint', quote: 'برسم الملعب والشجر والسما في نادي العياط!', shadowOffset: light.shadowOffset });
+    // THREE SEPARATE BOYS PLAYING FOOTBALL: عمر + مصطفى + عبد الرحمن
+    drawHuman(ctx, cw * 0.52 + fgPx, ch * 0.84, 0.84, { name: FAMILY.son, shirtColor: '#16a34a', emotion: 'joy', pose: 'walk', quote: 'هيا يا مصطفى ويا عبد الرحمن شوطوا الكورة ناحية الجون!', seed: 1, shadowOffset: light.shadowOffset });
+    drawHuman(ctx, cw * 0.68 + fgPx, ch * 0.84, 0.82, { name: FAMILY.mostafa, shirtColor: '#f59e0b', pantsColor: '#1e293b', emotion: 'joy', pose: 'walk', quote: 'أنا مصطفى! باصيلي يا عمر وهجيب جون عالمي!', seed: 3, shadowOffset: light.shadowOffset });
+    drawHuman(ctx, cw * 0.84 + fgPx, ch * 0.84, 0.78, { name: FAMILY.abdelrahman, shirtColor: '#0284c7', pantsColor: '#334155', emotion: 'joy', pose: 'walk', quote: 'أنا عبد الرحمن! أنا حارس المرمى النهاردة ومحدش هيجيب فيا جون!', seed: 6, shadowOffset: light.shadowOffset });
+    drawNatureParticles(ctx, cw, ch, isNight);
     drawWeatherRain(ctx, cw, ch);
 }
 
@@ -2851,6 +3171,8 @@ function renderClubScene() {
    ========================================================================= */
 function gameLoop(ts) {
     frame++;
+    spatialCam.x += (spatialCam.targetX - spatialCam.x) * 0.08;
+    spatialCam.y += (spatialCam.targetY - spatialCam.y) * 0.08;
     if (activeActivity.timer > 0) activeActivity.timer--;
     if (!lastClockTick) lastClockTick = ts;
     const dt = Math.min(1.5, (ts - lastClockTick) / 1000);
