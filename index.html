@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>بيت العيلة ومزرعة العياط — حبيبه مجدي (الإصدار 5.0)</title>
+    <title>بيت العيلة ومزرعة العياط — حبيبه مجدي ويوسف (الإصدار 6.0)</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2392400e'/><path d='M12 34L32 16l20 18v18H12z' fill='%23fef3c7'/><rect x='26' y='36' width='12' height='16' rx='3' fill='%2378350f'/></svg>">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=5.0">
+    <link rel="stylesheet" href="style.css?v=6.0">
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -41,26 +41,27 @@
 
                 <!-- 5 SPEED & TIME CONTROLS -->
                 <div class="flex flex-wrap items-center gap-1 bg-black/30 p-1 rounded-xl border border-white/10">
-                    <button onclick="setGameSpeed(1)" id="speed-1" class="speed-btn active px-2 py-1 rounded-lg text-[11px] font-extrabold bg-white/10 text-white border border-white/15" title="سرعة عادية">1x عادية</button>
-                    <button onclick="setGameSpeed(1.5)" id="speed-1.5" class="speed-btn px-2 py-1 rounded-lg text-[11px] font-extrabold bg-white/10 text-white border border-white/15" title="سرعة بسيطة">1.5x بسيطة</button>
-                    <button onclick="setGameSpeed(3)" id="speed-3" class="speed-btn px-2 py-1 rounded-lg text-[11px] font-extrabold bg-white/10 text-white border border-white/15" title="سرعة متوسطة">3x متوسطة</button>
-                    <button onclick="setGameSpeed(6)" id="speed-6" class="speed-btn px-2 py-1 rounded-lg text-[11px] font-extrabold bg-white/10 text-white border border-white/15" title="سرعة عالية">6x عالية</button>
-                    <button onclick="skipEntireDay()" class="game-btn px-2.5 py-1 rounded-lg text-[11px] font-black bg-gradient-to-l from-orange-500 to-amber-400 text-stone-950" title="تخطي اليوم بالكامل">⏭️ تخطي اليوم</button>
+                    <button onclick="setGameSpeed(1)" id="speed-1" class="speed-btn active px-2 py-1 rounded-lg text-[11px] font-extrabold bg-white/10 text-white border border-white/15">1x عادية</button>
+                    <button onclick="setGameSpeed(1.5)" id="speed-1.5" class="speed-btn px-2 py-1 rounded-lg text-[11px] font-extrabold bg-white/10 text-white border border-white/15">1.5x بسيطة</button>
+                    <button onclick="setGameSpeed(3)" id="speed-3" class="speed-btn px-2 py-1 rounded-lg text-[11px] font-extrabold bg-white/10 text-white border border-white/15">3x متوسطة</button>
+                    <button onclick="setGameSpeed(6)" id="speed-6" class="speed-btn px-2 py-1 rounded-lg text-[11px] font-extrabold bg-white/10 text-white border border-white/15">6x عالية</button>
+                    <button onclick="skipEntireDay()" class="game-btn px-2.5 py-1 rounded-lg text-[11px] font-black bg-gradient-to-l from-orange-500 to-amber-400 text-stone-950">⏭️ تخطي اليوم</button>
                 </div>
 
-                <!-- Quick Action Modals (Names modal removed permanently) -->
+                <!-- Quick Action Modals -->
                 <div class="flex flex-wrap items-center gap-1">
                     <button onclick="openWardrobeModal()" class="game-btn bg-pink-600 text-white px-2 py-1.5 rounded-xl text-xs font-extrabold">👗 الدولاب</button>
+                    <button onclick="openCoupleModal()" id="btn-couple-modal" class="game-btn bg-rose-600 text-white px-2 py-1.5 rounded-xl text-xs font-extrabold">🌹 حبيبه ويوسف</button>
                     <button onclick="openCoffeeModal()" class="game-btn bg-amber-700 text-white px-2 py-1.5 rounded-xl text-xs font-extrabold">☕ القهوة</button>
                     <button onclick="openSkincareModal()" class="game-btn bg-fuchsia-600 text-white px-2 py-1.5 rounded-xl text-xs font-extrabold">🧴 سكين كير</button>
-                    <button onclick="openOutingModal()" class="game-btn bg-rose-600 text-white px-2 py-1.5 rounded-xl text-xs font-extrabold">🚗 فسحة العياط</button>
+                    <button onclick="openOutingModal()" class="game-btn bg-red-600 text-white px-2 py-1.5 rounded-xl text-xs font-extrabold">🚗 فسحة العياط</button>
                     <button onclick="openKitchenModal()" class="game-btn bg-orange-600 text-white px-2 py-1.5 rounded-xl text-xs font-extrabold">🍲 المطبخ</button>
                     <button onclick="openPhoneModal()" class="game-btn bg-emerald-600 text-white px-2 py-1.5 rounded-xl text-xs font-extrabold relative">
                         📱 واتساب
                         <span id="phone-badge" class="hidden absolute -top-1 -left-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center">1</span>
                     </button>
                     <button onclick="toggleSound()" id="btn-sound" class="game-btn bg-white/15 text-white px-2 py-1.5 rounded-xl text-xs font-bold border border-white/20" title="كتم / تشغيل الصوت">🔊</button>
-                    <button onclick="openResetModal()" class="game-btn bg-red-600/85 text-white px-2 py-1.5 rounded-xl text-xs font-bold" title="بداية جديدة">🔄</button>
+                    <button onclick="openResetModal()" class="game-btn bg-red-700/85 text-white px-2 py-1.5 rounded-xl text-xs font-bold" title="بداية جديدة">🔄</button>
                 </div>
             </div>
 
@@ -96,12 +97,13 @@
             <button onclick="openOutingModal()" id="scene-btn-outing" class="scene-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold text-rose-950 bg-rose-50">🚗 فسحة العياط (15)</button>
         </nav>
 
-        <!-- URGENT STATUS, FATHER CARE REMINDERS & QUICK STRIP -->
+        <!-- URGENT STATUS, FATHER CARE & COUPLE MOOD STRIP -->
         <div class="flex flex-wrap items-center justify-between gap-2 bg-white border-2 border-amber-200 rounded-2xl px-3 py-2 shadow-sm">
             <div class="text-xs sm:text-sm font-bold text-amber-950 flex items-center gap-2" id="status-banner-text">
-                أهلاً يا حبيبه مجدي في العياط! اهتمي بوالدكِ مجدي شعبان وبيتكِ ومزرعتكِ وجامعة القاهرة.
+                أهلاً يا حبيبه مجدي في العياط! كل يوم حكاية جديدة مع يوسف وبابا مجدي وماما منى.
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
+                <button id="btn-quarrel-alert" onclick="openCoupleModal()" class="hidden game-btn bg-rose-600 text-white px-2.5 py-1.5 rounded-xl text-xs font-extrabold animate-urgent">💔 خناقة لطيفة مع يوسف! صالحي/اتصالحي</button>
                 <button id="btn-father-bp" onclick="remindFatherBpMed()" class="game-btn bg-teal-600 text-white px-2.5 py-1.5 rounded-xl text-xs font-extrabold">💊 دواء ضغط بابا</button>
                 <button id="btn-father-meal" onclick="remindFatherMeal()" class="game-btn bg-amber-600 text-white px-2.5 py-1.5 rounded-xl text-xs font-extrabold">🍽️ أكل بابا مجدي</button>
                 <button id="btn-father-back" onclick="massageFatherBack()" class="hidden game-btn bg-rose-500 text-white px-2.5 py-1.5 rounded-xl text-xs font-extrabold animate-urgent">💆‍♂️ تدليك ضهر بابا</button>
@@ -111,22 +113,22 @@
             </div>
         </div>
 
-        <!-- INTERACTIVE 60FPS HIGH-REALISM VECTOR CANVAS -->
+        <!-- INTERACTIVE 60FPS ULTRA-REALISTIC VECTOR CANVAS -->
         <div id="canvas-container">
             <canvas id="gameCanvas"></canvas>
 
             <!-- Top-Right Scene Indicator -->
-            <div class="absolute top-3 right-3 bg-stone-950/75 backdrop-blur-sm text-amber-100 px-3 py-1 rounded-full text-xs font-bold pointer-events-none border border-white/15 shadow-lg" id="canvas-scene-label">
+            <div class="absolute top-2.5 right-2.5 bg-stone-950/80 backdrop-blur-sm text-amber-100 px-3 py-1 rounded-full text-xs font-bold pointer-events-none border border-white/15 shadow-lg" id="canvas-scene-label">
                 الشارع وبيت العيلة — مركز العياط
             </div>
 
             <!-- Current Outfit & Coat Badge (Top-Left) -->
-            <div class="absolute top-3 left-3 bg-stone-950/75 backdrop-blur-sm text-pink-200 px-3 py-1 rounded-full text-[11px] font-bold pointer-events-none border border-white/15 shadow-lg" id="canvas-outfit-label">
+            <div class="absolute top-2.5 left-2.5 bg-stone-950/80 backdrop-blur-sm text-pink-200 px-3 py-1 rounded-full text-[11px] font-bold pointer-events-none border border-white/15 shadow-lg" id="canvas-outfit-label">
                 👗 الطقم: كحلي وبيج (حجاب وبنطلون فضفاض)
             </div>
 
             <!-- Floating Toast Notification -->
-            <div id="canvas-toast" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 bg-stone-950/92 text-amber-100 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold shadow-xl pointer-events-none border border-amber-400/50 whitespace-nowrap max-w-[94%] truncate">
+            <div id="canvas-toast" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold shadow-xl pointer-events-none border border-amber-400/50 whitespace-nowrap max-w-[94%] truncate">
             </div>
         </div>
 
@@ -135,13 +137,27 @@
             <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-100/75 px-3 py-2 border-b border-amber-200">
                 <h2 class="font-black text-sm text-amber-950" id="panel-title">إدارة المشهد الحالي</h2>
                 <div class="flex gap-1.5 items-center">
-                    <span class="text-[11px] font-bold text-amber-800 hidden sm:inline">انقري على الأراضي أو الغرف في المشهد للتفاعل المباشر</span>
+                    <span class="text-[11px] font-bold text-amber-800 hidden sm:inline">كل يوم درس رياضيات جديد وسيناريو مختلف!</span>
                     <button onclick="toggleLogDrawer()" class="game-btn bg-white text-amber-950 border border-amber-300 px-2.5 py-1 rounded-xl text-xs font-extrabold">📜 سجل اليوميات</button>
                 </div>
             </div>
             <div class="p-3 overflow-y-auto max-h-[360px]" id="scene-panel-content"></div>
         </section>
     </main>
+
+    <!-- ==================== MODAL: COUPLE LOVE, QUARRELS & RECONCILIATION (حبيبه ويوسف) ==================== -->
+    <div id="couple-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
+        <div class="bg-white rounded-3xl max-w-xl w-full p-5 shadow-2xl border-4 border-rose-400 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-3">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-black text-rose-950">🌹 حبيبه مجدي ويوسف — مودة ومصالحة</h2>
+                    <p class="text-xs text-gray-600" id="couple-status-desc">حبيبه بتحب الورد والشوكولاتة، ويوسف بيحب حبيبه ويكفيه كلمة حلوة منها!</p>
+                </div>
+                <button onclick="closeModal('couple-modal')" class="game-btn bg-gray-200 text-gray-800 px-3 py-1.5 rounded-xl text-xs font-extrabold">إغلاق</button>
+            </div>
+            <div id="couple-modal-body" class="space-y-3"></div>
+        </div>
+    </div>
 
     <!-- ==================== MODAL: WARDROBE (15 MODEST OUTFITS + LIVE PREVIEW) ==================== -->
     <div id="wardrobe-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
@@ -154,8 +170,8 @@
                 <button onclick="closeModal('wardrobe-modal')" class="game-btn bg-gray-200 text-gray-800 px-3 py-1.5 rounded-xl text-xs font-extrabold shrink-0">إغلاق</button>
             </div>
             <div class="flex flex-col md:flex-row gap-3 flex-1 overflow-hidden">
-                <div class="md:w-48 shrink-0 bg-gradient-to-b from-pink-50 to-amber-50 border-2 border-pink-200 rounded-2xl p-3 flex flex-col items-center justify-center gap-2">
-                    <canvas id="wardrobePreviewCanvas" width="160" height="210" class="rounded-xl bg-white/70 border border-pink-100 shadow-inner"></canvas>
+                <div class="md:w-52 shrink-0 bg-gradient-to-b from-pink-50 to-amber-50 border-2 border-pink-200 rounded-2xl p-3 flex flex-col items-center justify-center gap-2">
+                    <canvas id="wardrobePreviewCanvas" width="180" height="230" class="rounded-xl bg-white/80 border border-pink-100 shadow-inner"></canvas>
                     <div class="text-center">
                         <div id="wardrobe-preview-name" class="font-black text-xs text-amber-950">كحلي وبيج أنيق</div>
                         <div id="wardrobe-preview-coat" class="text-[10px] font-bold text-indigo-700 mt-0.5"></div>
@@ -176,20 +192,18 @@
         </div>
     </div>
 
-    <!-- ==================== MODAL: COFFEE SYSTEM (نظام القهوة) ==================== -->
+    <!-- ==================== MODAL: COFFEE SYSTEM ==================== -->
     <div id="coffee-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
         <div class="bg-white rounded-3xl max-w-xl w-full p-5 shadow-2xl border-4 border-amber-700 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-3">
                 <div>
                     <h2 class="text-lg sm:text-xl font-black text-amber-950">☕ ركن القهوة المصرية الأصيلة</h2>
-                    <p class="text-xs text-gray-600">اعملي قهوة بوشّ جميل لوالدكِ أو زوجكِ أو ماما، أو اطلبي منهم يعملولكِ فنجان!</p>
+                    <p class="text-xs text-gray-600">اعملي قهوة بوشّ جميل لبابا مجدي أو يوسف أو ماما منى، أو اطلبي منهم يعملولكِ فنجان!</p>
                 </div>
                 <button onclick="closeModal('coffee-modal')" class="game-btn bg-gray-200 text-gray-800 px-3 py-1.5 rounded-xl text-xs font-extrabold">إغلاق</button>
             </div>
-
-            <!-- Part 1: Brew & Serve -->
             <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 mb-3">
-                <div class="font-black text-xs text-amber-950 mb-2">1. اختاري نوع القهوة اللي هتعمليها:</div>
+                <div class="font-black text-xs text-amber-950 mb-2">1. اختاري نوع القهوة:</div>
                 <div class="grid grid-cols-3 gap-2 mb-3">
                     <button onclick="selectCoffeeStyle('سادة')" id="cstyle-سادة" class="game-btn bg-amber-800 text-white py-1.5 rounded-xl text-xs font-extrabold">☕ سادة</button>
                     <button onclick="selectCoffeeStyle('مظبوط')" id="cstyle-مظبوط" class="game-btn bg-amber-100 text-amber-950 py-1.5 rounded-xl text-xs font-extrabold">☕ مظبوط</button>
@@ -197,17 +211,15 @@
                 </div>
                 <div class="font-black text-xs text-amber-950 mb-2">قدّميها لمين؟</div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <button onclick="serveCoffeeTo('بابا مجدي شعبان')" class="game-btn bg-amber-700 text-white py-2 px-2 rounded-xl text-xs font-extrabold">☕ لوالدكِ مجدي</button>
-                    <button onclick="serveCoffeeTo('مدحت محمد')" class="game-btn bg-indigo-700 text-white py-2 px-2 rounded-xl text-xs font-extrabold">☕ لزوجكِ مدحت</button>
+                    <button onclick="serveCoffeeTo('بابا مجدي شعبان')" class="game-btn bg-amber-700 text-white py-2 px-2 rounded-xl text-xs font-extrabold">☕ لبابا مجدي</button>
+                    <button onclick="serveCoffeeTo('يوسف')" class="game-btn bg-indigo-700 text-white py-2 px-2 rounded-xl text-xs font-extrabold">☕ لزوجكِ يوسف</button>
                     <button onclick="serveCoffeeTo('ماما منى')" class="game-btn bg-orange-600 text-white py-2 px-2 rounded-xl text-xs font-extrabold">☕ لماما منى</button>
                 </div>
             </div>
-
-            <!-- Part 2: Ask family to make coffee for Habiba -->
             <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3">
                 <div class="font-black text-xs text-emerald-950 mb-2">2. اطلبي منهم يعملولكِ قهوة ويجيبوهالكِ (+18 طاقة، +8 سعادة):</div>
                 <div class="grid grid-cols-2 gap-2">
-                    <button onclick="requestCoffeeFrom('مدحت محمد')" class="game-btn bg-indigo-600 text-white py-2 rounded-xl text-xs font-extrabold">❤️ اطلبي من مدحت</button>
+                    <button onclick="requestCoffeeFrom('يوسف')" class="game-btn bg-indigo-600 text-white py-2 rounded-xl text-xs font-extrabold">❤️ اطلبي من يوسف</button>
                     <button onclick="requestCoffeeFrom('ماما حبيبتي (منى)')" class="game-btn bg-orange-600 text-white py-2 rounded-xl text-xs font-extrabold">💐 اطلبي من ماما منى</button>
                     <button onclick="requestCoffeeFrom('مصطفى')" class="game-btn bg-teal-600 text-white py-2 rounded-xl text-xs font-extrabold">👦 اطلبي من مصطفى</button>
                     <button onclick="requestCoffeeFrom('عبد الرحمن')" class="game-btn bg-sky-600 text-white py-2 rounded-xl text-xs font-extrabold">👦 اطلبي من عبد الرحمن</button>
@@ -216,7 +228,7 @@
         </div>
     </div>
 
-    <!-- ==================== MODAL: SKINCARE ROUTINE (روتين السكين كير) ==================== -->
+    <!-- ==================== MODAL: SKINCARE ROUTINE ==================== -->
     <div id="skincare-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
         <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border-4 border-fuchsia-400 text-center">
             <h2 class="text-xl font-black text-fuchsia-950 mb-1">🧴 روتين السكين كير الليلي لحبيبه</h2>
@@ -227,13 +239,13 @@
         </div>
     </div>
 
-    <!-- ==================== MODAL: EL-AYYAT 15 OUTING PLACES (فسحة حبيبه ومدحت) ==================== -->
+    <!-- ==================== MODAL: EL-AYYAT 15 OUTING PLACES ==================== -->
     <div id="outing-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
         <div class="bg-white rounded-3xl max-w-3xl w-full p-5 shadow-2xl border-4 border-rose-400 max-h-[90vh] flex flex-col">
             <div class="flex items-center justify-between mb-2 gap-2">
                 <div>
-                    <h2 class="text-lg sm:text-xl font-black text-rose-950">🚗 يوم الفسحة والخروج — حبيبه مجدي ومدحت محمد</h2>
-                    <p class="text-xs text-gray-600">اختاري مكاناً من 15 مكاناً واقعياً في مركز العياط للخروج سوياً مع مشهد وحوار خاص!</p>
+                    <h2 class="text-lg sm:text-xl font-black text-rose-950">🚗 يوم الفسحة والخروج — حبيبه مجدي ويوسف</h2>
+                    <p class="text-xs text-gray-600">اختاري مكاناً من 15 مكاناً واقعياً في مركز العياط — لكل مكان تصميمه الخاص وحواره!</p>
                 </div>
                 <button onclick="closeModal('outing-modal')" class="game-btn bg-gray-200 text-gray-800 px-3 py-1.5 rounded-xl text-xs font-extrabold shrink-0">إغلاق</button>
             </div>
@@ -247,13 +259,13 @@
             <div class="flex items-center justify-between mb-2 gap-2">
                 <div>
                     <h2 class="text-lg sm:text-xl font-black text-amber-950">🍲 المطبخ المصري الأصيل (34 أكلة مصرية)</h2>
-                    <p class="text-xs text-gray-600">اطبخي مع ماما حبيبتي (منى) ثم قدمي الأكل لمدحت محمد ووالدكِ مجدي شعبان!</p>
+                    <p class="text-xs text-gray-600">اطبخي مع ماما حبيبتي (منى) ثم قدمي الأكل ليوسف وبابا مجدي شعبان!</p>
                 </div>
                 <button onclick="closeModal('kitchen-modal')" class="game-btn bg-gray-200 text-gray-800 px-3 py-1.5 rounded-xl text-xs font-extrabold shrink-0">إغلاق</button>
             </div>
             <div id="cooked-dish-banner" class="hidden mb-3 bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-2.5 flex flex-wrap items-center justify-between gap-2">
                 <div class="text-xs font-black text-emerald-900" id="cooked-dish-text">جاهز على السفرة: كشري مصري</div>
-                <button onclick="serveMealToFamily()" class="game-btn bg-emerald-600 text-white px-4 py-1.5 rounded-xl text-xs font-black">🍽️ تقديم الأكل لمدحت وبابا مجدي الآن!</button>
+                <button onclick="serveMealToFamily()" class="game-btn bg-emerald-600 text-white px-4 py-1.5 rounded-xl text-xs font-black">🍽️ تقديم الأكل ليوسف وبابا مجدي الآن!</button>
             </div>
             <div id="kitchen-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 overflow-y-auto flex-1 pr-1"></div>
         </div>
@@ -277,13 +289,13 @@
                 <div id="phone-chats-view" class="flex flex-col flex-1 overflow-hidden">
                     <div class="flex gap-1.5 p-2 bg-emerald-50 overflow-x-auto border-b border-emerald-200" id="chat-contacts-bar"></div>
                     <div class="whatsapp-bg flex-1 p-3 overflow-y-auto space-y-2" id="chat-messages-box"></div>
-                    <div class="p-2 bg-gray-100 border-t flex flex-wrap gap-1.5" id="chat-reply-options"></div>
+                    <div class="p-2 bg-gray-100 border-t flex flex-wrap gap-1.5 max-h-36 overflow-y-auto" id="chat-reply-options"></div>
                 </div>
 
                 <!-- Tab 2: Stories -->
                 <div id="phone-stories-view" class="hidden flex-col flex-1 overflow-y-auto p-3 space-y-3 bg-gray-50">
                     <div class="bg-white border-2 border-emerald-200 rounded-2xl p-3">
-                        <div class="font-black text-xs text-emerald-950 mb-2">➕ انشري إستوري لروضه وساره وحنين ونور ومدحت وماما بسمه:</div>
+                        <div class="font-black text-xs text-emerald-950 mb-2">➕ انشري إستوري لروضه وساره وحنين ونور ويوسف وماما بسمه:</div>
                         <div class="grid grid-cols-2 gap-2">
                             <button onclick="postStory('funny')" class="game-btn bg-amber-500 text-white py-2 rounded-xl text-xs font-black">😂 إستوري تضحك</button>
                             <button onclick="postStory('quran')" class="game-btn bg-teal-700 text-white py-2 rounded-xl text-xs font-black">📖 إستوري قرآن وأذكار</button>
@@ -311,8 +323,8 @@
 
     <!-- ==================== MODAL: STORY & INTERACTIVE EVENTS ==================== -->
     <div id="event-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
-        <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border-4 border-amber-400 text-center">
-            <div id="event-badge" class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-900 font-black text-xs mb-2">حدث واقعي</div>
+        <div class="bg-white rounded-3xl max-w-lg w-full p-5 shadow-2xl border-4 border-amber-400 text-center max-h-[90vh] overflow-y-auto">
+            <div id="event-badge" class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-900 font-black text-xs mb-2">حكاية اليوم</div>
             <h3 id="event-title" class="text-xl font-black text-amber-950 mb-2">عنوان الحدث</h3>
             <p id="event-desc" class="text-sm text-gray-700 leading-relaxed mb-4">تفاصيل الحدث...</p>
             <div id="event-choices" class="flex flex-col gap-2"></div>
@@ -342,6 +354,6 @@
         </div>
     </div>
 
-    <script src="game.js?v=5.0"></script>
+    <script src="game.js?v=6.0"></script>
 </body>
 </html>
