@@ -21,12 +21,10 @@ const FAMILY = {
     daughter: 'سلمى',
     mostafa: 'مصطفى',
     abdelrahman: 'عبد الرحمن',
-    siblings: 'مصطفى وعبد الرحمن',
     brother: 'كريم',
     sister: 'منه',
     nephew1: 'أحمد',
     nephew2: 'أنس',
-    sisterKids: 'أحمد وأنس',
     friends: [
         { name: 'روضه', hijab: '#f3e8ff', dress: '#7e22ce', khimar: false },
         { name: 'ساره', hijab: '#e0f2fe', dress: '#0284c7', khimar: false },
@@ -367,6 +365,24 @@ const DEFAULT_CHAT_CONTACTS = {
             { text: 'عملتلك قهوتك المظبوط وماما منى مستنياك على الغداء ☕🍲', reply: 'تسلم إيدكم يا أغلى حاجة في حياتي! 🤲❤️' },
             { text: 'لو ضهرك تعبك من الوقفة في المدرسة ماما منى هتدلكهولك 💆‍♂️', reply: 'ربنا يخليكم ليا يا حبيبه وميحرمنيش من حنيتكم أبداً ❤️' }
         ]
+    },
+    mostafa: {
+        name: 'مصطفى 👦',
+        msgs: [{ from: 'them', text: 'يا حبيبه! أنا مصطفى، خلصت المدرسة وعدّيت جنب بقالة العياط، أجيبلك حاجة للبيت وأنا راجع؟ 🛍️😊' }],
+        replies: [
+            { text: 'تسلم يا مصطفى يا حبيب أختك! هاتلنا لبن وبن للقهوة ☕🛍️', reply: 'فوراً يا أحلى أخت! خمس دقايق وأكون عندك في البيت 🏃‍♂️❤️' },
+            { text: 'ذاكرت درس الرياضة بتاع بابا ولا لسه يا مصطفى؟ 📐', reply: 'حليت كل المسائل والواجب كمان وبابا شكرني في الفصل! 💪✨' },
+            { text: 'يوسف مستنيك في ركن البرمجة يوريك أداة جديدة في محراب 💻', reply: 'بجد؟! جاي جري أتعلم منه البرمجة! 🚀' }
+        ]
+    },
+    abdelrahman: {
+        name: 'عبد الرحمن 🧢',
+        msgs: [{ from: 'them', text: 'حبيبه! أنا عبد الرحمن، رسمت مع سلمى وجبت عيش بلدي سخن من الفرن، تحبي أعملك فنجان قهوة؟ ☕🧢' }],
+        replies: [
+            { text: 'يا روح أختك يا عبد الرحمن! أيوه اعملي قهوة مظبوط ☕❤️', reply: 'أحلى فنجان قهوة بوشّ من إيد عبد الرحمن لدكتورة العيلة! 🥰' },
+            { text: 'شاطر يا عبد الرحمن، خلي بالك من مذاكرتك في المدرسة 🎒', reply: 'حاضر يا حبيبه! هطلع الأول السنة دي إن شاء الله 🌟' },
+            { text: 'روح العب كورة مع عمر ومصطفى في نادي العياط بعد المذاكرة ⚽', reply: 'يا سلااام! أنا حارس المرمى بتاعهم النهاردة! 🧤⚽' }
+        ]
     }
 };
 
@@ -423,7 +439,7 @@ const DEFAULT_STATE = {
     skincareDoneToday: false,
     skincareBonusNextDay: false,
 
-    // Mosque, Mihrab Company, Kids School & 4 Seasons
+    // Mosque, Mihrab Company, Separate Brothers (Mustafa & Abdelrahman) & 4 Seasons
     mosqueImam: 'magdy', // 'magdy' | 'yusuf'
     currentSurahIdx: 17, // Starts at سورة الكهف (index 17)
     mosqueWorshippers: 62,
@@ -431,6 +447,10 @@ const DEFAULT_STATE = {
     mihrabCollectedToday: false,
     visitedMihrabToday: false,
     kidsDroppedAtSchoolToday: false,
+    mostafaSchoolToday: false,
+    abdelrahmanSchoolToday: false,
+    mostafaErrandToday: false,
+    abdelrahmanErrandToday: false,
     seasonPrepDone: false,
 
     // Full Living World Expansion (Multi-Hero + Market + Train Station + Club/Clinic)
@@ -606,6 +626,8 @@ function startNewDay(wasSkipped = false) {
     state.visitedSchoolToday = false;
     state.mihrabCollectedToday = false; state.visitedMihrabToday = false;
     state.kidsDroppedAtSchoolToday = false;
+    state.mostafaSchoolToday = false; state.abdelrahmanSchoolToday = false;
+    state.mostafaErrandToday = false; state.abdelrahmanErrandToday = false;
     state.marketBoughtToday = false; state.clubPlayedToday = false; state.clinicCheckedToday = false;
     state.sweetWordsGivenToday = false;
     state.coffeeServedToday = false; state.coffeeRequestedToday = false;
@@ -929,12 +951,20 @@ function setUniSubView(sub) { state.uniSubView = sub; AudioEngine.click(); updat
 
 function updateUI() {
     const rank = getCareerRank(), outfit = getOutfit(), season = getCurrentSeason();
-    const heroNames = { habiba: 'حبيبه مجدي', yusuf: 'يوسف (مؤسس محراب)', magdy: 'أستاذ مجدي شعبان', omar: 'عمر (بطل المزرعة)', salma: 'سلمى (الرسامة)' };
-    const heroBadges = { habiba: rank.short, yusuf: 'مبرمج', magdy: 'مدرس', omar: 'فلاح', salma: 'رسامة' };
+    const heroNames = {
+        habiba: 'حبيبه مجدي',
+        yusuf: 'يوسف (مؤسس محراب)',
+        magdy: 'أستاذ مجدي شعبان',
+        mostafa: 'مصطفى (أخو حبيبه)',
+        abdelrahman: 'عبد الرحمن (أخو حبيبه)',
+        omar: 'عمر (بطل المزرعة)',
+        salma: 'سلمى (الرسامة)'
+    };
+    const heroBadges = { habiba: rank.short, yusuf: 'مبرمج', magdy: 'مدرس', mostafa: 'طالب', abdelrahman: 'طالب', omar: 'فلاح', salma: 'رسامة' };
     const curHero = state.activeHero || 'habiba';
     document.getElementById('hud-rank-badge').textContent = heroBadges[curHero] || rank.short;
     document.getElementById('hud-heroine-title').textContent = curHero === 'habiba' ? rank.full : `تلعب الآن بشخصية: ${heroNames[curHero]}`;
-    ['habiba', 'yusuf', 'magdy', 'omar', 'salma'].forEach(h => {
+    ['habiba', 'yusuf', 'magdy', 'mostafa', 'abdelrahman', 'omar', 'salma'].forEach(h => {
         const hb = document.getElementById(`hero-btn-${h}`);
         if (hb) hb.classList.toggle('active', h === curHero);
     });
@@ -1052,16 +1082,23 @@ function renderScenePanel() {
     const season = getCurrentSeason();
 
     if (state.activeScene === 'street') {
-        title.textContent = `🏘️ الشارع والعياط (${season.name}) — مدرسة مصطفى وعبد الرحمن، مكتب محراب، والمسجد`;
+        title.textContent = `🏘️ الشارع والعياط (${season.name}) — مصطفى، عبد الرحمن، مكتب محراب، والمسجد`;
         panel.innerHTML = `
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-                <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-2.5 flex flex-col justify-between gap-2">
-                    <div><div class="font-black text-xs text-amber-950">🎒 مصطفى و عبد الرحمن</div>
-                    <div class="text-[11px] text-gray-600 mt-0.5">يوسف ومستر مجدي يودّوهم المدرسة، وكل واحد فيهم بيساعد في طلبات البيت!</div></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+                <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-2.5 flex flex-col justify-between gap-2">
+                    <div><div class="font-black text-xs text-amber-950">👦 مصطفى (أخو حبيبه)</div>
+                    <div class="text-[11px] text-gray-600 mt-0.5">شاطر في الرياضة وبيتعلم برمجة من يوسف ويجيب طلبات البقالة!</div></div>
                     <div class="flex gap-1">
-                        <button onclick="dropKidsAtSchool()" ${state.kidsDroppedAtSchoolToday ? 'disabled' : ''} class="game-btn flex-1 bg-teal-600 text-white py-1.5 rounded-xl text-[10.5px] font-extrabold">${state.kidsDroppedAtSchoolToday ? '✅ المدرسة' : '🏫 المدرسة'}</button>
-                        <button onclick="sendSiblingsErrand('مصطفى')" ${state.errandDoneToday ? 'disabled' : ''} class="game-btn flex-1 bg-amber-600 text-white py-1.5 rounded-xl text-[10.5px] font-extrabold">🛍️ مصطفى</button>
-                        <button onclick="sendSiblingsErrand('عبد الرحمن')" ${state.errandDoneToday ? 'disabled' : ''} class="game-btn flex-1 bg-sky-600 text-white py-1.5 rounded-xl text-[10.5px] font-extrabold">🛍️ عبد الرحمن</button>
+                        <button onclick="dropBrotherAtSchool('mostafa')" ${state.mostafaSchoolToday ? 'disabled' : ''} class="game-btn flex-1 bg-teal-600 text-white py-1.5 rounded-xl text-[10.5px] font-extrabold">${state.mostafaSchoolToday ? '✅ في المدرسة' : '🏫 مدرسته'}</button>
+                        <button onclick="sendSiblingsErrand('mostafa')" ${state.mostafaErrandToday ? 'disabled' : ''} class="game-btn flex-1 bg-amber-600 text-white py-1.5 rounded-xl text-[10.5px] font-extrabold">${state.mostafaErrandToday ? '✅ جاب الطلبات' : '🛍️ البقالة'}</button>
+                    </div>
+                </div>
+                <div class="bg-sky-50 border-2 border-sky-300 rounded-2xl p-2.5 flex flex-col justify-between gap-2">
+                    <div><div class="font-black text-xs text-sky-950">🧢 عبد الرحمن (أخو حبيبه)</div>
+                    <div class="text-[11px] text-gray-600 mt-0.5">حارس مرمى النادي وبيجيب العيش البلدي السخن وطلبات البيت!</div></div>
+                    <div class="flex gap-1">
+                        <button onclick="dropBrotherAtSchool('abdelrahman')" ${state.abdelrahmanSchoolToday ? 'disabled' : ''} class="game-btn flex-1 bg-cyan-700 text-white py-1.5 rounded-xl text-[10.5px] font-extrabold">${state.abdelrahmanSchoolToday ? '✅ في المدرسة' : '🏫 مدرسته'}</button>
+                        <button onclick="sendSiblingsErrand('abdelrahman')" ${state.abdelrahmanErrandToday ? 'disabled' : ''} class="game-btn flex-1 bg-sky-600 text-white py-1.5 rounded-xl text-[10.5px] font-extrabold">${state.abdelrahmanErrandToday ? '✅ جاب العيش' : '🍞 الفرن والطلبات'}</button>
                     </div>
                 </div>
                 <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-2.5 flex flex-col justify-between gap-2">
@@ -1074,10 +1111,10 @@ function renderScenePanel() {
                     <div class="text-[11px] text-gray-600 mt-0.5">ابعتي كل اللي في البيت يصلوا جماعة وسط +60 مصلّي!</div></div>
                     <button onclick="sendFamilyToMosque()" class="game-btn bg-emerald-700 text-white py-1.5 rounded-xl text-xs font-extrabold">إرسال العيلة للمسجد 🕌</button>
                 </div>
-                <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-2.5 flex flex-col justify-between gap-2">
-                    <div><div class="font-black text-xs text-sky-950">${season.name} — استعدادات الفصل</div>
+                <div class="bg-teal-50 border-2 border-teal-200 rounded-2xl p-2.5 flex flex-col justify-between gap-2">
+                    <div><div class="font-black text-xs text-teal-950">${season.name} — استعدادات الفصل</div>
                     <div class="text-[11px] text-gray-600 mt-0.5">${season.prep}</div></div>
-                    <button onclick="doSeasonPrep()" ${state.seasonPrepDone ? 'disabled' : ''} class="game-btn bg-sky-600 text-white py-1.5 rounded-xl text-xs font-extrabold">${state.seasonPrepDone ? '✅ البيت جاهز للفصل' : 'تنفيذ استعدادات الفصل ✨'}</button>
+                    <button onclick="doSeasonPrep()" ${state.seasonPrepDone ? 'disabled' : ''} class="game-btn bg-teal-600 text-white py-1.5 rounded-xl text-xs font-extrabold">${state.seasonPrepDone ? '✅ البيت جاهز للفصل' : 'تنفيذ استعدادات الفصل ✨'}</button>
                 </div>
             </div>`;
     } else if (state.activeScene === 'mihrab') {
@@ -1240,11 +1277,13 @@ function setActivity(type, duration = 260, label = '') { activeActivity = { type
 function switchHero(heroId) {
     state.activeHero = heroId;
     const msg = {
-        habiba: 'أنتِ الآن تلعبين بشخصية حبيبه مجدي — الطبيعة الهادية والجامعة والمزرعة! 🌿',
-        yusuf:  'أنت الآن تلعب بشخصية يوسف — شركة محراب للذكاء الاصطناعي والعائلة! 💻',
-        magdy:  'أنت الآن تلعب بشخصية أستاذ مجدي شعبان — مدرس الرياضيات والمزرعة والمسجد! 📐',
-        omar:   'أنت الآن تلعب بشخصية عمر — بطل المزرعة والمذاكرة ونادي العياط! 🌱',
-        salma:  'أنتِ الآن تلعبين بشخصية سلمى — الرسامة المبدعة الصغيرة! 🎨'
+        habiba:      'أنتِ الآن تلعبين بشخصية حبيبه مجدي — الطبيعة الهادية والجامعة والمزرعة! 🌿',
+        yusuf:       'أنت الآن تلعب بشخصية يوسف — شركة محراب للذكاء الاصطناعي والعائلة! 💻',
+        magdy:       'أنت الآن تلعب بشخصية أستاذ مجدي شعبان — مدرس الرياضيات والمزرعة والمسجد! 📐',
+        mostafa:     'أنت الآن تلعب بشخصية مصطفى — أخو حبيبه الشاطر في الرياضيات والبرمجة! 👦',
+        abdelrahman: 'أنت الآن تلعب بشخصية عبد الرحمن — أخو حبيبه وحارس مرمى نادي العياط! 🧢',
+        omar:        'أنت الآن تلعب بشخصية عمر — بطل المزرعة والمذاكرة ونادي العياط! 🌱',
+        salma:       'أنتِ الآن تلعبين بشخصية سلمى — الرسامة المبدعة الصغيرة! 🎨'
     };
     AudioEngine.click();
     showToast(msg[heroId] || msg.habiba);
@@ -1379,16 +1418,32 @@ function launchMihrabTool(id) {
     updateUI();
 }
 
-// Kids School Drop-off (مصطفى وعبد الرحمن مع يوسف ومستر مجدي)
-function dropKidsAtSchool() {
-    if (state.kidsDroppedAtSchoolToday) return;
-    state.kidsDroppedAtSchoolToday = true;
-    state.happiness = Math.min(100, state.happiness + 10);
-    state.baraka = Math.min(100, state.baraka + 6);
-    AudioEngine.celebrate();
-    showToast('يوسف ومستر مجدي وصلوا مصطفى وعبد الرحمن مدرستهم الصبح بدري وهما مبسوطين! 🎒🏫');
-    addLog('توصيل مصطفى وعبد الرحمن لمدرستهم مع يوسف ومستر مجدي.');
+// Individual Brother School Drop-off (مصطفى منفصل وعبد الرحمن منفصل)
+function dropBrotherAtSchool(who) {
+    const isAbdel = who === 'abdelrahman' || who === FAMILY.abdelrahman;
+    if (isAbdel) {
+        if (state.abdelrahmanSchoolToday) return;
+        state.abdelrahmanSchoolToday = true;
+        state.happiness = Math.min(100, state.happiness + 6);
+        state.baraka = Math.min(100, state.baraka + 4);
+        AudioEngine.celebrate();
+        showToast('يوسف وبابا مجدي وصّلوا عبد الرحمن مدرسته الصبح بدري وهو لابس الكاب ومبسوط! 🧢🏫');
+        addLog('توصيل عبد الرحمن لمدرسته الصبح.');
+    } else {
+        if (state.mostafaSchoolToday) return;
+        state.mostafaSchoolToday = true;
+        state.happiness = Math.min(100, state.happiness + 6);
+        state.baraka = Math.min(100, state.baraka + 4);
+        AudioEngine.celebrate();
+        showToast('يوسف وبابا مجدي وصّلوا مصطفى مدرسته الصبح بدري وراجع معادلات الرياضة! 👦🏫');
+        addLog('توصيل مصطفى لمدرسته الصبح.');
+    }
+    state.kidsDroppedAtSchoolToday = !!(state.mostafaSchoolToday && state.abdelrahmanSchoolToday);
     updateUI();
+}
+function dropKidsAtSchool() {
+    dropBrotherAtSchool('mostafa');
+    dropBrotherAtSchool('abdelrahman');
 }
 
 // 4 Seasons Preparation
@@ -1644,13 +1699,25 @@ function buyAnimal(id) { const a = FARM_ANIMALS.find(x => x.id === id); if (!a |
 function collectAnimalProducts() { if (state.animalCollectedToday) return; let tot = 0; FARM_ANIMALS.forEach(a => { if (state.animals[a.id]) tot += a.income; }); state.money += tot; state.animalCollectedToday = true; AudioEngine.coin(); showToast(`بيع إنتاج الحيوانات والطيور (+${tot} ج.م)`); updateUI(); }
 function buyHouseUpgrade(id) { const u = HOUSE_UPGRADES.find(x => x.id === id); if (!u || state.house[id] || state.money < u.cost) return showToast('الرصيد لا يكفي!'); state.money -= u.cost; state.house[id] = true; state.happiness = Math.min(100, state.happiness + 10); AudioEngine.celebrate(); showToast(`تم إنجاز "${u.name}" في بيت العيلة! 🏠`); updateUI(); }
 function sendSiblingsErrand(who) {
-    if (state.errandDoneToday) return;
-    state.errandDoneToday = true;
-    state.energy = Math.min(100, state.energy + 10);
-    AudioEngine.click();
-    const runner = who || FAMILY.mostafa;
-    showToast(`${runner} راح البقالة جري وجابلكِ كل طلبات البيت! 🛍️`);
-    addLog(`${runner} جاب طلبات البقالة لبيت العيلة.`);
+    const isAbdel = who === 'abdelrahman' || who === FAMILY.abdelrahman;
+    if (isAbdel) {
+        if (state.abdelrahmanErrandToday) return;
+        state.abdelrahmanErrandToday = true;
+        state.energy = Math.min(100, state.energy + 8);
+        state.happiness = Math.min(100, state.happiness + 5);
+        AudioEngine.click();
+        showToast('عبد الرحمن راح الفرن البلدي جري وجابلكِ عيش سخن وطلبات البيت! 🧢🍞');
+        addLog('عبد الرحمن جاب العيش البلدي السخن وطلبات البيت.');
+    } else {
+        if (state.mostafaErrandToday) return;
+        state.mostafaErrandToday = true;
+        state.energy = Math.min(100, state.energy + 8);
+        state.happiness = Math.min(100, state.happiness + 5);
+        AudioEngine.click();
+        showToast('مصطفى راح بقالة العياط وجابلكِ اللبن والبن وكل طلبات المطبخ! 👦🛍️');
+        addLog('مصطفى جاب طلبات البقالة لبيت العيلة.');
+    }
+    state.errandDoneToday = !!(state.mostafaErrandToday && state.abdelrahmanErrandToday);
     updateUI();
 }
 function inviteMennaFamily() {
@@ -2254,12 +2321,23 @@ function drawHuman(c, x, y, scale, opts = {}) {
         // Subtle Ears
         c.fillStyle = '#e5b28a';
         c.beginPath(); c.ellipse(-11.2, -54.5, 2.1, 3.3, 0, 0, Math.PI * 2); c.ellipse(11.2, -54.5, 2.1, 3.3, 0, 0, Math.PI * 2); c.fill();
-        // Crisp Handsome Male Hair
+        // Crisp Handsome Male Hair or Sporty Cap (e.g. عبد الرحمن vs مصطفى)
         c.fillStyle = opts.hairColor || '#1c1917';
         c.beginPath(); c.arc(0, -57.5, 11.8, Math.PI * 0.90, Math.PI * 2.10); c.fill();
         c.fillRect(-11.0, -58.5, 2.6, 5.2); c.fillRect(8.4, -58.5, 2.6, 5.2);
-        // Subtle front wave
-        c.beginPath(); c.ellipse(-2.5, -66.5, 8.2, 3.2, -0.14, 0, Math.PI * 2); c.fill();
+        if (opts.capColor) {
+            c.fillStyle = opts.capColor;
+            c.beginPath(); c.arc(0, -58.2, 12.1, Math.PI, Math.PI * 2); c.closePath(); c.fill();
+            c.fillStyle = '#0f172a';
+            c.beginPath(); c.roundRect(-2, -60.2, 16, 3.0, 1.5); c.fill();
+        } else {
+            // Subtle front wave
+            c.beginPath(); c.ellipse(-2.5, -66.5, 8.2, 3.2, -0.14, 0, Math.PI * 2); c.fill();
+        }
+        if (opts.collarStripe) {
+            c.fillStyle = opts.collarStripe;
+            c.fillRect(-9.5, -35, 19, 2.5);
+        }
         if (opts.beard) {
             c.fillStyle = opts.beardColor || '#475569';
             c.beginPath(); c.arc(0, -49.5, 8.8, 0.04 * Math.PI, 0.96 * Math.PI); c.fill();
@@ -2519,19 +2597,19 @@ function renderStreetScene() {
     ctx.fillStyle = '#bae6fd'; ctx.fillRect(carX + 12, ch * 0.83 + 3, 40, 8);
     ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(carX + 15, ch * 0.83 + 22, 6, 0, Math.PI * 2); ctx.arc(carX + 51, ch * 0.83 + 22, 6, 0, Math.PI * 2); ctx.fill();
 
-    // TWO SEPARATE BROTHERS: مصطفى (amber) & عبد الرحمن (sky blue) — non-overlapping spacing on mobile & desktop
-    const mostafaX = cw * 0.44 + Math.sin(frame * 0.015) * cw * 0.035 + fgPx;
-    const abdelX   = cw * 0.65 + Math.cos(frame * 0.013) * cw * 0.035 + fgPx;
-    const salamaX  = cw * 0.13 + Math.sin(frame * 0.012) * cw * 0.035 + fgPx;
-    const omKarimX = cw * 0.87 + Math.cos(frame * 0.010) * cw * 0.035 + fgPx;
+    // TWO COMPLETELY DISTINCT BROTHERS: مصطفى (taller, chestnut hair, amber sporty jacket) & عبد الرحمن (younger, blue cap, teal shirt)
+    const mostafaX = cw * 0.43 + Math.sin(frame * 0.014) * cw * 0.025 + fgPx;
+    const abdelX   = cw * 0.70 + Math.cos(frame * 0.012) * cw * 0.025 + fgPx;
+    const salamaX  = cw * 0.12 + Math.sin(frame * 0.012) * cw * 0.03 + fgPx;
+    const omKarimX = cw * 0.88 + Math.cos(frame * 0.010) * cw * 0.03 + fgPx;
     const isScared = !!(state.strayAnimal && !state.strayAnimal.fleeing);
 
     drawHuman(ctx, salamaX, ch * 0.74, 0.94, { name: 'عم سلامة', isGalabeya: true, shirtColor: '#64748b', beard: true, pose: 'walk', quote: 'صباح الفل يا أهل بيت العيلة! منورين الشارع والله.', seed: 1, shadowOffset: light.shadowOffset });
-    drawHuman(ctx, cw * 0.28 + fgPx, ch * 0.75, 1.06, { name: FAMILY.heroine, isHeroine: true, whiteCoat: hasAcademicCoat(), pose: isScared ? 'scared' : 'idle', quote: isScared ? 'يا لهوي! يا يوسف يا بابا الحقوني!' : 'الجو النهاردة في العياط والطبيعة ترد الروح والله!', shadowOffset: light.shadowOffset });
-    drawHuman(ctx, mostafaX, ch * 0.74, 0.86, { name: FAMILY.mostafa, shirtColor: '#f59e0b', pantsColor: '#1e293b', pose: 'walk', emotion: 'joy', quote: state.kidsDroppedAtSchoolToday ? 'أنا مصطفى! رجعت من المدرسة وجاهز أجيب طلبات البقالة!' : 'أنا مصطفى! يوسف وبابا هيودونا المدرسة دلوقتي.', seed: 2, shadowOffset: light.shadowOffset });
-    drawHuman(ctx, abdelX, ch * 0.78, 0.84, { name: FAMILY.abdelrahman, shirtColor: '#0284c7', pantsColor: '#334155', pose: 'walk', emotion: 'happy', quote: state.kidsDroppedAtSchoolToday ? 'أنا عبد الرحمن! حليت كل مسائل الرياضة بتاعة بابا في المدرسة!' : 'أنا عبد الرحمن! يا مصطفى استناني عشان نروح المدرسة سوا!', seed: 6, shadowOffset: light.shadowOffset });
+    drawHuman(ctx, cw * 0.27 + fgPx, ch * 0.75, 1.06, { name: FAMILY.heroine, isHeroine: true, whiteCoat: hasAcademicCoat(), pose: isScared ? 'scared' : 'idle', quote: isScared ? 'يا لهوي! يا يوسف يا بابا الحقوني!' : 'الجو النهاردة في العياط والطبيعة ترد الروح والله!', shadowOffset: light.shadowOffset });
+    drawHuman(ctx, mostafaX, ch * 0.74, 0.90, { name: FAMILY.mostafa, hairColor: '#451a03', shirtColor: '#ea580c', collarStripe: '#fef3c7', pantsColor: '#1e293b', pose: 'walk', emotion: 'joy', quote: state.mostafaSchoolToday ? 'أنا مصطفى! خلصت المدرسة وجاهز أجيبلك طلبات البقالة يا حبيبه!' : 'أنا مصطفى! رايح المدرسة وهتعلم برمجة مع يوسف النهاردة.', seed: 2, shadowOffset: light.shadowOffset });
+    drawHuman(ctx, abdelX, ch * 0.79, 0.80, { name: FAMILY.abdelrahman, capColor: '#0284c7', shirtColor: '#0d9488', pantsColor: '#334155', pose: 'walk', emotion: 'happy', quote: state.abdelrahmanSchoolToday ? 'أنا عبد الرحمن! رجعت من المدرسة وهجيب العيش السخن من الفرن!' : 'أنا عبد الرحمن! لابس الكاب وجاهز للمدرسة وماتش الكورة!', seed: 6, shadowOffset: light.shadowOffset });
     drawHuman(ctx, omKarimX, ch * 0.75, 0.94, { name: 'أم كريم', hijabColor: '#1e3a8a', isDress: true, shirtColor: '#3b82f6', pose: 'walk', quote: 'إزيك يا حبيبه يا بنتي؟ سلّميلي على ماما منى!', seed: 5, shadowOffset: light.shadowOffset });
-    if (activeActivity.type === 'rescue' && activeActivity.timer > 0) drawHuman(ctx, cw * 0.40 + fgPx, ch * 0.75, 1.05, { name: FAMILY.husband, shirtColor: '#4338ca', glasses: true, pose: 'walk', emotion: 'angry', quote: 'امشي من هنا! ما تخافيش يا حبيبه أنا جنبك أهو.', seed: 4 });
+    if (activeActivity.type === 'rescue' && activeActivity.timer > 0) drawHuman(ctx, cw * 0.37 + fgPx, ch * 0.75, 1.05, { name: FAMILY.husband, shirtColor: '#4338ca', glasses: true, pose: 'walk', emotion: 'angry', quote: 'امشي من هنا! ما تخافيش يا حبيبه أنا جنبك أهو.', seed: 4 });
     if (state.strayAnimal) { if (state.strayAnimal.fleeing) state.strayAnimal.x += 0.012; drawAnimal(state.strayAnimal.type, cw * state.strayAnimal.x, ch * 0.80, 1.15); }
     drawNatureParticles(ctx, cw, ch, isNight);
     drawWeatherRain(ctx, cw, ch);
@@ -2631,7 +2709,7 @@ function renderHouseInteriorScene() {
         drawHuman(ctx, cw * 0.16, ch * 0.44, 0.74, { name: FAMILY.motherShort, hijabColor: '#c2410c', isDress: true, shirtColor: '#ea580c', pose: 'cook' });
     }
 
-    // Yusuf AI Studio
+    // Yusuf AI Studio + مصطفى learning coding with Yusuf!
     ctx.fillStyle = '#475569'; ctx.fillRect(cw * 0.62, ch * 0.78, cw * 0.26, 9);
     ctx.fillStyle = '#0f172a'; ctx.fillRect(cw * 0.65, ch * 0.63, cw * 0.09, ch * 0.14);
     if (state.house.aiOffice) ctx.fillRect(cw * 0.76, ch * 0.63, cw * 0.09, ch * 0.14);
@@ -2641,8 +2719,9 @@ function renderHouseInteriorScene() {
         drawHuman(ctx, cw * 0.59, ch * 0.90, 0.78, { name: FAMILY.husband, shirtColor: '#4338ca', glasses: true, pose: 'laptop' });
     }
     if (act === 'working_husband') drawHuman(ctx, cw * 0.74, ch * 0.90, 0.78, { name: FAMILY.heroineShort, isHeroine: true, pose: 'laptop' });
+    drawHuman(ctx, cw * 0.90, ch * 0.91, 0.68, { name: FAMILY.mostafa, hairColor: '#451a03', shirtColor: '#ea580c', collarStripe: '#fef3c7', pantsColor: '#1e293b', pose: 'study', emotion: 'focused', quote: 'أنا مصطفى! بتفرج على يوسف وهو بيكتب كود الذكاء الاصطناعي في محراب!', seed: 2 });
 
-    // Salma's Easel + Omar + Skincare Vanity
+    // Salma's Easel + Omar + عبد الرحمن + Skincare Vanity
     ctx.strokeStyle = '#92400e'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(cw * 0.06, ch * 0.90); ctx.lineTo(cw * 0.095, ch * 0.65); ctx.lineTo(cw * 0.13, ch * 0.90); ctx.stroke();
     ctx.fillStyle = '#ffffff'; ctx.fillRect(cw * 0.055, ch * 0.67, cw * 0.08, ch * 0.14);
@@ -2651,10 +2730,11 @@ function renderHouseInteriorScene() {
     ctx.fillStyle = '#f9a8d4'; ctx.beginPath(); ctx.ellipse(cw * 0.43, ch * 0.66, 16, 20, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#e0f2fe'; ctx.beginPath(); ctx.ellipse(cw * 0.43, ch * 0.66, 12, 16, 0, 0, Math.PI * 2); ctx.fill();
 
-    drawHuman(ctx, cw * 0.17, ch * 0.90, 0.68, { name: FAMILY.daughter, hijabColor: '#be185d', isDress: true, shirtColor: '#f472b6', pose: 'paint' });
-    drawHuman(ctx, cw * 0.29, ch * 0.90, 0.68, { name: FAMILY.son, shirtColor: '#16a34a', pose: 'study', seed: 5 });
-    if (act === 'studying') drawHuman(ctx, cw * 0.42, ch * 0.90, 0.76, { name: FAMILY.heroineShort, isHeroine: true, pose: 'study' });
-    if (act === 'skincare') drawHuman(ctx, cw * 0.43, ch * 0.90, 0.78, { name: FAMILY.heroineShort, isHeroine: true, pose: 'skincare' });
+    drawHuman(ctx, cw * 0.15, ch * 0.91, 0.66, { name: FAMILY.daughter, hijabColor: '#be185d', isDress: true, shirtColor: '#f472b6', pose: 'paint' });
+    drawHuman(ctx, cw * 0.27, ch * 0.91, 0.66, { name: FAMILY.son, shirtColor: '#16a34a', pose: 'study', seed: 5 });
+    if (act === 'studying') drawHuman(ctx, cw * 0.41, ch * 0.91, 0.74, { name: FAMILY.heroineShort, isHeroine: true, pose: 'study' });
+    else if (act === 'skincare') drawHuman(ctx, cw * 0.42, ch * 0.91, 0.76, { name: FAMILY.heroineShort, isHeroine: true, pose: 'skincare' });
+    else drawHuman(ctx, cw * 0.39, ch * 0.91, 0.62, { name: FAMILY.abdelrahman, capColor: '#0284c7', shirtColor: '#0d9488', pantsColor: '#334155', pose: 'study', emotion: 'happy', quote: 'أنا عبد الرحمن! بذاكر الواجب جنب عمر وسلمى!', seed: 6 });
 }
 
 function renderSchoolScene() {
@@ -2694,8 +2774,8 @@ function renderSchoolScene() {
     drawHuman(ctx, cw * 0.62, ch * 0.60, 0.94, { name: FAMILY.heroine, isHeroine: true, whiteCoat: hasAcademicCoat(), pose: 'coffee', quote: 'جبتلك فنجان قهوة يا بابا وأطمن على مصطفى وعبد الرحمن!' });
 
     ctx.fillStyle = '#b45309'; ctx.fillRect(cw * 0.10, ch * 0.78, cw * 0.80, 12);
-    drawHuman(ctx, cw * 0.18, ch * 0.89, 0.72, { name: FAMILY.mostafa, shirtColor: '#f59e0b', pose: 'study', emotion: 'focused', quote: 'أنا مصطفى! فهمت المعادلة يا بابا وهحلها على السبورة!', seed: 1 });
-    drawHuman(ctx, cw * 0.34, ch * 0.89, 0.70, { name: FAMILY.abdelrahman, shirtColor: '#0284c7', pose: 'study', emotion: 'happy', quote: 'أنا عبد الرحمن! شرح بابا مجدي في الرياضة مفيش أسهل منه!', seed: 2 });
+    drawHuman(ctx, cw * 0.18, ch * 0.89, 0.74, { name: FAMILY.mostafa, hairColor: '#451a03', shirtColor: '#ea580c', collarStripe: '#fef3c7', pose: 'study', emotion: 'focused', quote: 'أنا مصطفى! فهمت المعادلة يا بابا وهحلها على السبورة!', seed: 1 });
+    drawHuman(ctx, cw * 0.35, ch * 0.89, 0.68, { name: FAMILY.abdelrahman, capColor: '#0284c7', shirtColor: '#0d9488', pose: 'study', emotion: 'happy', quote: 'أنا عبد الرحمن! شرح بابا مجدي في الرياضة مفيش أسهل منه!', seed: 2 });
     drawHuman(ctx, cw * 0.52, ch * 0.89, 0.68, { name: 'طالب', shirtColor: '#059669', pose: 'study', seed: 3 });
     drawHuman(ctx, cw * 0.68, ch * 0.89, 0.68, { name: 'طالبة', hijabColor: '#f3e8ff', isDress: true, shirtColor: '#7e22ce', pose: 'study', seed: 4 });
     drawHuman(ctx, cw * 0.83, ch * 0.89, 0.68, { name: 'طالب', shirtColor: '#334155', pose: 'study', seed: 5 });
@@ -3071,11 +3151,21 @@ function renderMarketScene() {
     drawHuman(ctx, cw * 0.62 + fgPx, ch * 0.72, 0.96, { name: 'الأسطى رضا', shirtColor: '#f8fafc', emotion: 'joy', quote: 'العيش البلدي سخن طالع من الفرن حالاً يا ست الكل!', shadowOffset: light.shadowOffset });
     drawHuman(ctx, omX, ch * 0.85, 0.95, { name: 'أم محمد', hijabColor: '#065f46', isDress: true, shirtColor: '#10b981', pose: 'walk', quote: 'السوق النهاردة عامر بالخير والأسعار حلوة أوي!', shadowOffset: light.shadowOffset });
     const h = state.activeHero || 'habiba';
-    drawHuman(ctx, cw * 0.50 + fgPx, ch * 0.88, 1.08, {
-        name: h === 'yusuf' ? FAMILY.husband : (h === 'magdy' ? 'مستر ' + FAMILY.father : (h === 'omar' ? FAMILY.son : (h === 'salma' ? FAMILY.daughter : FAMILY.heroineShort))),
+    const marketHeroNames = {
+        habiba: FAMILY.heroineShort, yusuf: FAMILY.husband, magdy: 'مستر ' + FAMILY.father,
+        mostafa: FAMILY.mostafa, abdelrahman: FAMILY.abdelrahman, omar: FAMILY.son, salma: FAMILY.daughter
+    };
+    const marketHeroColors = {
+        yusuf: '#4338ca', magdy: '#d97706', mostafa: '#ea580c', abdelrahman: '#0d9488', omar: '#16a34a', salma: '#f472b6'
+    };
+    drawHuman(ctx, cw * 0.50 + fgPx, ch * 0.88, h === 'abdelrahman' ? 0.90 : (h === 'mostafa' || h === 'omar' || h === 'salma' ? 0.96 : 1.08), {
+        name: marketHeroNames[h] || FAMILY.heroineShort,
         isHeroine: h === 'habiba', whiteCoat: h === 'habiba' && hasAcademicCoat(),
         hijabColor: h === 'salma' ? '#be185d' : null, isDress: h === 'salma',
-        shirtColor: h === 'yusuf' ? '#4338ca' : (h === 'magdy' ? '#d97706' : (h === 'omar' ? '#16a34a' : '#f472b6')),
+        hairColor: h === 'mostafa' ? '#451a03' : undefined,
+        collarStripe: h === 'mostafa' ? '#fef3c7' : undefined,
+        capColor: h === 'abdelrahman' ? '#0284c7' : undefined,
+        shirtColor: marketHeroColors[h] || '#f472b6',
         glasses: h === 'yusuf', beard: h === 'magdy', isGalabeya: h === 'magdy',
         emotion: 'joy', pose: 'walk', quote: 'سوق العياط الكبير فيه كل حاجة طازة للبيت والمزرعة!', shadowOffset: light.shadowOffset
     });
@@ -3160,8 +3250,8 @@ function renderClubScene() {
     drawHuman(ctx, cw * 0.38 + fgPx, ch * 0.86, 0.82, { name: FAMILY.daughter, hijabColor: '#be185d', isDress: true, shirtColor: '#f472b6', emotion: 'joy', pose: 'paint', quote: 'برسم الملعب والشجر والسما في نادي العياط!', shadowOffset: light.shadowOffset });
     // THREE SEPARATE BOYS PLAYING FOOTBALL: عمر + مصطفى + عبد الرحمن
     drawHuman(ctx, cw * 0.52 + fgPx, ch * 0.84, 0.84, { name: FAMILY.son, shirtColor: '#16a34a', emotion: 'joy', pose: 'walk', quote: 'هيا يا مصطفى ويا عبد الرحمن شوطوا الكورة ناحية الجون!', seed: 1, shadowOffset: light.shadowOffset });
-    drawHuman(ctx, cw * 0.68 + fgPx, ch * 0.84, 0.82, { name: FAMILY.mostafa, shirtColor: '#f59e0b', pantsColor: '#1e293b', emotion: 'joy', pose: 'walk', quote: 'أنا مصطفى! باصيلي يا عمر وهجيب جون عالمي!', seed: 3, shadowOffset: light.shadowOffset });
-    drawHuman(ctx, cw * 0.84 + fgPx, ch * 0.84, 0.78, { name: FAMILY.abdelrahman, shirtColor: '#0284c7', pantsColor: '#334155', emotion: 'joy', pose: 'walk', quote: 'أنا عبد الرحمن! أنا حارس المرمى النهاردة ومحدش هيجيب فيا جون!', seed: 6, shadowOffset: light.shadowOffset });
+    drawHuman(ctx, cw * 0.68 + fgPx, ch * 0.83, 0.86, { name: FAMILY.mostafa, hairColor: '#451a03', shirtColor: '#ea580c', collarStripe: '#fef3c7', pantsColor: '#1e293b', emotion: 'joy', pose: 'walk', quote: 'أنا مصطفى! باصيلي يا عمر وهجيب جون عالمي!', seed: 3, shadowOffset: light.shadowOffset });
+    drawHuman(ctx, cw * 0.85 + fgPx, ch * 0.85, 0.78, { name: FAMILY.abdelrahman, capColor: '#0284c7', shirtColor: '#0d9488', pantsColor: '#334155', emotion: 'joy', pose: 'walk', quote: 'أنا عبد الرحمن! أنا حارس المرمى النهاردة ومحدش هيجيب فيا جون!', seed: 6, shadowOffset: light.shadowOffset });
     drawNatureParticles(ctx, cw, ch, isNight);
     drawWeatherRain(ctx, cw, ch);
 }
