@@ -3,114 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>بيت العيلة ومزرعة العياط — الإصدار الواقعي 3.0</title>
+    <title>بيت العيلة ومزرعة العياط — الإصدار الواقعي 4.0</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2392400e'/><path d='M12 34L32 16l20 18v18H12z' fill='%23fef3c7'/><rect x='26' y='36' width='12' height='16' rx='3' fill='%2378350f'/></svg>">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Cairo & Tajawal -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-    <style>
-        * {
-            font-family: 'Cairo', 'Tajawal', sans-serif;
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-        }
-        body {
-            background: #f6efe2;
-            color: #241811;
-            margin: 0;
-            padding: 0;
-            overflow-x: hidden;
-        }
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.05); border-radius: 8px; }
-        ::-webkit-scrollbar-thumb { background: #b45309; border-radius: 8px; }
-
-        .game-btn {
-            transition: all 0.14s cubic-bezier(0.4, 0, 0.2, 1);
-            box-shadow: 0 3px 0 rgba(0,0,0,0.22);
-        }
-        .game-btn:hover:not(:disabled) {
-            transform: translateY(-1px);
-            filter: brightness(1.06);
-        }
-        .game-btn:active:not(:disabled) {
-            transform: translateY(2px);
-            box-shadow: 0 1px 0 rgba(0,0,0,0.22);
-        }
-        .game-btn:disabled {
-            opacity: 0.48;
-            cursor: not-allowed;
-            box-shadow: none;
-        }
-
-        .speed-btn.active {
-            background: #f59e0b !important;
-            color: #1c1917 !important;
-            border-color: #fef08a !important;
-            box-shadow: 0 0 10px rgba(245, 158, 11, 0.55);
-        }
-
-        .scene-pill {
-            transition: all 0.2s ease;
-        }
-        .scene-pill.active {
-            background: linear-gradient(135deg, #d97706, #9a3412);
-            color: #fff;
-            box-shadow: 0 4px 12px rgba(154, 52, 18, 0.35);
-            transform: translateY(-1px);
-        }
-
-        #canvas-container {
-            position: relative;
-            width: 100%;
-            height: 52vh;
-            min-height: 340px;
-            max-height: 540px;
-            border-radius: 1.25rem;
-            overflow: hidden;
-            box-shadow: 0 16px 34px -6px rgba(69, 26, 3, 0.3), inset 0 0 0 3px rgba(255,255,255,0.45);
-            background: #7dd3fc;
-        }
-        canvas {
-            display: block;
-            width: 100%;
-            height: 100%;
-            cursor: pointer;
-        }
-
-        @keyframes pulseUrgent {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.04); }
-        }
-        .animate-urgent { animation: pulseUrgent 1.25s infinite; }
-
-        @keyframes shakePanic {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-4px); }
-            75% { transform: translateX(4px); }
-        }
-        .animate-panic { animation: shakePanic 0.28s infinite; }
-
-        .modal-backdrop {
-            background: rgba(18, 13, 9, 0.74);
-            backdrop-filter: blur(5px);
-        }
-
-        .whatsapp-bg {
-            background-color: #e5ddd5;
-            background-image: radial-gradient(#d4c8bc 1px, transparent 1px);
-            background-size: 16px 16px;
-        }
-    </style>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body class="min-h-screen flex flex-col">
 
     <!-- ==================== TOP HUD HEADER ==================== -->
     <header class="bg-gradient-to-l from-stone-950 via-amber-950 to-amber-900 text-white shadow-xl sticky top-0 z-30 border-b border-amber-700/60">
         <div class="max-w-7xl mx-auto px-2.5 py-2 flex flex-col gap-2">
-            <!-- Row 1: Identity, Live Clock & Quick Modals -->
+            <!-- Row 1: Identity, Live Clock, 5 Speed Controls & Quick Modals -->
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
                     <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-200 to-amber-400 border-2 border-yellow-200 flex items-center justify-center shadow-inner shrink-0 text-amber-950 font-black text-xs text-center leading-tight" id="hud-rank-badge">
@@ -120,32 +28,36 @@
                         <div class="flex items-center gap-1.5 flex-wrap">
                             <h1 class="font-black text-sm sm:text-base leading-tight" id="hud-heroine-name">مريم</h1>
                             <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400 text-amber-950" id="hud-heroine-title">طالبة بجامعة القاهرة</span>
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/15 text-amber-100" id="hud-weather-badge">☀️ مشمس</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/15 text-amber-100" id="hud-weather-badge">مشمس ودافئ</span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/35 text-amber-100 border border-indigo-300/30" id="hud-phase-badge">الشروق</span>
                         </div>
                         <div class="text-[11px] text-amber-200/95 flex items-center gap-2 mt-0.5">
                             <span id="hud-date">السبت، 1 يناير 2026</span>
                             <span>•</span>
-                            <span id="hud-clock" class="font-black text-yellow-300 bg-black/30 px-2 py-0.5 rounded-lg">06:00 ص</span>
+                            <span id="hud-clock" class="font-black text-yellow-300 bg-black/35 px-2 py-0.5 rounded-lg tracking-wide">06:00 ص</span>
                         </div>
                     </div>
                 </div>
 
                 <!-- 5 SPEED & TIME CONTROLS -->
-                <div class="flex flex-wrap items-center gap-1 bg-black/25 p-1 rounded-xl border border-white/10">
+                <div class="flex flex-wrap items-center gap-1 bg-black/30 p-1 rounded-xl border border-white/10">
                     <button onclick="setGameSpeed(1)" id="speed-1" class="speed-btn active px-2 py-1 rounded-lg text-[11px] font-extrabold bg-white/10 text-white border border-white/15" title="سرعة عادية">1x عادية</button>
-                    <button onclick="setGameSpeed(1.5)" id="speed-1.5" class="speed-btn px-2 py-1 rounded-lg text-[11px] font-extrabold bg-white/10 text-white border border-white/15" title="سرعة قوية سنة بسيطة">1.5x بسيطة</button>
+                    <button onclick="setGameSpeed(1.5)" id="speed-1.5" class="speed-btn px-2 py-1 rounded-lg text-[11px] font-extrabold bg-white/10 text-white border border-white/15" title="سرعة بسيطة">1.5x بسيطة</button>
                     <button onclick="setGameSpeed(3)" id="speed-3" class="speed-btn px-2 py-1 rounded-lg text-[11px] font-extrabold bg-white/10 text-white border border-white/15" title="سرعة متوسطة">3x متوسطة</button>
                     <button onclick="setGameSpeed(6)" id="speed-6" class="speed-btn px-2 py-1 rounded-lg text-[11px] font-extrabold bg-white/10 text-white border border-white/15" title="سرعة عالية">6x عالية</button>
-                    <button onclick="skipEntireDay()" class="game-btn px-2.5 py-1 rounded-lg text-[11px] font-black bg-gradient-to-l from-orange-500 to-amber-500 text-stone-950" title="تخطي اليوم بالكامل">⏭️ تخطي اليوم</button>
+                    <button onclick="skipEntireDay()" class="game-btn px-2.5 py-1 rounded-lg text-[11px] font-black bg-gradient-to-l from-orange-500 to-amber-400 text-stone-950" title="تخطي اليوم بالكامل">⏭️ تخطي اليوم</button>
                 </div>
 
                 <!-- Quick Action Modals -->
                 <div class="flex flex-wrap items-center gap-1">
                     <button onclick="openWardrobeModal()" class="game-btn bg-pink-600 text-white px-2.5 py-1.5 rounded-xl text-xs font-extrabold">👗 الدولاب</button>
-                    <button onclick="openPhoneModal()" class="game-btn bg-emerald-600 text-white px-2.5 py-1.5 rounded-xl text-xs font-extrabold">📱 واتساب</button>
+                    <button onclick="openPhoneModal()" class="game-btn bg-emerald-600 text-white px-2.5 py-1.5 rounded-xl text-xs font-extrabold relative">
+                        📱 واتساب
+                        <span id="phone-badge" class="hidden absolute -top-1 -left-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center">1</span>
+                    </button>
                     <button onclick="openKitchenModal()" class="game-btn bg-orange-600 text-white px-2.5 py-1.5 rounded-xl text-xs font-extrabold">🍲 المطبخ</button>
                     <button onclick="openNamesModal()" class="game-btn bg-amber-100 text-amber-950 px-2 py-1.5 rounded-xl text-xs font-extrabold" title="تعديل أسماء العيلة">✏️</button>
-                    <button onclick="toggleSound()" id="btn-sound" class="game-btn bg-white/15 text-white px-2 py-1.5 rounded-xl text-xs font-bold border border-white/20">🔊</button>
+                    <button onclick="toggleSound()" id="btn-sound" class="game-btn bg-white/15 text-white px-2 py-1.5 rounded-xl text-xs font-bold border border-white/20" title="كتم / تشغيل الصوت">🔊</button>
                     <button onclick="openResetModal()" class="game-btn bg-red-600/85 text-white px-2 py-1.5 rounded-xl text-xs font-bold" title="بداية جديدة">🔄</button>
                 </div>
             </div>
@@ -153,17 +65,17 @@
             <!-- Row 2: Stats Pills & 5 Obligatory Prayers Bar -->
             <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-white/10">
                 <div class="flex flex-wrap items-center gap-1.5 text-[11px] sm:text-xs font-bold">
-                    <div class="bg-white/10 px-2 py-1 rounded-lg border border-white/15"><span class="text-amber-300">ج.م</span> <span id="hud-money">3,200</span></div>
-                    <div class="bg-white/10 px-2 py-1 rounded-lg border border-white/15"><span class="text-yellow-300">⚡</span> <span id="hud-energy">100</span>%</div>
-                    <div class="bg-white/10 px-2 py-1 rounded-lg border border-white/15"><span class="text-rose-300">❤️</span> <span id="hud-happiness">88</span>%</div>
-                    <div class="bg-white/10 px-2 py-1 rounded-lg border border-white/15"><span class="text-emerald-300">✨ بركة</span> <span id="hud-baraka">55</span></div>
-                    <div class="bg-white/10 px-2 py-1 rounded-lg border border-white/15"><span class="text-sky-300">🎓 أكاديمي</span> <span id="hud-academic">12</span>%</div>
-                    <div class="bg-white/10 px-2 py-1 rounded-lg border border-white/15"><span class="text-purple-300">📜 خبرة</span> <span id="hud-exp">10</span></div>
+                    <div class="stat-pill px-2 py-1 rounded-lg"><span class="text-amber-300">ج.م</span> <span id="hud-money">3,200</span></div>
+                    <div class="stat-pill px-2 py-1 rounded-lg"><span class="text-yellow-300">⚡</span> <span id="hud-energy">100</span>%</div>
+                    <div class="stat-pill px-2 py-1 rounded-lg"><span class="text-rose-300">❤️</span> <span id="hud-happiness">88</span>%</div>
+                    <div class="stat-pill px-2 py-1 rounded-lg"><span class="text-emerald-300">✨ بركة</span> <span id="hud-baraka">55</span></div>
+                    <div class="stat-pill px-2 py-1 rounded-lg"><span class="text-sky-300">🎓 أكاديمي</span> <span id="hud-academic">12</span>%</div>
+                    <div class="stat-pill px-2 py-1 rounded-lg"><span class="text-purple-300">📜 خبرة</span> <span id="hud-exp">10</span></div>
                 </div>
 
                 <!-- 5 OBLIGATORY PRAYERS TRACKER -->
                 <div class="flex flex-wrap items-center gap-1" id="prayers-bar">
-                    <!-- Populated dynamically: الفجر، الظهر، العصر، المغرب، العشاء -->
+                    <!-- الفجر، الظهر، العصر، المغرب، العشاء -->
                 </div>
             </div>
         </div>
@@ -178,8 +90,8 @@
             <button onclick="switchScene('house')" id="scene-btn-house" class="scene-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold text-amber-950 bg-amber-50">🏠 داخل بيت العيلة</button>
             <button onclick="switchScene('farm')" id="scene-btn-farm" class="scene-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold text-amber-950 bg-amber-50">🌾 المزرعة الكبيرة</button>
             <button onclick="switchScene('travel')" id="scene-btn-travel" class="scene-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold text-amber-950 bg-amber-50">🚌 طريق السفر</button>
-            <button onclick="switchScene('uni')" id="scene-btn-uni" class="scene-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold text-amber-950 bg-amber-50">🏛️ جامعة القاهرة والمكتبة</button>
-            <button onclick="switchScene('hall')" id="scene-btn-hall" class="scene-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold text-amber-950 bg-amber-50">🎓 مدرج المحاضرات</button>
+            <button onclick="switchScene('uni')" id="scene-btn-uni" class="scene-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold text-amber-950 bg-amber-50">🏛️ جامعة القاهرة والمدرج</button>
+            <button onclick="switchScene('worship')" id="scene-btn-worship" class="scene-pill shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold text-amber-950 bg-amber-50">📿 ركن العبادة</button>
         </nav>
 
         <!-- URGENT STATUS & CONTEXTUAL QUICK STRIP -->
@@ -188,60 +100,73 @@
                 أهلاً بكِ في العياط! اختاري طقمكِ المحتشم من الدولاب وعيشي يومكِ الواقعي.
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
-                <button onclick="openWorshipModal()" class="game-btn bg-teal-700 text-white px-2.5 py-1.5 rounded-xl text-xs font-extrabold">📿 ركن العبادة</button>
                 <button onclick="openCoursesModal()" class="game-btn bg-purple-700 text-white px-2.5 py-1.5 rounded-xl text-xs font-extrabold">🎓 كورسات مجانية</button>
                 <button id="btn-commute" onclick="prepareOutingForUni()" class="hidden game-btn bg-indigo-600 text-white px-3 py-1.5 rounded-xl text-xs font-extrabold animate-urgent">🚌 سفر لجامعة القاهرة</button>
                 <button id="btn-shoo-stray" onclick="shooStrayAnimal()" class="hidden game-btn bg-rose-600 text-white px-3 py-1.5 rounded-xl text-xs font-extrabold animate-panic">😱 الحقوني! كلب/قطة!</button>
             </div>
         </div>
 
-        <!-- INTERACTIVE 60FPS REALISTIC VECTOR CANVAS -->
+        <!-- INTERACTIVE 60FPS HIGH-REALISM VECTOR CANVAS -->
         <div id="canvas-container">
             <canvas id="gameCanvas"></canvas>
 
             <!-- Top-Right Scene Indicator -->
-            <div class="absolute top-3 right-3 bg-stone-900/75 backdrop-blur-sm text-amber-100 px-3 py-1 rounded-full text-xs font-bold pointer-events-none border border-white/15" id="canvas-scene-label">
+            <div class="absolute top-3 right-3 bg-stone-950/75 backdrop-blur-sm text-amber-100 px-3 py-1 rounded-full text-xs font-bold pointer-events-none border border-white/15 shadow-lg" id="canvas-scene-label">
                 الشارع وبيت العيلة — مركز العياط
             </div>
 
-            <!-- Current Outfit & Activity Badge (Top-Left) -->
-            <div class="absolute top-3 left-3 bg-stone-900/75 backdrop-blur-sm text-pink-200 px-3 py-1 rounded-full text-[11px] font-bold pointer-events-none border border-white/15" id="canvas-outfit-label">
+            <!-- Current Outfit & Coat Badge (Top-Left) -->
+            <div class="absolute top-3 left-3 bg-stone-950/75 backdrop-blur-sm text-pink-200 px-3 py-1 rounded-full text-[11px] font-bold pointer-events-none border border-white/15 shadow-lg" id="canvas-outfit-label">
                 👗 الطقم: كحلي وبيج (حجاب وبنطلون فضفاض)
             </div>
 
             <!-- Floating Toast Notification -->
-            <div id="canvas-toast" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 bg-stone-950/90 text-amber-100 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold shadow-xl pointer-events-none border border-amber-400/40 whitespace-nowrap max-w-[92%] truncate">
+            <div id="canvas-toast" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 bg-stone-950/92 text-amber-100 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold shadow-xl pointer-events-none border border-amber-400/50 whitespace-nowrap max-w-[94%] truncate">
             </div>
         </div>
 
         <!-- CONTEXTUAL SCENE ACTION & MANAGEMENT PANEL -->
         <section class="bg-white rounded-2xl shadow-md border-2 border-amber-200/80 overflow-hidden flex flex-col flex-1">
-            <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-100/70 px-3 py-2 border-b border-amber-200">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-100/75 px-3 py-2 border-b border-amber-200">
                 <h2 class="font-black text-sm text-amber-950" id="panel-title">إدارة المشهد الحالي</h2>
-                <div class="flex gap-1.5">
+                <div class="flex gap-1.5 items-center">
+                    <span class="text-[11px] font-bold text-amber-800 hidden sm:inline" id="panel-hint">انقري على الأراضي أو الحيوانات في المشهد للتفاعل المباشر</span>
                     <button onclick="toggleLogDrawer()" class="game-btn bg-white text-amber-950 border border-amber-300 px-2.5 py-1 rounded-xl text-xs font-extrabold">📜 سجل اليوميات</button>
                 </div>
             </div>
-            <div class="p-3 overflow-y-auto max-h-[340px]" id="scene-panel-content"></div>
+            <div class="p-3 overflow-y-auto max-h-[360px]" id="scene-panel-content"></div>
         </section>
     </main>
 
-    <!-- ==================== MODAL: WARDROBE (15 MODEST OUTFITS) ==================== -->
+    <!-- ==================== MODAL: WARDROBE (15 MODEST OUTFITS + LIVE PREVIEW) ==================== -->
     <div id="wardrobe-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
-        <div class="bg-white rounded-3xl max-w-2xl w-full p-5 shadow-2xl border-4 border-pink-400 max-h-[90vh] flex flex-col">
-            <div class="flex items-center justify-between mb-3">
+        <div class="bg-white rounded-3xl max-w-3xl w-full p-5 shadow-2xl border-4 border-pink-400 max-h-[92vh] flex flex-col">
+            <div class="flex items-center justify-between mb-3 gap-2">
                 <div>
                     <h2 class="text-lg sm:text-xl font-black text-amber-950">👗 دولاب ملابس البطلة (15 طقماً محتشماً)</h2>
-                    <p class="text-xs text-gray-600" id="wardrobe-subtitle">اختاري الطقم الذي تحبين الخروج به اليوم — يظهر فوراً على البطلة في كل المشاهد!</p>
+                    <p class="text-xs text-gray-600" id="wardrobe-subtitle">اختاري الطقم المحتشم — يتغير مظهر البطلة فوراً داخل كل المشاهد!</p>
                 </div>
-                <button onclick="closeModal('wardrobe-modal')" class="game-btn bg-gray-200 text-gray-800 px-3 py-1 rounded-xl text-xs font-extrabold">إغلاق</button>
+                <button onclick="closeModal('wardrobe-modal')" class="game-btn bg-gray-200 text-gray-800 px-3 py-1.5 rounded-xl text-xs font-extrabold shrink-0">إغلاق</button>
             </div>
-            <div class="flex gap-1.5 mb-3">
-                <button onclick="switchWardrobeTab('pants')" id="wtab-pants" class="game-btn flex-1 bg-pink-600 text-white py-2 rounded-xl text-xs font-extrabold">حجاب وبنطلون فضفاض (5)</button>
-                <button onclick="switchWardrobeTab('dress')" id="wtab-dress" class="game-btn flex-1 bg-pink-100 text-pink-950 py-2 rounded-xl text-xs font-extrabold">دريسات واسعة وطرحة (5)</button>
-                <button onclick="switchWardrobeTab('khimar')" id="wtab-khimar" class="game-btn flex-1 bg-pink-100 text-pink-950 py-2 rounded-xl text-xs font-extrabold">خمار طويل وملحفة (5)</button>
+            <div class="flex flex-col md:flex-row gap-3 flex-1 overflow-hidden">
+                <!-- Live Vector Character Preview -->
+                <div class="md:w-48 shrink-0 bg-gradient-to-b from-pink-50 to-amber-50 border-2 border-pink-200 rounded-2xl p-3 flex flex-col items-center justify-center gap-2">
+                    <canvas id="wardrobePreviewCanvas" width="160" height="210" class="rounded-xl bg-white/70 border border-pink-100 shadow-inner"></canvas>
+                    <div class="text-center">
+                        <div id="wardrobe-preview-name" class="font-black text-xs text-amber-950">كحلي وبيج أنيق</div>
+                        <div id="wardrobe-preview-coat" class="text-[10px] font-bold text-indigo-700 mt-0.5"></div>
+                    </div>
+                </div>
+                <!-- Tabs + 15 Outfits Grid -->
+                <div class="flex-1 flex flex-col overflow-hidden">
+                    <div class="flex gap-1.5 mb-2.5">
+                        <button onclick="switchWardrobeTab('pants')" id="wtab-pants" class="game-btn flex-1 bg-pink-600 text-white py-2 rounded-xl text-[11px] sm:text-xs font-extrabold">حجاب وبنطلون فضفاض (5)</button>
+                        <button onclick="switchWardrobeTab('dress')" id="wtab-dress" class="game-btn flex-1 bg-pink-100 text-pink-950 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold">دريسات واسعة وطرحة (5)</button>
+                        <button onclick="switchWardrobeTab('khimar')" id="wtab-khimar" class="game-btn flex-1 bg-pink-100 text-pink-950 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold">خمار طويل وملحفة (5)</button>
+                    </div>
+                    <div id="wardrobe-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 overflow-y-auto flex-1 pr-1"></div>
+                </div>
             </div>
-            <div id="wardrobe-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 overflow-y-auto flex-1 pr-1"></div>
             <div id="wardrobe-outing-bar" class="hidden mt-3 pt-3 border-t border-pink-200 flex justify-end">
                 <button onclick="confirmOutingAfterWardrobe()" class="game-btn bg-indigo-600 text-white px-5 py-2 rounded-xl text-sm font-black">🚌 لبست الطقم — انطلاق لجامعة القاهرة!</button>
             </div>
@@ -251,12 +176,12 @@
     <!-- ==================== MODAL: EGYPTIAN KITCHEN (34 DISHES) ==================== -->
     <div id="kitchen-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
         <div class="bg-white rounded-3xl max-w-3xl w-full p-5 shadow-2xl border-4 border-orange-400 max-h-[90vh] flex flex-col">
-            <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center justify-between mb-2 gap-2">
                 <div>
-                    <h2 class="text-lg sm:text-xl font-black text-amber-950">🍲 المطبخ المصري (34 أكلة مصرية أصيلة)</h2>
-                    <p class="text-xs text-gray-600">اطبخي مع ماما ثم قدمي الأكل لجوزكِ وأبوكِ على السفرة لتشاهديهم يأكلون ويدعون لكِ!</p>
+                    <h2 class="text-lg sm:text-xl font-black text-amber-950">🍲 المطبخ المصري الأصيل (34 أكلة مصرية)</h2>
+                    <p class="text-xs text-gray-600">اطبخي مع ماما وشاهدي مشهد الطبخ الحي، ثم قدمي الأكل لجوزكِ وأبوكِ على السفرة!</p>
                 </div>
-                <button onclick="closeModal('kitchen-modal')" class="game-btn bg-gray-200 text-gray-800 px-3 py-1 rounded-xl text-xs font-extrabold">إغلاق</button>
+                <button onclick="closeModal('kitchen-modal')" class="game-btn bg-gray-200 text-gray-800 px-3 py-1.5 rounded-xl text-xs font-extrabold shrink-0">إغلاق</button>
             </div>
             <div id="cooked-dish-banner" class="hidden mb-3 bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-2.5 flex flex-wrap items-center justify-between gap-2">
                 <div class="text-xs font-black text-emerald-900" id="cooked-dish-text">جاهز على السفرة: كشري مصري</div>
@@ -266,37 +191,15 @@
         </div>
     </div>
 
-    <!-- ==================== MODAL: WORSHIP CORNER (ركن العبادة) ==================== -->
-    <div id="worship-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
-        <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border-4 border-teal-500 text-center">
-            <h2 class="text-xl font-black text-teal-950 mb-1">📿 ركن العبادة الخاص بالبطلة</h2>
-            <p class="text-xs text-gray-600 mb-4">سجادة الصلاة، المصحف الشريف، والسبحة — بركة وطمأنينة لقلبكِ وبيتكِ</p>
-            <div class="grid grid-cols-2 gap-2.5 mb-4">
-                <button onclick="doWorship('duha')" id="btn-duha" class="game-btn bg-amber-500 text-white p-3 rounded-2xl text-xs font-black">☀️ صلاة الضحى<br><span class="font-normal opacity-90">+12 بركة وطمأنينة</span></button>
-                <button onclick="doWorship('qiyam')" id="btn-qiyam" class="game-btn bg-indigo-800 text-white p-3 rounded-2xl text-xs font-black">🌙 قيام الليل<br><span class="font-normal opacity-90">+18 بركة وسكينة</span></button>
-            </div>
-            <div class="bg-teal-50 border-2 border-teal-200 rounded-2xl p-4 mb-3">
-                <div class="text-xs font-bold text-teal-800 mb-1">السبحة الإلكترونية (التسبيح والاستغفار)</div>
-                <div class="text-3xl font-black text-teal-950 mb-2" id="tasbih-count">0</div>
-                <div class="flex gap-2 justify-center">
-                    <button onclick="doTasbih('سبحان الله وبحمده')" class="game-btn bg-teal-600 text-white px-4 py-2 rounded-xl text-xs font-black">📿 تسبيح (+1)</button>
-                    <button onclick="doTasbih('أستغفر الله العظيم')" class="game-btn bg-emerald-600 text-white px-4 py-2 rounded-xl text-xs font-black">🤲 استغفار (+1)</button>
-                </div>
-            </div>
-            <button onclick="closeModal('worship-modal')" class="game-btn w-full bg-gray-200 text-gray-800 py-2 rounded-xl text-xs font-extrabold">العودة لبيت العيلة</button>
-        </div>
-    </div>
-
     <!-- ==================== MODAL: WHATSAPP & STORIES PHONE ==================== -->
     <div id="phone-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
-        <div class="bg-stone-900 rounded-[2.2rem] max-w-md w-full p-3 shadow-2xl border-4 border-stone-700 max-h-[90vh] flex flex-col">
-            <!-- Phone Top Notch -->
+        <div class="bg-stone-900 rounded-[2.2rem] max-w-md w-full p-3 shadow-2xl border-4 border-stone-700 max-h-[92vh] flex flex-col">
             <div class="w-24 h-4 bg-stone-950 rounded-full mx-auto mb-2"></div>
-            <div class="bg-white rounded-3xl overflow-hidden flex flex-col flex-1 max-h-[78vh]">
+            <div class="bg-white rounded-3xl overflow-hidden flex flex-col flex-1 max-h-[80vh]">
                 <!-- WhatsApp Header -->
                 <div class="bg-emerald-800 text-white px-4 py-2.5 flex items-center justify-between">
                     <div class="font-black text-sm">📱 واتساب <span id="phone-owner-name">مريم</span></div>
-                    <button onclick="closeModal('phone-modal')" class="text-xs bg-white/20 px-2.5 py-1 rounded-lg font-bold">إغلاق</button>
+                    <button onclick="closeModal('phone-modal')" class="text-xs bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-lg font-bold">إغلاق</button>
                 </div>
                 <!-- Tabs -->
                 <div class="flex bg-emerald-700 text-white text-xs font-extrabold">
@@ -314,7 +217,7 @@
                 <!-- Tab 2: Stories -->
                 <div id="phone-stories-view" class="hidden flex-col flex-1 overflow-y-auto p-3 space-y-3 bg-gray-50">
                     <div class="bg-white border-2 border-emerald-200 rounded-2xl p-3">
-                        <div class="font-black text-xs text-emerald-950 mb-2">➕ انشري إستوري جديدة لصحابك:</div>
+                        <div class="font-black text-xs text-emerald-950 mb-2">➕ انشري إستوري جديدة لصحابك وجوزك:</div>
                         <div class="grid grid-cols-2 gap-2">
                             <button onclick="postStory('funny')" class="game-btn bg-amber-500 text-white py-2 rounded-xl text-xs font-black">😂 إستوري تضحك</button>
                             <button onclick="postStory('quran')" class="game-btn bg-teal-700 text-white py-2 rounded-xl text-xs font-black">📖 إستوري قرآن وأذكار</button>
@@ -329,12 +232,12 @@
     <!-- ==================== MODAL: FREE UNIVERSITY COURSES ==================== -->
     <div id="courses-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3">
         <div class="bg-white rounded-3xl max-w-2xl w-full p-5 shadow-2xl border-4 border-purple-400 max-h-[90vh] flex flex-col">
-            <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center justify-between mb-3 gap-2">
                 <div>
                     <h2 class="text-lg sm:text-xl font-black text-purple-950">🎓 فرص الكورسات المجانية — جامعة القاهرة</h2>
                     <p class="text-xs text-gray-600">احصلي على شهادات معتمدة مجاناً لرفع الخبرة والتأهل لتكوني معيدة ثم دكتورة!</p>
                 </div>
-                <button onclick="closeModal('courses-modal')" class="game-btn bg-gray-200 text-gray-800 px-3 py-1 rounded-xl text-xs font-extrabold">إغلاق</button>
+                <button onclick="closeModal('courses-modal')" class="game-btn bg-gray-200 text-gray-800 px-3 py-1.5 rounded-xl text-xs font-extrabold shrink-0">إغلاق</button>
             </div>
             <div id="courses-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 overflow-y-auto flex-1 pr-1"></div>
         </div>
@@ -355,10 +258,10 @@
                 <div><label class="block font-bold text-amber-950 mb-1">ابنها (يحب الزراعة والمذاكرة):</label><input id="input-son" type="text" class="w-full border-2 border-amber-200 rounded-xl px-3 py-1.5 font-bold"></div>
                 <div><label class="block font-bold text-amber-950 mb-1">بنتها (تحب الزراعة والرسم):</label><input id="input-daughter" type="text" class="w-full border-2 border-amber-200 rounded-xl px-3 py-1.5 font-bold"></div>
                 <div><label class="block font-bold text-amber-950 mb-1">أخوها الكبير (يزورها وياكل):</label><input id="input-brother" type="text" class="w-full border-2 border-amber-200 rounded-xl px-3 py-1.5 font-bold"></div>
-                <div><label class="block font-bold text-amber-950 mb-1">أختها الكبيرة (تزورها كل جمعة):</label><input id="input-sister" type="text" class="w-full border-2 border-amber-200 rounded-xl px-3 py-1.5 font-bold"></div>
+                <div><label class="block font-bold text-amber-950 mb-1">أختها الكبيرة (تزورها كل أسبوع بعيالها):</label><input id="input-sister" type="text" class="w-full border-2 border-amber-200 rounded-xl px-3 py-1.5 font-bold"></div>
                 <div class="sm:col-span-2"><label class="block font-bold text-amber-950 mb-1">أخواتها الصغيرين (طلبات البقالة):</label><input id="input-siblings" type="text" class="w-full border-2 border-amber-200 rounded-xl px-3 py-1.5 font-bold"></div>
             </div>
-            <button onclick="saveNames()" class="game-btn w-full mt-5 bg-gradient-to-l from-emerald-600 to-teal-700 text-white py-2.5 rounded-xl font-black text-base">حفظ والبدء في العياط (الإصدار الواقعي 3.0)</button>
+            <button onclick="saveNames()" class="game-btn w-full mt-5 bg-gradient-to-l from-emerald-600 to-teal-700 text-white py-2.5 rounded-xl font-black text-base">حفظ والبدء في العياط (الإصدار الواقعي 4.0)</button>
         </div>
     </div>
 
@@ -395,1551 +298,6 @@
         </div>
     </div>
 
-    <script>
-        /* =========================================================================
-           1. WEB AUDIO ENGINE
-           ========================================================================= */
-        const AudioEngine = {
-            ctx: null, muted: false,
-            init() {
-                if (!this.ctx) {
-                    const AC = window.AudioContext || window.webkitAudioContext;
-                    if (AC) this.ctx = new AC();
-                }
-                if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
-            },
-            tone(freq, type = 'sine', dur = 0.13, vol = 0.07) {
-                if (this.muted) return;
-                try {
-                    this.init(); if (!this.ctx) return;
-                    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
-                    o.type = type; o.frequency.setValueAtTime(freq, this.ctx.currentTime);
-                    g.gain.setValueAtTime(vol, this.ctx.currentTime);
-                    g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
-                    o.connect(g); g.connect(this.ctx.destination);
-                    o.start(); o.stop(this.ctx.currentTime + dur);
-                } catch (e) {}
-            },
-            click() { this.tone(560, 'sine', 0.06, 0.06); },
-            coin() { this.tone(880, 'triangle', 0.09, 0.09); setTimeout(() => this.tone(1320, 'triangle', 0.15, 0.09), 65); },
-            prayer() { this.tone(440, 'sine', 0.25, 0.06); setTimeout(() => this.tone(554, 'sine', 0.28, 0.06), 150); setTimeout(() => this.tone(659, 'sine', 0.4, 0.06), 300); },
-            celebrate() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.tone(f, 'triangle', 0.16, 0.08), i * 85)); },
-            msg() { this.tone(740, 'sine', 0.07, 0.06); setTimeout(() => this.tone(980, 'sine', 0.09, 0.06), 70); },
-            bark() { this.tone(185, 'sawtooth', 0.09, 0.07); setTimeout(() => this.tone(145, 'sawtooth', 0.11, 0.07), 110); },
-            meow() { this.tone(720, 'triangle', 0.11, 0.06); setTimeout(() => this.tone(540, 'triangle', 0.16, 0.06), 95); }
-        };
-
-        /* =========================================================================
-           2. STATIC DATA: OUTFITS (15), DISHES (34), PRAYERS (5), COURSES (8), EVENTS
-           ========================================================================= */
-        const DAYS_AR = ['السبت', 'الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
-        const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
-        const WEATHERS = [
-            { id: 'sunny', label: '☀️ مشمس ودافئ' },
-            { id: 'breezy', label: '🌤️ نسمة هوا جميلة' },
-            { id: 'cloudy', label: '⛅ غائم لطيف' },
-            { id: 'rain', label: '🌦️ مطر خفيف وبركة' }
-        ];
-
-        const PRAYERS = [
-            { id: 'fajr',    name: 'الفجر',  startMin: 270,  endMin: 390 },  // 04:30 - 06:30
-            { id: 'dhuhr',   name: 'الظهر',  startMin: 720,  endMin: 900 },  // 12:00 - 15:00
-            { id: 'asr',     name: 'العصر',  startMin: 915,  endMin: 1065 }, // 15:15 - 17:45
-            { id: 'maghrib', name: 'المغرب', startMin: 1080, endMin: 1170 }, // 18:00 - 19:30
-            { id: 'isha',    name: 'العشاء', startMin: 1185, endMin: 1410 }  // 19:45 - 23:30
-        ];
-
-        const WARDROBE = [
-            // Category 1: حجاب كامل + بنطلون فضفاض وتونيك طويل (5)
-            { id: 'p1', cat: 'pants', name: 'كحلي وبيج أنيق', hijab: '#d6c3a5', top: '#1e3a8a', bottom: '#e7d5b8' },
-            { id: 'p2', cat: 'pants', name: 'زيتي وأوف وايت', hijab: '#f5f5dc', top: '#3f6212', bottom: '#f5f0e6' },
-            { id: 'p3', cat: 'pants', name: 'نبيتي ورمادي', hijab: '#d1d5db', top: '#881337', bottom: '#64748b' },
-            { id: 'p4', cat: 'pants', name: 'كشمير وأبيض', hijab: '#f8fafc', top: '#be6a7a', bottom: '#e2e8f0' },
-            { id: 'p5', cat: 'pants', name: 'أسود وكافيه', hijab: '#c29b75', top: '#1c1917', bottom: '#a67c52' },
-            // Category 2: دريسات واسعة محتشمة + طرحة (5)
-            { id: 'd1', cat: 'dress', name: 'دريس سماوي وأبيض', hijab: '#f8fafc', top: '#38bdf8', bottom: '#38bdf8' },
-            { id: 'd2', cat: 'dress', name: 'دريس موف هادي', hijab: '#f3e8ff', top: '#9333ea', bottom: '#9333ea' },
-            { id: 'd3', cat: 'dress', name: 'دريس بيج وبني', hijab: '#78350f', top: '#d6b892', bottom: '#d6b892' },
-            { id: 'd4', cat: 'dress', name: 'دريس أخضر نعناعي', hijab: '#ecfdf5', top: '#10b981', bottom: '#10b981' },
-            { id: 'd5', cat: 'dress', name: 'دريس وردي غامق', hijab: '#fce7f3', top: '#be185d', bottom: '#be185d' },
-            // Category 3: خمار طويل + فستان/ملحفة واسعة (5)
-            { id: 'k1', cat: 'khimar', name: 'خمار عنابي وبيج', hijab: '#7f1d1d', top: '#d6c3a5', bottom: '#d6c3a5' },
-            { id: 'k2', cat: 'khimar', name: 'خمار كحلي كامل', hijab: '#172554', top: '#1e3a8a', bottom: '#1e3a8a' },
-            { id: 'k3', cat: 'khimar', name: 'خمار زيتي غامق', hijab: '#1a2e05', top: '#365314', bottom: '#365314' },
-            { id: 'k4', cat: 'khimar', name: 'خمار كافيه وبني', hijab: '#5c3a21', top: '#9c6b43', bottom: '#9c6b43' },
-            { id: 'k5', cat: 'khimar', name: 'خمار رمادي ووردي', hijab: '#9f1239', top: '#94a3b8', bottom: '#94a3b8' }
-        ];
-
-        const EGYPTIAN_DISHES = [
-            'كشري مصري', 'محشي ورق عنب', 'محشي كرنب', 'ملوخية بالأرانب', 'فتة باللحمة', 'مسقعة بالبشاميل',
-            'مكرونة بالبشاميل', 'بامية باللحمة الضاني', 'حواوشي بلدي', 'فطير مشلتت وعسل', 'بط محشي', 'حمام محشي',
-            'كبدة إسكندراني', 'كفتة مشوية', 'طاجن عكاوي', 'رقاق باللحمة', 'صينية بطاطس بالفراخ', 'فاصوليا بيضاء ورز',
-            'بسلة بالجزر واللحمة', 'سبانخ باللحمة', 'قلقاس بالسلق', 'كشك ألمظ', 'عدس أصفر', 'بصارة بلدي',
-            'فول وطعمية', 'شكشوكة بلدي', 'سمك بلطي ورز صيادية', 'جمبري مشوي', 'كوارع بالفتة', 'ممبار محشي',
-            'جلاش باللحمة', 'رز معمر فلاحي', 'طاجن أم علي', 'أرز بلبن بالمكسرات'
-        ];
-
-        const FREE_COURSES = [
-            { id: 'c1', name: 'الذكاء الاصطناعي التطبيقي', exp: 18, acad: 10, desc: 'ورشة مجانية من كلية الحاسبات بجامعة القاهرة' },
-            { id: 'c2', name: 'مهارات البحث العلمي والنشر', exp: 20, acad: 14, desc: 'أساسي للتأهل كمعيدة وباحثة دكتوراه' },
-            { id: 'c3', name: 'إدارة المشروعات الزراعية الحديثة', exp: 16, acad: 10, desc: 'يرفع إنتاجية مزرعة العياط 15%' },
-            { id: 'c4', name: 'التحليل الإحصائي SPSS', exp: 18, acad: 12, desc: 'تحليل بيانات الأبحاث الأكاديمية' },
-            { id: 'c5', name: 'اللغة الإنجليزية الأكاديمية', exp: 15, acad: 12, desc: 'كتابة رسائل الماجستير والدكتوراه' },
-            { id: 'c6', name: 'مهارات العرض والتدريس الجامعي', exp: 20, acad: 14, desc: 'تأهيل الإلقاء في مدرجات جامعة القاهرة' },
-            { id: 'c7', name: 'أساسيات الأمن السيبراني', exp: 14, acad: 8, desc: 'شهادة معتمدة مجانية من الجامعة' },
-            { id: 'c8', name: 'التخطيط الاستراتيجي وإدارة الوقت', exp: 15, acad: 10, desc: 'للموازنة بين الدكتوراه والمزرعة والبيت' }
-        ];
-
-        const CROPS = {
-            wheat:  { id: 'wheat',  name: 'قمح العياط', cost: 40,  sell: 125, growDays: 2, color: '#eab308' },
-            clover: { id: 'clover', name: 'برسيم أخضر', cost: 30,  sell: 95,  growDays: 1, color: '#22c55e' },
-            tomato: { id: 'tomato', name: 'طماطم بلدي', cost: 75,  sell: 230, growDays: 2, color: '#ef4444' },
-            corn:   { id: 'corn',   name: 'ذرة صفراء',  cost: 60,  sell: 180, growDays: 2, color: '#facc15' },
-            mango:  { id: 'mango',  name: 'شتلات فاكهة', cost: 180, sell: 540, growDays: 3, color: '#f97316' }
-        };
-
-        const FARM_ANIMALS = [
-            { id: 'chickens', name: 'عنبر الدواجن والفراخ', cost: 400,  income: 130, desc: 'بيض بلدي طازج يومياً' },
-            { id: 'ducks',    name: 'بركة البط والوز',      cost: 650,  income: 190, desc: 'بط يسبح في بركة المزرعة' },
-            { id: 'pigeons',  name: 'برج الحمام العياطي',   cost: 900,  income: 250, desc: 'برج حمام بلدي بدخل ممتاز' },
-            { id: 'sheep',    name: 'حظيرة الأغنام',        cost: 1350, income: 350, desc: 'صوف ولحوم وبركة للمزرعة' },
-            { id: 'cows',     name: 'حظيرة الأبقار والجاموس', cost: 2100, income: 540, desc: 'أعلى دخل يومي من اللبن البلدي' }
-        ];
-
-        const HOUSE_UPGRADES = [
-            { id: 'kitchen',     name: 'تطوير المطبخ المصري',       cost: 700,  desc: 'أكل البيت يزود طاقة أكثر (+35 طاقة)' },
-            { id: 'aiOffice',    name: 'تجهيز ركن الذكاء الاصطناعي', cost: 1100, desc: 'شاشات مزدوجة لجوزكِ (+260 ج.م دخل AI)' },
-            { id: 'artStudio',   name: 'مرسم البنت الرسامة',        cost: 950,  desc: 'لوحات فنية تدر دخلاً وسعادة' },
-            { id: 'acFurniture', name: 'أثاث وتكييف الصالة',        cost: 1200, desc: 'راحة للضيوف والعيلة (+12 سعادة)' },
-            { id: 'fence',       name: 'سور وبوابة حديدية للبيت',   cost: 1400, desc: 'يقلل دخول الكلاب والقطط 75%' },
-            { id: 'floor2',      name: 'بناء الدور الثاني',         cost: 2400, desc: 'توسعة بيت العيلة في الشارع' },
-            { id: 'floor3',      name: 'بناء الدور الثالث (فيلا)',  cost: 3600, desc: 'أكبر وأجمل بيت عيلة في العياط!' }
-        ];
-
-        const PRINT_SHOP_ITEMS = [
-            { id: 'notes',    name: 'ملازم ومحاضرات مصورة', cost: 90,  boost: 10, desc: 'تزيد الفهم والتقدم الأكاديمي +10%' },
-            { id: 'summary',  name: 'ملخصات ليلة الامتحان',  cost: 140, boost: 16, desc: 'مراجعة مركزة ترفع درجاتك +16%' },
-            { id: 'exambank', name: 'بنك أسئلة الميد والفاينال', cost: 210, boost: 24, desc: 'يضمن التفوق في امتحانات جامعة القاهرة +24%' }
-        ];
-
-        const FUNNY_STORIES = [
-            'لما تبقى الصبح في مدرج جامعة القاهرة وبليل بتسقي البرسيم في العياط 😂🌾🎓',
-            'الواحد بيفتح الملازم عشان يذاكر يلاقي نفسه بيدور على طريقة عمل المحشي 😂🍲',
-            'كل ما أشوف قطة في الشارع أفتكر إن سرعتي في الجري أسرع من الميكروباص 😂🏃‍♀️',
-            'أخويا الكبير بيجي يزورنا الساعة 3 بالظبط أول ما الغدا يطلع من الفرن 😂🍗'
-        ];
-        const QURAN_STORIES = [
-            '﴿وَمَن يَتَّقِ اللَّهَ يَجْعَل لَّهُ مَخْرَجًا ۝ وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ﴾ 📖✨',
-            '﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾ — اللهم بارك لنا في بيوتنا وأهلنا 🤲💚',
-            'سبحان الله وبحمده، سبحان الله العظيم — أذكار الصباح والمساء حصن المسلم 📿✨',
-            '﴿رَبِّ زِدْنِي عِلْمًا﴾ — اللهم وفقنا في دراستنا واجعل علمنا نافعاً 📖🎓'
-        ];
-
-        const CHAT_CONTACTS = {
-            sara: {
-                name: 'سارة (صاحبتك)',
-                msgs: [{ from: 'them', text: 'يا بنتي وحشتيني! هتيجي محاضرة بكرة في جامعة القاهرة؟ 💕' }],
-                replies: [
-                    { text: 'أيوه إن شاء الله وهشتري الملازم من المكتبة 📚', reply: 'تمام هحجزلك مكان جنبي في المدرج يا دكتورة المستقبل! 🥰' },
-                    { text: 'والله مشغولة في المزرعة والبيت بس هحاول أجي 😂', reply: 'ربنا يعينك يا بطلة العياط! ❤️' }
-                ]
-            },
-            nourhan: {
-                name: 'نورهان (الكلية)',
-                msgs: [{ from: 'them', text: 'شوفتي الكورسات المجانية اللي نزلتها الجامعة النهاردة؟ 🎓' }],
-                replies: [
-                    { text: 'أيوه سجلت فيها عشان الشهادات والخبرة! ✨', reply: 'شاطرة أوي! دايماً سابقة الكل ما شاء الله 👏' },
-                    { text: 'ابعتيلي اللينك حالاً يا نورهان!', reply: 'بعتهولك أهو، افتحي زر الكورسات المجانية فوق 👆' }
-                ]
-            },
-            group: {
-                name: 'جروب الدفعة 🎓',
-                msgs: [{ from: 'them', text: 'منة: يا جماعة الدكتور قال امتحان الميدتيرم قرب، مين معاه الملخصات؟ 😅' }],
-                replies: [
-                    { text: 'أنا اشتريت الملخصات وبنك الأسئلة وهبعتهالكم حاضر 📚', reply: 'جروب الدفعة: تسلم إيدك يا أشطر واحدة في الدفعة! ❤️🔥' },
-                    { text: 'ربنا يسترها علينا كلنا وننجح بتفوق 🤲', reply: 'آمين يا رب العالمين! 🤲✨' }
-                ]
-            },
-            husband: {
-                name: 'جوزي ❤️',
-                msgs: [{ from: 'them', text: 'عاملة إيه يا حبيبتي؟ محتاجة أي مساعدة في المذاكرة أو الشغل؟ 💻❤️' }],
-                replies: [
-                    { text: 'تسلملي يا رب، عملتلك الأكلة اللي بتحبها في المطبخ 🍲', reply: 'يا سلام! أحلى دكتورة وست بيت في الدنيا كلها ❤️' },
-                    { text: 'تعالى ساعدني في مراجعة المحاضرة شوية 📚', reply: 'جايلك حالاً على المكتب نخلصها سوا! 💻❤️' }
-                ]
-            }
-        };
-
-        /* =========================================================================
-           3. GAME STATE & PERSISTENCE
-           ========================================================================= */
-        const DEFAULT_STATE = {
-            setupDone: false,
-            names: {
-                heroine: 'مريم', father: 'الحاج محمود', mother: 'ماما فاطمة',
-                husband: 'أحمد', son: 'عمر', daughter: 'سلمى',
-                brother: 'كريم', sister: 'نور', siblings: 'يوسف ومنة'
-            },
-            activeScene: 'street', // street | house | farm | travel | uni | hall
-            speed: 1,              // 1 | 1.5 | 3 | 6
-            timeMinutes: 360,      // 06:00 AM (270=04:30 AM, 1410=11:30 PM)
-            dayIndex: 0, dayOfMonth: 1, month: 0, year: 2026, totalDays: 1,
-            weatherIdx: 0,
-            money: 3200, energy: 100, happiness: 88, baraka: 55, academic: 12, exp: 10,
-            stage: 'student', stageStartYear: 2026,
-            outfitId: 'p1',
-            tasbihCount: 0,
-            prayersDone: { fajr: false, dhuhr: false, asr: false, maghrib: false, isha: false },
-            duhaDone: false, qiyamDone: false,
-            cookedDish: null, servedMealToday: false, tidiedToday: false,
-            studiedToday: false, workedWithHusbandToday: false,
-            commutedToday: false, errandDoneToday: false, artSoldToday: false,
-            animalCollectedToday: false, attendedLectureToday: false,
-            lectureNotesCount: 0,
-            completedCourses: [],
-            strayAnimal: null,
-            visitors: { brother: false, sister: false },
-            plots: [
-                { crop: 'wheat', progress: 2, ready: true },
-                { crop: 'clover', progress: 1, ready: true },
-                { crop: 'corn', progress: 1, ready: false },
-                { crop: null, progress: 0, ready: false },
-                { crop: null, progress: 0, ready: false },
-                { crop: null, progress: 0, ready: false }
-            ],
-            selectedCrop: 'wheat',
-            animals: { chickens: true, ducks: false, pigeons: false, sheep: false, cows: false },
-            house: { kitchen: false, aiOffice: false, artStudio: false, acFurniture: false, fence: false, floor2: false, floor3: false },
-            stories: [],
-            usedEventIndices: [],
-            logs: ['بدأت القصة في بيت العيلة ومزرعة العياط عام 2026 (الإصدار الواقعي 3.0).']
-        };
-
-        let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-        let activeActivity = { type: null, timer: 0 }; // 'praying_cong' | 'worship' | 'eating' | 'tidying' | 'studying' | 'working_husband'
-        let travelState = { active: false, progress: 0 };
-        let pendingUniOuting = false;
-        let currentWardrobeTab = 'pants';
-        let currentChatContact = 'sara';
-        let chatHistory = JSON.parse(JSON.stringify(CHAT_CONTACTS));
-
-        function saveState() {
-            try { localStorage.setItem('ayyat_family_v3', JSON.stringify(state)); } catch (e) {}
-        }
-        function loadState() {
-            try {
-                const s = localStorage.getItem('ayyat_family_v3');
-                if (s) {
-                    const p = JSON.parse(s);
-                    state = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), p);
-                    state.names = Object.assign({}, DEFAULT_STATE.names, p.names || {});
-                    state.animals = Object.assign({}, DEFAULT_STATE.animals, p.animals || {});
-                    state.house = Object.assign({}, DEFAULT_STATE.house, p.house || {});
-                    state.prayersDone = Object.assign({}, DEFAULT_STATE.prayersDone, p.prayersDone || {});
-                }
-            } catch (e) {}
-        }
-
-        function addLog(msg) {
-            const stamp = `[${DAYS_AR[state.dayIndex]} ${state.dayOfMonth} ${MONTHS_AR[state.month]} ${state.year}]`;
-            state.logs.unshift(`${stamp} ${msg}`);
-            if (state.logs.length > 60) state.logs.pop();
-        }
-        function showToast(msg) {
-            const el = document.getElementById('canvas-toast');
-            el.textContent = msg;
-            el.classList.remove('hidden');
-            clearTimeout(window._toastT);
-            window._toastT = setTimeout(() => el.classList.add('hidden'), 2800);
-        }
-        function getOutfit() { return WARDROBE.find(o => o.id === state.outfitId) || WARDROBE[0]; }
-        function isUniDay() { return state.dayIndex === 1 || state.dayIndex === 4; } // الأحد والأربعاء
-        function getCareerRank() {
-            if (state.stage === 'student')  return { short: 'طالبة', full: 'طالبة بجامعة القاهرة' };
-            if (state.stage === 'grad2028') return { short: 'خريجة', full: 'خريجة 2028 (دراسات عليا)' };
-            if (state.stage === 'ta')       return { short: 'معيدة', full: 'معيدة بجامعة القاهرة ومزارعة' };
-            return { short: 'دكتورة', full: 'دكتورة الصبح ومزارعة بليل' };
-        }
-        function formatClock(mins) {
-            const h24 = Math.floor(mins / 60) % 24;
-            const m = Math.floor(mins % 60);
-            const period = h24 >= 12 ? 'م' : 'ص';
-            const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
-            return `${String(h12).padStart(2, '0')}:${String(m).padStart(2, '0')} ${period}`;
-        }
-
-        /* =========================================================================
-           4. TIME ENGINE, 5 SPEED BUTTONS & NON-REPETITIVE DAILY EVENTS
-           ========================================================================= */
-        function setGameSpeed(spd) {
-            state.speed = spd;
-            [1, 1.5, 3, 6].forEach(s => {
-                const el = document.getElementById(`speed-${s}`);
-                if (el) el.classList.toggle('active', s === spd);
-            });
-            AudioEngine.click();
-            showToast(`تم ضبط السرعة على ${spd}x`);
-        }
-
-        function skipEntireDay() {
-            AudioEngine.click();
-            startNewDay(true);
-        }
-
-        function startNewDay(wasSkipped = false) {
-            // Auto farm income if skipped
-            if (wasSkipped) {
-                let autoInc = 0;
-                FARM_ANIMALS.forEach(a => { if (state.animals[a.id]) autoInc += Math.round(a.income * 0.6); });
-                if (autoInc > 0) state.money += autoInc;
-            }
-
-            state.timeMinutes = 300; // 05:00 AM
-            state.totalDays++;
-            state.dayIndex = (state.dayIndex + 1) % 7;
-            state.dayOfMonth += 10;
-            if (state.dayOfMonth > 30) {
-                state.dayOfMonth -= 30;
-                state.month++;
-                if (state.month >= 12) { state.month = 0; state.year++; }
-            }
-            state.weatherIdx = Math.floor(Math.random() * WEATHERS.length);
-
-            // Reset daily flags
-            state.prayersDone = { fajr: false, dhuhr: false, asr: false, maghrib: false, isha: false };
-            state.duhaDone = false; state.qiyamDone = false;
-            state.cookedDish = null; state.servedMealToday = false; state.tidiedToday = false;
-            state.studiedToday = false; state.workedWithHusbandToday = false;
-            state.commutedToday = false; state.errandDoneToday = false;
-            state.artSoldToday = false; state.animalCollectedToday = false;
-            state.attendedLectureToday = false;
-            state.visitors.brother = false; state.visitors.sister = false;
-            state.energy = Math.min(100, state.energy + 45);
-
-            // Grow crops
-            state.plots.forEach(p => {
-                if (p.crop && !p.ready) {
-                    p.progress++;
-                    if (p.progress >= CROPS[p.crop].growDays) p.ready = true;
-                }
-            });
-
-            maybeSpawnStray();
-            triggerUniqueDailyEvent();
-            checkAcademicMilestones();
-            updateUI();
-        }
-
-        function triggerUniqueDailyEvent() {
-            // Friday is always Sister + 2 kids visit
-            if (state.dayIndex === 6) {
-                state.visitors.sister = true;
-                openEventModal('زيارة الجمعة الأسبوعية', `أختكِ ${state.names.sister} وعيالها الاتنين!`,
-                    `النهاردة الجمعة، وأختكِ الكبيرة ${state.names.sister} منورة الصالة ومعاها عيالها الاتنين الصغيرين!`,
-                    [
-                        { text: 'ضيافة فطير مشلتت وشاي (-80 ج.م، +12 سعادة)', action: () => { state.money = Math.max(0, state.money - 80); state.happiness = Math.min(100, state.happiness + 12); AudioEngine.celebrate(); closeModal('event-modal'); } },
-                        { text: 'قعدة دافئة ولعب مع الأولاد (+8 سعادة)', action: () => { state.happiness = Math.min(100, state.happiness + 8); closeModal('event-modal'); } }
-                    ]);
-                return;
-            }
-
-            // Pool of non-repetitive daily events
-            const pool = [
-                () => {
-                    state.visitors.brother = true;
-                    openEventModal('زيارة الأخ الكبير', `${state.names.brother} جه ياكل ويمشي!`,
-                        `أخوكِ ${state.names.brother} دخل بيضحك: "شميت ريحة أكل ${state.names.mother} من أول شارع العياط! هاكل وأمشي على طول!"`,
-                        [{ text: 'أحلى صينية غداء لأخوكِ (-90 ج.م، +10 سعادة)', action: () => { state.money = Math.max(0, state.money - 90); state.happiness = Math.min(100, state.happiness + 10); closeModal('event-modal'); } }]);
-                },
-                () => {
-                    const side = Math.random() < 0.5 ? `قرايب جوزكِ ${state.names.husband}` : 'قرايبكِ';
-                    openEventModal('فرح ومناسبة 🎉', `دعوة فرح عند ${side}!`,
-                        `فيه فرح كبير ومبهج عند ${side} والعيلة كلها معزومة!`,
-                        [
-                            { text: 'نحضر الفرح ونقدم نقوط (-200 ج.م، +15 سعادة)', action: () => { state.money = Math.max(0, state.money - 200); state.happiness = Math.min(100, state.happiness + 15); AudioEngine.celebrate(); closeModal('event-modal'); if (Math.random() < 0.5) setTimeout(() => triggerJealousyEvent('wedding'), 300); } },
-                            { text: 'نبارك لهم ونرجع للمزرعة (+5 سعادة)', action: () => { state.happiness = Math.min(100, state.happiness + 5); closeModal('event-modal'); } }
-                        ]);
-                },
-                () => {
-                    openEventModal('فرصة كورس مجاني 🎓', 'إعلان كورس مجاني من جامعة القاهرة!',
-                        'نزلت جامعة القاهرة النهاردة فرصة كورس مجاني بشهادة معتمدة! افتحي نافذة الكورسات المجانية لتزويد خبرتكِ.',
-                        [{ text: 'فتح الكورسات المجانية الآن', action: () => { closeModal('event-modal'); openCoursesModal(); } }]);
-                },
-                () => {
-                    openEventModal('سوق العياط الشعبي 🧺', 'يوم السوق الكبير في العياط',
-                        `${state.names.father} بيقولك إن أسعار المحاصيل في سوق العياط النهاردة ممتازة! (+150 ج.م بركة بيع)`,
-                        [{ text: 'الحمد لله رب العالمين (+150 ج.م)', action: () => { state.money += 150; AudioEngine.coin(); closeModal('event-modal'); } }]);
-                },
-                () => {
-                    openEventModal('مفاجأة رسم من البنت 🎨', `${state.names.daughter} رسمت لوحة لبيت العيلة!`,
-                        `بنتكِ ${state.names.daughter} رسمت لوحة جميلة جداً لبيت العيلة والمزرعة وأهدتها لكِ!`,
-                        [{ text: 'أحلى رسامة في الدنيا! (+10 سعادة)', action: () => { state.happiness = Math.min(100, state.happiness + 10); AudioEngine.celebrate(); closeModal('event-modal'); } }]);
-                },
-                () => {
-                    openEventModal('مشروع زراعي مع الولد 🌱', `${state.names.son} يذاكر ويساعد في المزرعة`,
-                        `ابنكِ ${state.names.son} خلص مذاكرته وجابلك أفكار جديدة للري وتسميد الزرع! (+10% تقدم للمحاصيل)`,
-                        [{ text: 'ربنا يبارك فيك يا حبيبي (+8 سعادة)', action: () => { state.happiness = Math.min(100, state.happiness + 8); state.plots.forEach(p => { if (p.crop) p.ready = true; }); closeModal('event-modal'); } }]);
-                },
-                () => {
-                    triggerJealousyEvent('daily');
-                },
-                () => {
-                    openEventModal('لمة العيلة على الشاي 🫖', 'قعدة عائلية دافئة',
-                        `اجتمعت العيلة كلها مع ${state.names.father} و${state.names.mother} و${state.names.husband} على كوباية شاي بالنعناع من المزرعة.`,
-                        [{ text: 'أحلى لمة عيلة (+10 طاقة، +8 سعادة)', action: () => { state.energy = Math.min(100, state.energy + 10); state.happiness = Math.min(100, state.happiness + 8); closeModal('event-modal'); } }]);
-                }
-            ];
-
-            if (state.usedEventIndices.length >= pool.length) state.usedEventIndices = [];
-            const avail = pool.map((_, i) => i).filter(i => !state.usedEventIndices.includes(i));
-            const pick = avail[Math.floor(Math.random() * avail.length)];
-            state.usedEventIndices.push(pick);
-            pool[pick]();
-        }
-
-        function triggerJealousyEvent(ctx) {
-            const msg = ctx === 'wedding'
-                ? `${state.names.husband} لاحظ إن الكل في الفرح بيشيد بشياكتكِ ونجاحكِ فبانت عليه غيرة لطيفة!`
-                : `${state.names.husband} اتصل يطمن عليكِ في طريق جامعة القاهرة وبانت عليه غيرة لطيفة وخوف عليكِ!`;
-            openEventModal('غيرة لطيفة ❤️', `غيرة ${state.names.husband} عليكِ`, msg, [
-                { text: 'أطمنه بكلام حلو وأقوله إنت سندي الأول (+12 سعادة)', action: () => { state.happiness = Math.min(100, state.happiness + 12); AudioEngine.celebrate(); closeModal('event-modal'); } },
-                { text: 'أعزمه على كوباية شاي في المزرعة (+9 سعادة)', action: () => { state.happiness = Math.min(100, state.happiness + 9); closeModal('event-modal'); } }
-            ]);
-        }
-
-        function maybeSpawnStray() {
-            const chance = state.house.fence ? 0.08 : 0.28;
-            if (!state.strayAnimal && Math.random() < chance) {
-                const type = Math.random() < 0.5 ? 'dog' : 'cat';
-                state.strayAnimal = { type, x: 0.44 };
-                if (type === 'dog') AudioEngine.bark(); else AudioEngine.meow();
-            }
-        }
-
-        function checkAcademicMilestones() {
-            if (state.stage === 'student' && state.year >= 2028 && state.academic >= 80) {
-                state.stage = 'grad2028'; state.stageStartYear = state.year; state.academic = 15; state.happiness = 100;
-                AudioEngine.celebrate();
-                openEventModal('🎓 التخرج 2028', 'مبروك التخرج من جامعة القاهرة 2028!',
-                    `ألف مبروك يا ${state.names.heroine}! تخرجتِ بتفوق وسط فرحة العيلة كلها! أمامكِ الآن سنة دراسات عليا لتصبحي معيدة.`,
-                    [{ text: 'الحمد لله! نكمل مشوار المعيدة', action: () => closeModal('event-modal') }]);
-                addLog(`تخرجت ${state.names.heroine} من جامعة القاهرة عام ${state.year}!`);
-            } else if (state.stage === 'grad2028' && state.year >= state.stageStartYear + 1 && state.academic >= 85) {
-                state.stage = 'ta'; state.stageStartYear = state.year; state.academic = 15; state.money += 1200;
-                AudioEngine.celebrate();
-                openEventModal('🎓 ترقية أكاديمية', 'تعيينكِ معيدة بجامعة القاهرة!',
-                    `بعد سنة من الدراسة والامتحانات والكورسات، أصبحتِ رسمياً "معيدة" بجامعة القاهرة! أمامكِ الآن سنتان للدكتوراه.`,
-                    [{ text: 'يا رب لك الحمد! إلى الدكتوراه', action: () => closeModal('event-modal') }]);
-                addLog(`تعيين ${state.names.heroine} معيدة بجامعة القاهرة.`);
-            } else if (state.stage === 'ta' && state.year >= state.stageStartYear + 2 && state.academic >= 90) {
-                state.stage = 'doctor'; state.academic = 100; state.money += 2500; state.happiness = 100;
-                AudioEngine.celebrate();
-                openEventModal('🏆 الدكتوراه', 'مبروك الدكتوراه يا دكتورة!',
-                    `حققتِ الحلم الكبير يا دكتورة ${state.names.heroine}: الصبح دكتورة في مدرجات جامعة القاهرة، وبليل مزارعة أصيلة في العياط!`,
-                    [{ text: 'احتفال كبير مع العيلة!', action: () => closeModal('event-modal') }]);
-                addLog(`حصلت ${state.names.heroine} على الدكتوراه! الصبح دكتورة وبليل مزارعة.`);
-            }
-        }
-
-        /* =========================================================================
-           5. SCENE SWITCHING & UI RENDERING
-           ========================================================================= */
-        function switchScene(scene) {
-            state.activeScene = scene;
-            ['street', 'house', 'farm', 'travel', 'uni', 'hall'].forEach(sc => {
-                const btn = document.getElementById(`scene-btn-${sc}`);
-                if (btn) btn.classList.toggle('active', sc === scene);
-            });
-            AudioEngine.click();
-            updateUI();
-        }
-
-        function updateUI() {
-            const rank = getCareerRank();
-            const outfit = getOutfit();
-            document.getElementById('hud-rank-badge').textContent = rank.short;
-            document.getElementById('hud-heroine-name').textContent = state.names.heroine;
-            document.getElementById('hud-heroine-title').textContent = rank.full;
-            document.getElementById('hud-weather-badge').textContent = WEATHERS[state.weatherIdx].label;
-            document.getElementById('hud-date').textContent = `${DAYS_AR[state.dayIndex]}، ${state.dayOfMonth} ${MONTHS_AR[state.month]} ${state.year}`;
-            document.getElementById('hud-clock').textContent = formatClock(state.timeMinutes);
-
-            document.getElementById('hud-money').textContent = state.money.toLocaleString('ar-EG');
-            document.getElementById('hud-energy').textContent = Math.round(state.energy);
-            document.getElementById('hud-happiness').textContent = Math.round(state.happiness);
-            document.getElementById('hud-baraka').textContent = Math.round(state.baraka);
-            document.getElementById('hud-academic').textContent = Math.round(state.academic);
-            document.getElementById('hud-exp').textContent = Math.round(state.exp);
-
-            const catNames = { pants: 'حجاب وبنطلون فضفاض', dress: 'دريس واسع وطرحة', khimar: 'خمار طويل وملحفة' };
-            document.getElementById('canvas-outfit-label').textContent = `👗 ${outfit.name} (${catNames[outfit.cat]})`;
-
-            const sceneLabels = {
-                street: 'الشارع وبيت العيلة — مركز العياط',
-                house:  'داخل بيت العيلة — الصالة، السفرة، ركن العبادة، المطبخ، والمكتب',
-                farm:   'المزرعة الكبيرة — حقول وحيوانات وطيور',
-                travel: 'طريق السفر — من العياط إلى القاهرة',
-                uni:    'حرم جامعة القاهرة ومكتبة شراء المحاضرات',
-                hall:   'داخل مدرج المحاضرات — جامعة القاهرة'
-            };
-            document.getElementById('canvas-scene-label').textContent = sceneLabels[state.activeScene];
-
-            // Render 5 Obligatory Prayers Bar
-            const pBar = document.getElementById('prayers-bar');
-            pBar.innerHTML = PRAYERS.map(p => {
-                const done = state.prayersDone[p.id];
-                const isNow = state.timeMinutes >= p.startMin && state.timeMinutes <= p.endMin;
-                const cls = done
-                    ? 'bg-emerald-600 text-white border-emerald-400'
-                    : (isNow ? 'bg-amber-400 text-amber-950 border-yellow-200 animate-urgent' : 'bg-white/10 text-amber-100 border-white/15');
-                return `<button onclick="performObligatoryPrayer('${p.id}')" ${done ? 'disabled' : ''} class="px-2 py-1 rounded-lg text-[11px] font-extrabold border ${cls}">
-                    ${done ? '✅' : '🕌'} ${p.name}
-                </button>`;
-            }).join('');
-
-            // Commute & Stray buttons
-            const btnCommute = document.getElementById('btn-commute');
-            if (isUniDay() && state.timeMinutes < 900 && !state.commutedToday) {
-                btnCommute.classList.remove('hidden');
-                btnCommute.textContent = state.stage === 'doctor' ? '🚗 محاضراتي كدكتورة' : '🚌 سفر لجامعة القاهرة';
-            } else btnCommute.classList.add('hidden');
-
-            const btnStray = document.getElementById('btn-shoo-stray');
-            if (state.strayAnimal) {
-                btnStray.classList.remove('hidden');
-                btnStray.textContent = `😱 الحقوني! ${state.strayAnimal.type === 'dog' ? 'كلب' : 'قطة'} قدام البوابة!`;
-            } else btnStray.classList.add('hidden');
-
-            // Status Banner
-            const banner = document.getElementById('status-banner-text');
-            if (state.strayAnimal) {
-                banner.innerHTML = `<span class="text-rose-700">😱 فيه ${state.strayAnimal.type === 'dog' ? 'كلب' : 'قطة'} في الشارع! اضغطي الزر الأحمر لكي يبعده ${state.names.husband} أو ${state.names.father}!</span>`;
-            } else if (isUniDay() && !state.commutedToday && state.timeMinutes < 900) {
-                banner.textContent = `🎓 النهاردة ${DAYS_AR[state.dayIndex]}! اختاري طقمكِ من الدولاب وسافري لجامعة القاهرة.`;
-            } else {
-                banner.textContent = `🏡 يوم مبارك في العياط (${WEATHERS[state.weatherIdx].label}) — حافظي على الصلوات الخمس وركن العبادة!`;
-            }
-
-            renderScenePanel();
-            saveState();
-        }
-
-        function renderScenePanel() {
-            const panel = document.getElementById('scene-panel-content');
-            const title = document.getElementById('panel-title');
-
-            if (state.activeScene === 'street') {
-                title.textContent = '🏘️ الشارع والعياط — البقالة، الدولاب، والسفر';
-                panel.innerHTML = `
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-                        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 flex flex-col justify-between gap-2">
-                            <div><div class="font-black text-sm text-amber-950">🛍️ محل البقالة (أخواتك الصغيرين)</div>
-                            <div class="text-xs text-gray-600">${state.names.siblings} يجيبوا طلبات البيت من بقالة الشارع.</div></div>
-                            <button onclick="sendSiblingsErrand()" ${state.errandDoneToday ? 'disabled' : ''} class="game-btn bg-amber-600 text-white py-1.5 rounded-xl text-xs font-extrabold">${state.errandDoneToday ? '✅ أحضروا الطلبات اليوم' : 'ابعتيهم محل البقالة (+10 طاقة)'}</button>
-                        </div>
-                        <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-3 flex flex-col justify-between gap-2">
-                            <div><div class="font-black text-sm text-indigo-950">🚌 الخروج والسفر لجامعة القاهرة</div>
-                            <div class="text-xs text-gray-600">اختاري طقمكِ المحتشم من الدولاب قبل الخروج ثم انطلقي للقاهرة.</div></div>
-                            <button onclick="prepareOutingForUni()" class="game-btn bg-indigo-600 text-white py-1.5 rounded-xl text-xs font-extrabold">👗 اختاري لبسك وسافري للقاهرة</button>
-                        </div>
-                        <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3 flex flex-col justify-between gap-2">
-                            <div><div class="font-black text-sm text-emerald-950">🏠 داخل بيت العيلة</div>
-                            <div class="text-xs text-gray-600">ركن العبادة، السفرة، الترويق مع ماما، والمذاكرة مع جوزكِ.</div></div>
-                            <button onclick="switchScene('house')" class="game-btn bg-emerald-600 text-white py-1.5 rounded-xl text-xs font-extrabold">ادخلي بيت العيلة 🏠</button>
-                        </div>
-                    </div>`;
-            } else if (state.activeScene === 'house') {
-                title.textContent = '🏠 داخل بيت العيلة — الحياة اليومية الواقعية وتطوير الشقة';
-                const upgradesHtml = HOUSE_UPGRADES.map(u => {
-                    const owned = state.house[u.id];
-                    return `<div class="bg-amber-50/70 border ${owned ? 'border-emerald-400' : 'border-amber-200'} rounded-xl p-2 flex items-center justify-between gap-2">
-                        <div><div class="font-extrabold text-xs text-amber-950">${u.name}</div><div class="text-[11px] text-gray-600">${u.desc}</div></div>
-                        ${owned ? `<span class="text-[11px] font-black text-emerald-700 bg-emerald-100 px-2 py-1 rounded-lg">✅ مكتمل</span>` : `<button onclick="buyHouseUpgrade('${u.id}')" class="game-btn bg-amber-600 text-white px-2.5 py-1 rounded-lg text-xs font-extrabold shrink-0">${u.cost} ج.م</button>`}
-                    </div>`;
-                }).join('');
-
-                panel.innerHTML = `
-                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 mb-3">
-                        <button onclick="openWorshipModal()" class="game-btn bg-teal-700 text-white p-2 rounded-xl text-xs font-extrabold">📿 ركن العبادة<br><span class="font-normal opacity-90">ضحى/قيام/تسبيح</span></button>
-                        <button onclick="openKitchenModal()" class="game-btn bg-orange-600 text-white p-2 rounded-xl text-xs font-extrabold">🍲 المطبخ (34 أكلة)<br><span class="font-normal opacity-90">وتأكيل جوزك وأبوك</span></button>
-                        <button onclick="tidyHouseWithMom()" ${state.tidiedToday ? 'disabled' : ''} class="game-btn bg-amber-600 text-white p-2 rounded-xl text-xs font-extrabold">🧹 ترويق الشقة<br><span class="font-normal opacity-90">مع ${state.names.mother}</span></button>
-                        <button onclick="studyAtDesk()" ${state.studiedToday ? 'disabled' : ''} class="game-btn bg-sky-600 text-white p-2 rounded-xl text-xs font-extrabold">📖 مذاكرة في الغرفة<br><span class="font-normal opacity-90">+تقدم أكاديمي</span></button>
-                        <button onclick="workWithHusband()" ${state.workedWithHusbandToday ? 'disabled' : ''} class="game-btn bg-indigo-600 text-white p-2 rounded-xl text-xs font-extrabold">💻 شغل ومساعدة<br><span class="font-normal opacity-90">مع ${state.names.husband}</span></button>
-                        <button onclick="sellDaughterArt()" ${(!state.house.artStudio || state.artSoldToday) ? 'disabled' : ''} class="game-btn bg-pink-600 text-white p-2 rounded-xl text-xs font-extrabold">🎨 لوحة ${state.names.daughter}<br><span class="font-normal opacity-90">${state.house.artStudio ? '+220 ج.م' : 'ابني المرسم'}</span></button>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">${upgradesHtml}</div>`;
-            } else if (state.activeScene === 'farm') {
-                title.textContent = '🌾 المزرعة الكبيرة — زراعة، حصاد، حيوانات ودواجن';
-                const cropBtns = Object.values(CROPS).map(c => `
-                    <button onclick="selectCrop('${c.id}')" class="game-btn px-2.5 py-1 rounded-xl text-xs font-bold border-2 ${state.selectedCrop === c.id ? 'bg-amber-600 text-white border-amber-800' : 'bg-amber-50 text-amber-950 border-amber-200'}">
-                        ${c.name} (${c.cost} ⬅️ ${c.sell})
-                    </button>`).join('');
-                const animalCards = FARM_ANIMALS.map(a => {
-                    const owned = state.animals[a.id];
-                    return `<div class="bg-amber-50/80 border ${owned ? 'border-emerald-400' : 'border-amber-200'} rounded-xl p-2 flex items-center justify-between gap-2">
-                        <div><div class="font-extrabold text-xs text-amber-950">${a.name}</div><div class="text-[11px] text-gray-600">${a.desc} (${a.income} ج.م/يوم)</div></div>
-                        ${owned ? `<span class="text-[11px] font-black text-emerald-700 bg-emerald-100 px-2 py-1 rounded-lg">✅ متوفر</span>` : `<button onclick="buyAnimal('${a.id}')" class="game-btn bg-amber-600 text-white px-2.5 py-1 rounded-lg text-xs font-extrabold shrink-0">${a.cost} ج.م</button>`}
-                    </div>`;
-                }).join('');
-
-                panel.innerHTML = `
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                        <div class="flex flex-wrap gap-1.5">${cropBtns}</div>
-                        <div class="flex gap-1.5">
-                            <button onclick="harvestAllReady()" class="game-btn bg-emerald-600 text-white px-3 py-1.5 rounded-xl text-xs font-extrabold">🌾 حصاد الجاهز</button>
-                            <button onclick="collectAnimalProducts()" ${state.animalCollectedToday ? 'disabled' : ''} class="game-btn bg-orange-500 text-white px-3 py-1.5 rounded-xl text-xs font-extrabold">🥚 جمع إنتاج الحيوانات</button>
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">${animalCards}</div>`;
-            } else if (state.activeScene === 'travel') {
-                title.textContent = '🚌 طريق السفر — من العياط إلى القاهرة';
-                panel.innerHTML = `
-                    <div class="flex flex-wrap items-center justify-between gap-3 bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-3">
-                        <div><div class="font-black text-sm text-indigo-950">رحلة الطريق الزراعي نحو جامعة القاهرة</div>
-                        <div class="text-xs text-gray-700">${travelState.active ? 'الميكروباص في الطريق الآن... راجعي محاضراتكِ!' : 'ابدئي رحلة السفر أو ارجعي للعياط.'}</div></div>
-                        <div class="flex gap-2">
-                            <button onclick="startCommute()" ${travelState.active ? 'disabled' : ''} class="game-btn bg-indigo-600 text-white px-4 py-2 rounded-xl text-xs font-extrabold">🚌 السفر لجامعة القاهرة</button>
-                            <button onclick="switchScene('street')" class="game-btn bg-amber-600 text-white px-4 py-2 rounded-xl text-xs font-extrabold">🏘️ العودة للعياط</button>
-                        </div>
-                    </div>`;
-            } else if (state.activeScene === 'uni') {
-                title.textContent = '🏛️ جامعة القاهرة — مكتبة شراء وتصوير المحاضرات والكورسات المجانية';
-                const shopHtml = PRINT_SHOP_ITEMS.map(item => `
-                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
-                        <div><div class="font-extrabold text-xs text-amber-950">📚 ${item.name}</div><div class="text-[11px] text-gray-600">${item.desc}</div></div>
-                        <button onclick="buyLectureItem('${item.id}')" class="game-btn bg-amber-600 text-white px-2.5 py-1.5 rounded-lg text-xs font-extrabold shrink-0">${item.cost} ج.م</button>
-                    </div>`).join('');
-                panel.innerHTML = `
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-                        <div class="text-xs font-bold text-indigo-950">الملازم المشتراة: <span class="font-black">${state.lectureNotesCount}</span> | الشهادات المجانية: <span class="font-black">${state.completedCourses.length}/8</span></div>
-                        <div class="flex gap-1.5">
-                            <button onclick="openCoursesModal()" class="game-btn bg-purple-600 text-white px-3 py-1.5 rounded-xl text-xs font-extrabold">📜 إعلانات الكورسات المجانية</button>
-                            <button onclick="switchScene('hall')" class="game-btn bg-indigo-600 text-white px-3 py-1.5 rounded-xl text-xs font-extrabold">🎓 ادخلي مدرج المحاضرات</button>
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">${shopHtml}</div>`;
-            } else if (state.activeScene === 'hall') {
-                title.textContent = '🎓 مدرج المحاضرات — جامعة القاهرة';
-                panel.innerHTML = `
-                    <div class="flex flex-wrap items-center justify-between gap-2 bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-3">
-                        <div>
-                            <div class="font-black text-sm text-indigo-950">${state.stage === 'doctor' ? 'أنتِ الآن الدكتورة المحاضرة في المدرج!' : 'احضري المحاضرة، دوّني الملاحظات، وادخلي امتحانات الميد والفاينال'}</div>
-                            <div class="text-xs text-gray-700">المرحلة: ${getCareerRank().full} — التقدم الأكاديمي: ${state.academic}%</div>
-                        </div>
-                        <div class="flex flex-wrap gap-1.5">
-                            <button onclick="attendLecture()" ${state.attendedLectureToday ? 'disabled' : ''} class="game-btn bg-indigo-600 text-white px-3.5 py-2 rounded-xl text-xs font-extrabold">${state.stage === 'doctor' ? '🎓 إلقاء المحاضرة (+650 ج.م)' : '✍️ حضور وتدوين المحاضرة'}</button>
-                            <button onclick="triggerExamEvent()" class="game-btn bg-purple-600 text-white px-3.5 py-2 rounded-xl text-xs font-extrabold">📝 دخول امتحان (ميد/فاينال)</button>
-                        </div>
-                    </div>`;
-            }
-        }
-
-        /* =========================================================================
-           6. GAMEPLAY ACTIONS (PRAYERS, WORSHIP, KITCHEN, WARDROBE, PHONE, COURSES)
-           ========================================================================= */
-        function performObligatoryPrayer(id) {
-            if (state.prayersDone[id]) return;
-            const p = PRAYERS.find(x => x.id === id);
-            state.prayersDone[id] = true;
-            state.baraka = Math.min(100, state.baraka + 8);
-            state.happiness = Math.min(100, state.happiness + 4);
-            state.energy = Math.min(100, state.energy + 6);
-            activeActivity = { type: 'praying_cong', timer: 220 };
-            switchScene('house');
-            AudioEngine.prayer();
-            showToast(`تقبل الله! صليتم ${p.name} جماعة بإمامة ${state.names.father} 🕌`);
-            addLog(`أداء صلاة ${p.name} جماعة بإمامة ${state.names.father}.`);
-            updateUI();
-        }
-
-        function openWorshipModal() {
-            document.getElementById('tasbih-count').textContent = state.tasbihCount;
-            document.getElementById('btn-duha').disabled = state.duhaDone;
-            document.getElementById('btn-qiyam').disabled = state.qiyamDone;
-            document.getElementById('worship-modal').classList.remove('hidden');
-        }
-        function doWorship(type) {
-            if (type === 'duha' && !state.duhaDone) {
-                state.duhaDone = true; state.baraka = Math.min(100, state.baraka + 12); state.happiness = Math.min(100, state.happiness + 6);
-                showToast('تقبل الله صلاة الضحى في ركن العبادة! ☀️✨');
-                addLog('أداء صلاة الضحى في ركن العبادة الخاص بالبطلة.');
-            } else if (type === 'qiyam' && !state.qiyamDone) {
-                state.qiyamDone = true; state.baraka = Math.min(100, state.baraka + 18); state.happiness = Math.min(100, state.happiness + 8);
-                showToast('تقبل الله قيام الليل والدعاء! 🌙✨');
-                addLog('أداء صلاة قيام الليل في ركن العبادة.');
-            }
-            activeActivity = { type: 'worship', timer: 240 };
-            AudioEngine.prayer();
-            closeModal('worship-modal');
-            switchScene('house');
-            updateUI();
-        }
-        function doTasbih(phrase) {
-            state.tasbihCount++;
-            document.getElementById('tasbih-count').textContent = state.tasbihCount;
-            AudioEngine.click();
-            if (state.tasbihCount % 33 === 0) {
-                state.baraka = Math.min(100, state.baraka + 5);
-                showToast(`ما شاء الله! ${state.tasbihCount} تسبيحة (${phrase}) 📿`);
-                updateUI();
-            }
-        }
-
-        // Wardrobe (15 Outfits)
-        function openWardrobeModal(forOuting = false) {
-            pendingUniOuting = forOuting;
-            document.getElementById('wardrobe-outing-bar').classList.toggle('hidden', !forOuting);
-            document.getElementById('wardrobe-subtitle').textContent = forOuting
-                ? 'اختاري الطقم المحتشم الذي ستخرجين به الآن إلى جامعة القاهرة:'
-                : 'اختاري الطقم الذي تحبين ارتداءه — يظهر فوراً على البطلة في كل المشاهد!';
-            switchWardrobeTab(currentWardrobeTab);
-            document.getElementById('wardrobe-modal').classList.remove('hidden');
-        }
-        function switchWardrobeTab(cat) {
-            currentWardrobeTab = cat;
-            ['pants', 'dress', 'khimar'].forEach(c => {
-                const b = document.getElementById(`wtab-${c}`);
-                b.className = c === cat
-                    ? 'game-btn flex-1 bg-pink-600 text-white py-2 rounded-xl text-xs font-extrabold'
-                    : 'game-btn flex-1 bg-pink-100 text-pink-950 py-2 rounded-xl text-xs font-extrabold';
-            });
-            const list = WARDROBE.filter(o => o.cat === cat);
-            document.getElementById('wardrobe-grid').innerHTML = list.map(o => {
-                const active = state.outfitId === o.id;
-                return `<button onclick="selectOutfit('${o.id}')" class="game-btn text-right p-3 rounded-2xl border-2 flex items-center justify-between gap-2 ${active ? 'bg-pink-50 border-pink-600' : 'bg-white border-amber-200'}">
-                    <div>
-                        <div class="font-black text-xs text-amber-950">${o.name}</div>
-                        <div class="text-[11px] text-gray-500">${active ? '✅ ترتدينه الآن' : 'اضغطي للارتداء'}</div>
-                    </div>
-                    <div class="flex gap-1">
-                        <span class="w-5 h-5 rounded-full border border-black/20" style="background:${o.hijab}" title="الحجاب/الخمار"></span>
-                        <span class="w-5 h-5 rounded-full border border-black/20" style="background:${o.top}" title="الجزء العلوي"></span>
-                        <span class="w-5 h-5 rounded-full border border-black/20" style="background:${o.bottom}" title="الجزء السفلي"></span>
-                    </div>
-                </button>`;
-            }).join('');
-        }
-        function selectOutfit(id) {
-            state.outfitId = id;
-            AudioEngine.click();
-            switchWardrobeTab(currentWardrobeTab);
-            showToast(`تألقتِ بطقم "${getOutfit().name}" المحتشم! 👗`);
-            updateUI();
-        }
-        function prepareOutingForUni() { openWardrobeModal(true); }
-        function confirmOutingAfterWardrobe() {
-            closeModal('wardrobe-modal');
-            pendingUniOuting = false;
-            startCommute();
-        }
-
-        // Egyptian Kitchen (34 Dishes) & Feeding Husband/Father
-        function openKitchenModal() {
-            const banner = document.getElementById('cooked-dish-banner');
-            if (state.cookedDish) {
-                banner.classList.remove('hidden');
-                document.getElementById('cooked-dish-text').textContent = `🍲 جاهز للتقديم: ${state.cookedDish}`;
-            } else banner.classList.add('hidden');
-
-            document.getElementById('kitchen-grid').innerHTML = EGYPTIAN_DISHES.map(dish => `
-                <button onclick="cookDish('${dish}')" class="game-btn bg-orange-50 hover:bg-orange-100 border border-orange-200 rounded-xl p-2 text-xs font-extrabold text-amber-950 text-center">
-                    🍲 ${dish}
-                </button>`).join('');
-            document.getElementById('kitchen-modal').classList.remove('hidden');
-        }
-        function cookDish(dish) {
-            state.cookedDish = dish;
-            const gain = state.house.kitchen ? 35 : 22;
-            state.energy = Math.min(100, state.energy + gain);
-            AudioEngine.click();
-            showToast(`طبختِ ${dish} مع ${state.names.mother}! 🍲`);
-            openKitchenModal();
-            updateUI();
-        }
-        function serveMealToFamily() {
-            if (!state.cookedDish) return;
-            const dish = state.cookedDish;
-            state.servedMealToday = true;
-            state.happiness = Math.min(100, state.happiness + 12);
-            state.baraka = Math.min(100, state.baraka + 6);
-            activeActivity = { type: 'eating', timer: 240 };
-            closeModal('kitchen-modal');
-            switchScene('house');
-            AudioEngine.celebrate();
-            showToast(`قدمتِ ${dish} لـ ${state.names.husband} و${state.names.father} على السفرة: تسلم إيدك! ❤️🍽️`);
-            addLog(`طبخ وتقديم ${dish} لـ ${state.names.husband} و${state.names.father}.`);
-            updateUI();
-        }
-
-        // Tidying with Mother, Studying, Working with Husband
-        function tidyHouseWithMom() {
-            if (state.tidiedToday) return;
-            state.tidiedToday = true;
-            state.energy = Math.max(5, state.energy - 8);
-            state.happiness = Math.min(100, state.happiness + 10);
-            state.baraka = Math.min(100, state.baraka + 5);
-            activeActivity = { type: 'tidying', timer: 220 };
-            AudioEngine.click();
-            showToast(`روقتي الشقة مع ${state.names.mother} وبقت بتلمع! 🧹✨`);
-            addLog(`ترويق وتنظيف الشقة مع ${state.names.mother}.`);
-            updateUI();
-        }
-        function studyAtDesk() {
-            if (state.studiedToday) return;
-            state.studiedToday = true;
-            state.energy = Math.max(5, state.energy - 10);
-            state.academic = Math.min(100, state.academic + 10);
-            activeActivity = { type: 'studying', timer: 220 };
-            AudioEngine.click();
-            showToast('ذاكرتي بتركيز في غرفة المذاكرة (+10% أكاديمي) 📖');
-            checkAcademicMilestones();
-            updateUI();
-        }
-        function workWithHusband() {
-            if (state.workedWithHusbandToday) return;
-            state.workedWithHusbandToday = true;
-            const inc = state.house.aiOffice ? 590 : 330;
-            state.money += inc;
-            state.exp += 8;
-            state.happiness = Math.min(100, state.happiness + 8);
-            activeActivity = { type: 'working_husband', timer: 240 };
-            AudioEngine.coin();
-            showToast(`اشتغلتِ ومعاكِ ${state.names.husband} بيساعدكِ (+${inc} ج.م، +8 خبرة) 💻❤️`);
-            addLog(`عمل مشترك ومساعدة من ${state.names.husband} في البرمجة والذكاء الاصطناعي (+${inc} ج.م).`);
-            updateUI();
-        }
-
-        // WhatsApp & Stories Phone
-        function openPhoneModal() {
-            document.getElementById('phone-owner-name').textContent = state.names.heroine;
-            switchPhoneTab('chats');
-            document.getElementById('phone-modal').classList.remove('hidden');
-        }
-        function switchPhoneTab(tab) {
-            document.getElementById('phone-chats-view').classList.toggle('hidden', tab !== 'chats');
-            document.getElementById('phone-stories-view').classList.toggle('hidden', tab !== 'stories');
-            document.getElementById('ptab-chats').className = tab === 'chats' ? 'flex-1 py-2 border-b-4 border-white' : 'flex-1 py-2 opacity-75';
-            document.getElementById('ptab-stories').className = tab === 'stories' ? 'flex-1 py-2 border-b-4 border-white' : 'flex-1 py-2 opacity-75';
-            if (tab === 'chats') renderChats(); else renderStories();
-        }
-        function renderChats() {
-            const bar = document.getElementById('chat-contacts-bar');
-            bar.innerHTML = Object.keys(chatHistory).map(k => `
-                <button onclick="selectContact('${k}')" class="shrink-0 px-2.5 py-1 rounded-full text-xs font-extrabold ${currentChatContact === k ? 'bg-emerald-600 text-white' : 'bg-white text-emerald-950 border border-emerald-200'}">
-                    ${k === 'husband' ? state.names.husband + ' ❤️' : chatHistory[k].name}
-                </button>`).join('');
-            const c = chatHistory[currentChatContact];
-            const box = document.getElementById('chat-messages-box');
-            box.innerHTML = c.msgs.map(m => `
-                <div class="flex ${m.from === 'me' ? 'justify-start' : 'justify-end'}">
-                    <div class="max-w-[82%] px-3 py-1.5 rounded-2xl text-xs font-semibold shadow-sm ${m.from === 'me' ? 'bg-emerald-200 text-stone-900 rounded-tr-none' : 'bg-white text-stone-900 rounded-tl-none'}">
-                        ${m.text}
-                    </div>
-                </div>`).join('');
-            box.scrollTop = box.scrollHeight;
-            document.getElementById('chat-reply-options').innerHTML = c.replies.map((r, i) => `
-                <button onclick="sendChatReply(${i})" class="game-btn bg-emerald-600 text-white px-2.5 py-1.5 rounded-xl text-[11px] font-bold">${r.text}</button>`).join('');
-        }
-        function selectContact(k) { currentChatContact = k; AudioEngine.click(); renderChats(); }
-        function sendChatReply(idx) {
-            const c = chatHistory[currentChatContact];
-            const r = c.replies[idx];
-            c.msgs.push({ from: 'me', text: r.text });
-            AudioEngine.msg();
-            renderChats();
-            setTimeout(() => {
-                c.msgs.push({ from: 'them', text: r.reply });
-                state.happiness = Math.min(100, state.happiness + 3);
-                AudioEngine.msg();
-                renderChats();
-                updateUI();
-            }, 650);
-        }
-        function postStory(type) {
-            const text = type === 'funny'
-                ? FUNNY_STORIES[Math.floor(Math.random() * FUNNY_STORIES.length)]
-                : QURAN_STORIES[Math.floor(Math.random() * QURAN_STORIES.length)];
-            const reactions = type === 'funny'
-                ? ['سارة 😂: متت من الضحك والله!', 'نورهان ❤️😂: حرفياً أنا كل يوم!', 'منة 🔥: عسل يا بنتي!']
-                : ['سارة 🤲: اللهم آمين يا رب العالمين', 'نورهان 💚: في ميزان حسناتك يا جميلة', `${state.names.husband} ❤️: ربنا يبارك فيكِ يا حبيبتي`];
-            state.stories.unshift({ type, text, views: 18 + Math.floor(Math.random() * 25), reactions, time: formatClock(state.timeMinutes) });
-            if (state.stories.length > 8) state.stories.pop();
-            if (type === 'quran') state.baraka = Math.min(100, state.baraka + 5);
-            state.happiness = Math.min(100, state.happiness + 5);
-            AudioEngine.celebrate();
-            renderStories();
-            updateUI();
-        }
-        function renderStories() {
-            const feed = document.getElementById('stories-feed');
-            if (!state.stories.length) {
-                feed.innerHTML = '<div class="text-center text-xs text-gray-500 py-6">لم تنشري أي إستوري بعد — اختاري إستوري تضحك أو قرآن بالأعلى!</div>';
-                return;
-            }
-            feed.innerHTML = state.stories.map(st => `
-                <div class="rounded-2xl p-3 text-white shadow-md ${st.type === 'funny' ? 'bg-gradient-to-br from-amber-500 to-rose-600' : 'bg-gradient-to-br from-teal-700 to-emerald-900'}">
-                    <div class="text-xs font-black leading-relaxed mb-2">${st.text}</div>
-                    <div class="text-[10px] opacity-90 flex justify-between border-t border-white/20 pt-1.5 mb-1.5">
-                        <span>👁️ ${st.views} مشاهدة</span>
-                        <span>${st.time}</span>
-                    </div>
-                    <div class="space-y-1">
-                        ${st.reactions.map(r => `<div class="bg-black/25 rounded-lg px-2 py-1 text-[11px] font-bold">${r}</div>`).join('')}
-                    </div>
-                </div>`).join('');
-        }
-
-        // Free University Courses
-        function openCoursesModal() {
-            document.getElementById('courses-grid').innerHTML = FREE_COURSES.map(c => {
-                const done = state.completedCourses.includes(c.id);
-                return `<div class="p-3 rounded-2xl border-2 ${done ? 'bg-emerald-50 border-emerald-400' : 'bg-purple-50/70 border-purple-200'} flex flex-col justify-between gap-2">
-                    <div>
-                        <div class="font-black text-xs text-purple-950">🎓 ${c.name}</div>
-                        <div class="text-[11px] text-gray-600 mt-0.5">${c.desc}</div>
-                        <div class="text-[11px] font-bold text-purple-800 mt-1">+${c.exp} خبرة | +${c.acad}% أكاديمي (مجاني)</div>
-                    </div>
-                    ${done
-                        ? '<span class="text-xs font-black text-emerald-700">✅ تم الحصول على الشهادة</span>'
-                        : `<button onclick="takeFreeCourse('${c.id}')" class="game-btn bg-purple-600 text-white py-1.5 rounded-xl text-xs font-extrabold">التسجيل والحصول على الشهادة</button>`}
-                </div>`;
-            }).join('');
-            document.getElementById('courses-modal').classList.remove('hidden');
-        }
-        function takeFreeCourse(id) {
-            if (state.completedCourses.includes(id)) return;
-            const c = FREE_COURSES.find(x => x.id === id);
-            if (state.energy < 10) return showToast('تحتاجين 10 طاقة لإنهاء الكورس!');
-            state.energy -= 10;
-            state.completedCourses.push(id);
-            state.exp += c.exp;
-            state.academic = Math.min(100, state.academic + c.acad);
-            AudioEngine.celebrate();
-            showToast(`مبروك! حصلتِ على شهادة "${c.name}" المجانية! 📜🎓`);
-            addLog(`إتمام كورس مجاني من جامعة القاهرة: ${c.name}.`);
-            openCoursesModal();
-            checkAcademicMilestones();
-            updateUI();
-        }
-
-        // Farm, Commute, Uni & Misc Actions
-        function selectCrop(id) { state.selectedCrop = id; AudioEngine.click(); renderScenePanel(); }
-        function interactPlot(idx) {
-            const p = state.plots[idx];
-            if (!p.crop) {
-                const c = CROPS[state.selectedCrop];
-                if (state.money < c.cost) return showToast('الرصيد لا يكفي لشراء البذور!');
-                state.money -= c.cost; state.energy = Math.max(0, state.energy - 6);
-                p.crop = c.id; p.progress = 0; p.ready = false;
-                AudioEngine.click(); showToast(`تمت زراعة ${c.name} 🌱`); updateUI();
-            } else if (p.ready) {
-                const c = CROPS[p.crop];
-                const mult = state.completedCourses.includes('c3') ? 1.25 : 1.1;
-                const earned = Math.round(c.sell * mult);
-                state.money += earned; p.crop = null; p.progress = 0; p.ready = false;
-                AudioEngine.coin(); showToast(`حصاد مبارك! +${earned} ج.م 🌾`); updateUI();
-            } else showToast(`المحصول ينمو (${p.progress}/${CROPS[p.crop].growDays} يوم).`);
-        }
-        function harvestAllReady() {
-            let tot = 0, cnt = 0;
-            state.plots.forEach(p => { if (p.crop && p.ready) { tot += Math.round(CROPS[p.crop].sell * 1.15); cnt++; p.crop = null; p.progress = 0; p.ready = false; } });
-            if (cnt) { state.money += tot; AudioEngine.coin(); showToast(`حصاد ${cnt} أراضي بمبلغ ${tot} ج.م! 🌾`); updateUI(); }
-            else showToast('لا توجد محاصيل جاهزة حالياً.');
-        }
-        function buyAnimal(id) {
-            const a = FARM_ANIMALS.find(x => x.id === id);
-            if (!a || state.animals[id] || state.money < a.cost) return showToast('الرصيد لا يكفي!');
-            state.money -= a.cost; state.animals[id] = true; AudioEngine.celebrate();
-            showToast(`تم إضافة ${a.name} للمزرعة 🎉`); updateUI();
-        }
-        function collectAnimalProducts() {
-            if (state.animalCollectedToday) return;
-            let tot = 0; FARM_ANIMALS.forEach(a => { if (state.animals[a.id]) tot += a.income; });
-            state.money += tot; state.animalCollectedToday = true; AudioEngine.coin();
-            showToast(`بيع إنتاج الحيوانات والطيور (+${tot} ج.م)`); updateUI();
-        }
-        function buyHouseUpgrade(id) {
-            const u = HOUSE_UPGRADES.find(x => x.id === id);
-            if (!u || state.house[id] || state.money < u.cost) return showToast('الرصيد لا يكفي!');
-            state.money -= u.cost; state.house[id] = true; state.happiness = Math.min(100, state.happiness + 10);
-            AudioEngine.celebrate(); showToast(`تم إنجاز "${u.name}" في بيت العيلة! 🏠`); updateUI();
-        }
-        function sendSiblingsErrand() {
-            if (state.errandDoneToday) return;
-            state.errandDoneToday = true; state.energy = Math.min(100, state.energy + 10);
-            AudioEngine.click(); showToast(`${state.names.siblings} جابولكِ طلبات البقالة! 🛍️`); updateUI();
-        }
-        function sellDaughterArt() {
-            if (!state.house.artStudio || state.artSoldToday) return;
-            state.artSoldToday = true; state.money += 220; state.happiness = Math.min(100, state.happiness + 8);
-            AudioEngine.coin(); showToast(`${state.names.daughter} باعت لوحة فنية رائعة (+220 ج.م) 🎨`); updateUI();
-        }
-        function buyLectureItem(id) {
-            const item = PRINT_SHOP_ITEMS.find(x => x.id === id);
-            if (!item || state.money < item.cost) return showToast('الرصيد لا يكفي!');
-            state.money -= item.cost; state.lectureNotesCount++; state.academic = Math.min(100, state.academic + item.boost);
-            AudioEngine.coin(); showToast(`اشتريتِ ${item.name} (+${item.boost}% أكاديمي) 📚`);
-            checkAcademicMilestones(); updateUI();
-        }
-        function attendLecture() {
-            if (state.attendedLectureToday) return;
-            if (state.energy < 12) return showToast('تحتاجين 12 طاقة لحضور المحاضرة!');
-            state.attendedLectureToday = true; state.commutedToday = true; state.energy -= 12;
-            if (state.stage === 'doctor') {
-                state.money += 650; AudioEngine.coin();
-                showToast(`ألقيتِ محاضرتكِ كدكتورة في مدرج جامعة القاهرة (+650 ج.م) 🎓`);
-            } else {
-                const gain = state.stage === 'ta' ? 16 : 14;
-                state.academic = Math.min(100, state.academic + gain);
-                if (state.stage === 'ta') state.money += 350;
-                AudioEngine.click(); showToast(`حضرتِ المحاضرة في المدرج (+${gain}% أكاديمي) 🎓`);
-            }
-            checkAcademicMilestones(); updateUI();
-        }
-        function triggerExamEvent() {
-            const examType = state.academic >= 55 ? 'امتحان الفاينال' : 'امتحان الميدتيرم';
-            openEventModal('امتحان جامعة القاهرة', `${examType} في المدرج`,
-                'سؤال الامتحان: ما هو أهم عنصر لنجاح البحث العلمي وبناء المستقبل؟', [
-                    { text: 'الاجتهاد والمنهجية العلمية الدقيقة وتنظيم الوقت', action: () => { state.academic = Math.min(100, state.academic + 20); AudioEngine.celebrate(); showToast(`نجحتِ في ${examType} بتفوق! (+20%)`); closeModal('event-modal'); checkAcademicMilestones(); } },
-                    { text: 'الاعتماد على الحفظ فقط بدون فهم', action: () => { state.academic = Math.min(100, state.academic + 8); showToast('نجحتِ! اشتري ملازم أكتر المرة الجاية (+8%)'); closeModal('event-modal'); } }
-                ]);
-        }
-        function startCommute() {
-            if (travelState.active) return;
-            state.commutedToday = true;
-            travelState = { active: true, progress: 0 };
-            switchScene('travel');
-            showToast('انطلقت الرحلة من العياط إلى جامعة القاهرة... 🚌');
-        }
-        function shooStrayAnimal() {
-            if (!state.strayAnimal) return;
-            const a = state.strayAnimal.type === 'dog' ? 'الكلب' : 'القطة';
-            state.strayAnimal = null; state.happiness = Math.min(100, state.happiness + 4);
-            AudioEngine.click(); showToast(`${state.names.husband} و${state.names.father} أبعدوا ${a} وطمنوكِ! ❤️`); updateUI();
-        }
-
-        // Modals Helpers
-        function closeModal(id) { document.getElementById(id).classList.add('hidden'); updateUI(); }
-        function openEventModal(badge, title, desc, choices) {
-            document.getElementById('event-badge').textContent = badge;
-            document.getElementById('event-title').textContent = title;
-            document.getElementById('event-desc').textContent = desc;
-            const box = document.getElementById('event-choices'); box.innerHTML = '';
-            choices.forEach(c => {
-                const b = document.createElement('button');
-                b.className = 'game-btn w-full bg-amber-600 text-white py-2.5 px-4 rounded-xl font-extrabold text-sm';
-                b.textContent = c.text; b.onclick = c.action; box.appendChild(b);
-            });
-            document.getElementById('event-modal').classList.remove('hidden');
-        }
-        function openNamesModal() {
-            Object.keys(state.names).forEach(k => { const el = document.getElementById(`input-${k}`); if (el) el.value = state.names[k]; });
-            document.getElementById('names-modal').classList.remove('hidden');
-        }
-        function saveNames() {
-            Object.keys(state.names).forEach(k => { const el = document.getElementById(`input-${k}`); if (el && el.value.trim()) state.names[k] = el.value.trim(); });
-            state.setupDone = true; closeModal('names-modal'); AudioEngine.celebrate();
-        }
-        function toggleLogDrawer() {
-            const m = document.getElementById('logs-modal'); m.classList.toggle('hidden');
-            if (!m.classList.contains('hidden')) {
-                document.getElementById('logs-list').innerHTML = state.logs.map(l => `<div class="text-xs bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 font-semibold text-amber-950">${l}</div>`).join('');
-            }
-        }
-        function openResetModal() { document.getElementById('reset-modal').classList.remove('hidden'); }
-        function confirmReset() { localStorage.removeItem('ayyat_family_v3'); state = JSON.parse(JSON.stringify(DEFAULT_STATE)); closeModal('reset-modal'); openNamesModal(); }
-        function toggleSound() { AudioEngine.muted = !AudioEngine.muted; document.getElementById('btn-sound').textContent = AudioEngine.muted ? '🔇' : '🔊'; }
-
-        /* =========================================================================
-           7. HIGH-REALISM 60FPS LAYERED VECTOR CANVAS ENGINE
-           ========================================================================= */
-        const canvas = document.getElementById('gameCanvas');
-        const ctx = canvas.getContext('2d');
-        let cw = 900, ch = 440, frame = 0, lastClockTick = 0;
-
-        function resizeCanvas() {
-            const r = canvas.parentElement.getBoundingClientRect();
-            cw = canvas.width = r.width; ch = canvas.height = r.height;
-        }
-
-        canvas.addEventListener('click', (e) => {
-            const r = canvas.getBoundingClientRect();
-            const mx = (e.clientX - r.left) / cw, my = (e.clientY - r.top) / ch;
-            if (state.activeScene === 'street' && state.strayAnimal && Math.hypot(mx - state.strayAnimal.x, my - 0.80) < 0.08) { shooStrayAnimal(); return; }
-            if (state.activeScene === 'farm' && mx >= 0.45 && mx <= 0.96 && my >= 0.54 && my <= 0.93) {
-                const idx = Math.floor((my - 0.54) / (0.39 / 2)) * 3 + Math.floor((mx - 0.45) / (0.51 / 3));
-                if (idx >= 0 && idx < 6) interactPlot(idx);
-            }
-        });
-
-        /* --- REALISTIC SHADED HUMAN RENDERER WITH MODEST WARDROBE --- */
-        function drawHuman(x, y, scale, opts) {
-            ctx.save();
-            ctx.translate(x, y);
-            ctx.scale(scale, scale);
-
-            const walk = opts.walking ? Math.sin(frame * 0.14 + (opts.seed || 0)) * 7 : 0;
-            const breath = Math.sin(frame * 0.05 + (opts.seed || 0)) * 1.1;
-            const bob = opts.walking ? Math.abs(Math.cos(frame * 0.14 + (opts.seed || 0))) * 2.5 : breath;
-            ctx.translate(0, -bob);
-
-            // Soft Ground Shadow
-            ctx.fillStyle = 'rgba(0,0,0,0.22)';
-            ctx.beginPath(); ctx.ellipse(0, 3, 15, 4.5, 0, 0, Math.PI * 2); ctx.fill();
-
-            // Heroine Live Wardrobe Integration
-            let hijabCol = opts.hijabColor, topCol = opts.shirtColor || '#2563eb', botCol = opts.pantsColor || '#334155';
-            let isKhimar = !!opts.khimar, isWidePants = false, isDress = !!opts.isDress;
-            if (opts.isHeroine) {
-                const o = getOutfit();
-                hijabCol = o.hijab; topCol = o.top; botCol = o.bottom;
-                isKhimar = o.cat === 'khimar';
-                isWidePants = o.cat === 'pants';
-                isDress = o.cat === 'dress' || o.cat === 'khimar';
-            }
-
-            // Legs / Wide Pants
-            if (isWidePants) {
-                ctx.fillStyle = botCol;
-                ctx.beginPath();
-                ctx.moveTo(-9, -20); ctx.lineTo(-2, -20); ctx.lineTo(-1 + walk * 0.6, 1); ctx.lineTo(-11 + walk * 0.6, 1); ctx.closePath(); ctx.fill();
-                ctx.beginPath();
-                ctx.moveTo(2, -20); ctx.lineTo(9, -20); ctx.lineTo(11 - walk * 0.6, 1); ctx.lineTo(1 - walk * 0.6, 1); ctx.closePath(); ctx.fill();
-            } else {
-                ctx.strokeStyle = botCol; ctx.lineWidth = 5; ctx.lineCap = 'round';
-                ctx.beginPath();
-                ctx.moveTo(-4, -18); ctx.lineTo(-5 + walk, 0);
-                ctx.moveTo(4, -18);  ctx.lineTo(5 - walk, 0);
-                ctx.stroke();
-            }
-
-            // Torso / Modest Dress / Long Tunic / Galabeya
-            ctx.fillStyle = topCol;
-            ctx.beginPath();
-            if (isDress || opts.isGalabeya) {
-                ctx.moveTo(-10, -41); ctx.lineTo(10, -41); ctx.lineTo(14, -3); ctx.lineTo(-14, -3); ctx.closePath();
-            } else if (isWidePants) {
-                // Long modest tunic over wide pants
-                ctx.roundRect(-11, -41, 22, 27, 6);
-            } else {
-                ctx.roundRect(-10, -41, 20, 24, 6);
-            }
-            ctx.fill();
-
-            // Doctor White Coat
-            if (opts.whiteCoat) {
-                ctx.fillStyle = '#ffffff';
-                ctx.beginPath(); ctx.roundRect(-12, -41, 24, 28, 5); ctx.fill();
-                ctx.fillStyle = topCol; ctx.fillRect(-3, -41, 6, 24);
-            }
-
-            // Arms
-            ctx.strokeStyle = opts.whiteCoat ? '#f8fafc' : topCol;
-            ctx.lineWidth = 4.5;
-            ctx.beginPath();
-            ctx.moveTo(-10, -37); ctx.lineTo(-15 - walk * 0.4, -22);
-            ctx.moveTo(10, -37);  ctx.lineTo(15 + walk * 0.4, -22);
-            ctx.stroke();
-
-            // Head
-            ctx.fillStyle = '#f5cba7';
-            ctx.beginPath(); ctx.arc(0, -51, 9.5, 0, Math.PI * 2); ctx.fill();
-
-            // Strict Modest Hijab or Long Khimar
-            if (hijabCol) {
-                ctx.fillStyle = hijabCol;
-                ctx.beginPath();
-                ctx.arc(0, -52, 11.2, Math.PI * 0.82, Math.PI * 2.18);
-                if (isKhimar) {
-                    // Long flowing Khimar covering shoulders & chest
-                    ctx.lineTo(15, -20);
-                    ctx.quadraticCurveTo(0, -14, -15, -20);
-                } else {
-                    ctx.lineTo(11.5, -36);
-                    ctx.quadraticCurveTo(0, -33, -11.5, -36);
-                }
-                ctx.closePath(); ctx.fill();
-                // Face opening
-                ctx.fillStyle = '#f5cba7';
-                ctx.beginPath(); ctx.ellipse(0, -50.5, 6.8, 7.2, 0, 0, Math.PI * 2); ctx.fill();
-            } else {
-                ctx.fillStyle = opts.hairColor || '#1c1917';
-                ctx.beginPath(); ctx.arc(0, -54, 9.5, Math.PI, Math.PI * 2); ctx.fill();
-                if (opts.beard) {
-                    ctx.fillStyle = opts.hairColor || '#64748b';
-                    ctx.beginPath(); ctx.arc(0, -47, 6, 0, Math.PI); ctx.fill();
-                }
-            }
-
-            if (opts.glasses) {
-                ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.2;
-                ctx.strokeRect(-5.5, -53, 4.5, 3); ctx.strokeRect(1, -53, 4.5, 3);
-            }
-
-            // Expressive Eyes & Smile
-            ctx.fillStyle = '#1e293b';
-            ctx.beginPath(); ctx.arc(-2.8, -51.5, 1.2, 0, Math.PI * 2); ctx.arc(2.8, -51.5, 1.2, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 1.2;
-            ctx.beginPath();
-            if (opts.scared) ctx.arc(0, -47, 2.2, 0, Math.PI * 2);
-            else ctx.arc(0, -48.5, 2.4, 0.1 * Math.PI, 0.9 * Math.PI);
-            ctx.stroke();
-
-            // Name Tag
-            if (opts.name) {
-                ctx.font = 'bold 10px Cairo'; ctx.textAlign = 'center';
-                const tw = ctx.measureText(opts.name).width + 10;
-                ctx.fillStyle = 'rgba(255,255,255,0.92)';
-                ctx.beginPath(); ctx.roundRect(-tw / 2, 6, tw, 15, 5); ctx.fill();
-                ctx.fillStyle = '#1c1917'; ctx.fillText(opts.name, 0, 17);
-            }
-            ctx.restore();
-        }
-
-        /* --- REALISTIC SHADED ANIMALS --- */
-        function drawAnimal(type, x, y, scale) {
-            ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
-            const t = frame * 0.08;
-            if (type === 'cow') {
-                ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.beginPath(); ctx.ellipse(0, 14, 24, 6, 0, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#f8fafc'; ctx.fillRect(-16, 2, 5, 13); ctx.fillRect(-6, 2, 5, 13); ctx.fillRect(6, 2, 5, 13); ctx.fillRect(14, 2, 5, 13);
-                ctx.beginPath(); ctx.roundRect(-22, -16, 44, 22, 10); ctx.fill();
-                ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.ellipse(-6, -8, 8, 6, 0.3, 0, Math.PI * 2); ctx.fill();
-                ctx.beginPath(); ctx.ellipse(10, -4, 6, 5, -0.2, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.roundRect(18, -22, 14, 13, 5); ctx.fill();
-                ctx.fillStyle = '#fda4af'; ctx.beginPath(); ctx.roundRect(24, -15, 9, 6, 3); ctx.fill();
-            } else if (type === 'sheep') {
-                ctx.fillStyle = '#1e293b'; ctx.fillRect(-10, 2, 3, 9); ctx.fillRect(6, 2, 3, 9);
-                ctx.fillStyle = '#f8fafc'; [[-8,-4],[0,-8],[8,-4],[-4,2],[5,2]].forEach(([cx,cy]) => { ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2); ctx.fill(); });
-                ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.ellipse(13, -5, 6, 5, 0, 0, Math.PI * 2); ctx.fill();
-            } else if (type === 'chicken') {
-                const peck = Math.sin(t * 2) > 0.7 ? 3 : 0;
-                ctx.fillStyle = '#d97706'; ctx.beginPath(); ctx.ellipse(0, 0, 9, 7, 0, 0, Math.PI * 2); ctx.fill();
-                ctx.beginPath(); ctx.arc(7, -6 + peck, 4.5, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(7, -11 + peck, 2.5, 0, Math.PI * 2); ctx.fill();
-            } else if (type === 'duck') {
-                ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.ellipse(0, 0, 11, 6, 0, 0, Math.PI * 2); ctx.fill();
-                ctx.beginPath(); ctx.arc(8, -7, 4.5, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.roundRect(11, -8, 6, 3, 1.5); ctx.fill();
-            } else if (type === 'pigeon') {
-                const flap = Math.sin(t * 3) * 6;
-                ctx.fillStyle = '#cbd5e1'; ctx.beginPath(); ctx.ellipse(0, 0, 8, 4.5, 0, 0, Math.PI * 2); ctx.fill();
-                ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(-2, -1); ctx.lineTo(-8, -8 + flap); ctx.moveTo(2, -1); ctx.lineTo(8, -8 + flap); ctx.stroke();
-            } else if (type === 'dog') {
-                const wag = Math.sin(t * 3) * 5;
-                ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.beginPath(); ctx.ellipse(0, 12, 18, 4, 0, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#a16207'; ctx.fillRect(-12, 2, 4, 10); ctx.fillRect(8, 2, 4, 10);
-                ctx.beginPath(); ctx.roundRect(-16, -9, 30, 13, 6); ctx.fill();
-                ctx.strokeStyle = '#a16207'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-15, -5); ctx.lineTo(-22, -12 + wag); ctx.stroke();
-                ctx.fillStyle = '#854d0e'; ctx.beginPath(); ctx.arc(15, -11, 7, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(19, -11, 7, 5);
-            } else if (type === 'cat') {
-                ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.beginPath(); ctx.ellipse(0, 10, 13, 3.5, 0, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#475569'; ctx.beginPath(); ctx.roundRect(-11, -6, 22, 11, 5); ctx.fill();
-                ctx.fillRect(-8, 3, 3, 7); ctx.fillRect(6, 3, 3, 7);
-                ctx.strokeStyle = '#475569'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(-11, -2); ctx.quadraticCurveTo(-20, -14, -14, -20); ctx.stroke();
-                ctx.beginPath(); ctx.arc(11, -9, 6, 0, Math.PI * 2); ctx.fill();
-            }
-            ctx.restore();
-        }
-
-        /* --- DYNAMIC SKY, CLOUDS & RAIN --- */
-        function drawSky() {
-            const m = state.timeMinutes;
-            const isNight = m < 340 || m >= 1140;
-            const isSunset = m >= 1020 && m < 1140;
-            const grad = ctx.createLinearGradient(0, 0, 0, ch * 0.6);
-            if (isNight) { grad.addColorStop(0, '#0f172a'); grad.addColorStop(1, '#1e3a5f'); }
-            else if (isSunset) { grad.addColorStop(0, '#7c2d12'); grad.addColorStop(1, '#fb923c'); }
-            else { grad.addColorStop(0, '#0284c7'); grad.addColorStop(1, '#e0f2fe'); }
-            ctx.fillStyle = grad; ctx.fillRect(0, 0, cw, ch);
-
-            if (isNight) {
-                ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(cw * 0.85, ch * 0.16, 20, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = 'rgba(255,255,255,0.85)';
-                for (let i = 0; i < 18; i++) { ctx.beginPath(); ctx.arc(((i * 97) % 100) / 100 * cw, ((i * 43) % 34) / 100 * ch + 10, 1.3, 0, Math.PI * 2); ctx.fill(); }
-            } else {
-                const sunP = Math.max(0, Math.min(1, (m - 360) / 720));
-                ctx.fillStyle = isSunset ? '#fdba74' : '#fde047';
-                ctx.beginPath(); ctx.arc(cw * (0.85 - sunP * 0.7), ch * (0.22 - Math.sin(sunP * Math.PI) * 0.1), 22, 0, Math.PI * 2); ctx.fill();
-            }
-
-            // Light Rain Particles
-            if (state.weatherIdx === 3) {
-                ctx.strokeStyle = 'rgba(224,242,254,0.45)'; ctx.lineWidth = 1.2;
-                for (let i = 0; i < 35; i++) {
-                    const rx = ((i * 73 + frame * 2) % cw);
-                    const ry = ((i * 59 + frame * 7) % ch);
-                    ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 3, ry + 10); ctx.stroke();
-                }
-            }
-            return isNight;
-        }
-
-        /* =========================================================================
-           8. THE 6 FULL ANIMATED CANVAS SCENES
-           ========================================================================= */
-        function renderStreetScene() {
-            const isNight = drawSky();
-            ctx.fillStyle = isNight ? '#14532d' : '#22c55e'; ctx.fillRect(0, ch * 0.48, cw, ch * 0.2);
-
-            // Neighbor House & Grocery Shop
-            ctx.fillStyle = isNight ? '#78350f' : '#fde68a'; ctx.fillRect(cw * 0.03, ch * 0.30, cw * 0.16, ch * 0.35);
-            ctx.fillStyle = isNight ? '#451a03' : '#f97316'; ctx.fillRect(cw * 0.78, ch * 0.42, cw * 0.18, ch * 0.23);
-            ctx.fillStyle = '#fffbeb'; ctx.fillRect(cw * 0.80, ch * 0.48, cw * 0.14, ch * 0.12);
-            ctx.fillStyle = '#9a3412'; ctx.font = 'bold 12px Cairo'; ctx.textAlign = 'center'; ctx.fillText('بقالة العياط', cw * 0.87, ch * 0.46);
-
-            // Family House (1-3 floors)
-            const floors = state.house.floor3 ? 3 : (state.house.floor2 ? 2 : 1);
-            const fh = ch * 0.15, hx = cw * 0.28, hw = cw * 0.38, baseY = ch * 0.65;
-            for (let f = 0; f < floors; f++) {
-                const fy = baseY - (f + 1) * fh;
-                ctx.fillStyle = isNight ? '#92400e' : '#fffbeb'; ctx.fillRect(hx, fy, hw, fh);
-                ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2; ctx.strokeRect(hx, fy, hw, fh);
-                ctx.fillStyle = isNight ? '#fde047' : '#7dd3fc';
-                ctx.fillRect(hx + hw * 0.12, fy + fh * 0.25, hw * 0.18, fh * 0.45);
-                ctx.fillRect(hx + hw * 0.70, fy + fh * 0.25, hw * 0.18, fh * 0.45);
-            }
-            ctx.fillStyle = '#78350f'; ctx.fillRect(hx + hw * 0.43, baseY - fh * 0.65, hw * 0.14, fh * 0.65);
-            if (state.house.fence) { ctx.strokeStyle = '#334155'; ctx.lineWidth = 3; ctx.strokeRect(hx - 14, baseY - 12, hw + 28, 22); }
-
-            // Sidewalk & Street
-            ctx.fillStyle = '#d6d3d1'; ctx.fillRect(0, ch * 0.65, cw, ch * 0.08);
-            ctx.fillStyle = isNight ? '#1e293b' : '#475569'; ctx.fillRect(0, ch * 0.73, cw, ch * 0.27);
-            ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3; ctx.setLineDash([18, 14]);
-            ctx.beginPath(); ctx.moveTo(0, ch * 0.86); ctx.lineTo(cw, ch * 0.86); ctx.stroke(); ctx.setLineDash([]);
-
-            // Characters
-            const walkX = ((frame * 0.65) % (cw * 0.7)) + cw * 0.15;
-            drawHuman(cw * 0.36, ch * 0.72, 0.95, { name: state.names.heroine, isHeroine: true, whiteCoat: state.stage === 'doctor', scared: !!state.strayAnimal });
-            drawHuman(walkX, ch * 0.76, 0.82, { name: state.names.siblings, shirtColor: '#f59e0b', walking: true, seed: 2 });
-            if (state.strayAnimal) drawAnimal(state.strayAnimal.type, cw * state.strayAnimal.x, ch * 0.80, 1.15);
-        }
-
-        function renderHouseInteriorScene() {
-            // 5 Distinct Areas inside Family House
-            const midY = ch * 0.50;
-            // Top-Right: Living & Dining Room (الصالة والسفرة)
-            ctx.fillStyle = '#fffbeb'; ctx.fillRect(cw * 0.45, 0, cw * 0.55, midY);
-            // Top-Center-Left: Heroine's Worship Corner (ركن العبادة)
-            ctx.fillStyle = '#ecfdf5'; ctx.fillRect(cw * 0.25, 0, cw * 0.20, midY);
-            // Top-Left: Kitchen (المطبخ)
-            ctx.fillStyle = '#ffedd5'; ctx.fillRect(0, 0, cw * 0.25, midY);
-            // Bottom-Right: Husband AI Office (ركن البرمجة)
-            ctx.fillStyle = '#e0e7ff'; ctx.fillRect(cw * 0.50, midY, cw * 0.50, midY);
-            // Bottom-Left: Study & Art Room (غرفة المذاكرة والمرسم)
-            ctx.fillStyle = '#fce7f3'; ctx.fillRect(0, midY, cw * 0.50, midY);
-
-            // Walls
-            ctx.strokeStyle = '#78350f'; ctx.lineWidth = 5;
-            ctx.beginPath();
-            ctx.moveTo(0, midY); ctx.lineTo(cw, midY);
-            ctx.moveTo(cw * 0.25, 0); ctx.lineTo(cw * 0.25, midY);
-            ctx.moveTo(cw * 0.45, 0); ctx.lineTo(cw * 0.45, midY);
-            ctx.moveTo(cw * 0.50, midY); ctx.lineTo(cw * 0.50, ch);
-            ctx.stroke();
-
-            // Room Titles
-            ctx.fillStyle = '#78350f'; ctx.font = 'bold 11px Cairo'; ctx.textAlign = 'center';
-            ctx.fillText('الصالة والسفرة وصلاة الجماعة', cw * 0.72, 18);
-            ctx.fillText('ركن العبادة', cw * 0.35, 18);
-            ctx.fillText('المطبخ المصري', cw * 0.125, 18);
-            ctx.fillText('ركن البرمجة والذكاء الاصطناعي', cw * 0.75, midY + 18);
-            ctx.fillText('غرفة المذاكرة ومرسم البنت', cw * 0.25, midY + 18);
-
-            // Worship Corner Details (Prayer mat + warm lamp)
-            ctx.fillStyle = '#0d9488'; ctx.fillRect(cw * 0.30, ch * 0.28, cw * 0.10, ch * 0.16);
-            ctx.fillStyle = 'rgba(253,224,71,0.35)'; ctx.beginPath(); ctx.arc(cw * 0.35, ch * 0.16, 18, 0, Math.PI * 2); ctx.fill();
-
-            // Dining Table in Living Room
-            ctx.fillStyle = '#92400e'; ctx.fillRect(cw * 0.54, ch * 0.34, cw * 0.18, 12);
-
-            // Active Activity Animations
-            if (activeActivity.timer > 0) activeActivity.timer--;
-            const act = activeActivity.timer > 0 ? activeActivity.type : null;
-
-            if (act === 'praying_cong') {
-                ctx.fillStyle = '#059669'; ctx.fillRect(cw * 0.56, ch * 0.22, cw * 0.32, ch * 0.24);
-                drawHuman(cw * 0.72, ch * 0.32, 0.72, { name: state.names.father, isGalabeya: true, shirtColor: '#f8fafc', beard: true });
-                drawHuman(cw * 0.64, ch * 0.44, 0.68, { isHeroine: true });
-                drawHuman(cw * 0.72, ch * 0.44, 0.68, { shirtColor: '#4338ca', glasses: true });
-                drawHuman(cw * 0.80, ch * 0.44, 0.65, { hijabColor: '#c2410c', isDress: true, shirtColor: '#ea580c' });
-            } else if (act === 'eating') {
-                drawHuman(cw * 0.58, ch * 0.44, 0.74, { name: state.names.husband, shirtColor: '#4338ca', glasses: true });
-                drawHuman(cw * 0.68, ch * 0.44, 0.74, { name: state.names.father, isGalabeya: true, shirtColor: '#d97706', beard: true });
-                drawHuman(cw * 0.78, ch * 0.44, 0.75, { name: state.names.heroine, isHeroine: true });
-            } else if (act === 'tidying') {
-                drawHuman(cw * 0.62, ch * 0.44, 0.75, { name: state.names.heroine, isHeroine: true, walking: true });
-                drawHuman(cw * 0.76, ch * 0.44, 0.75, { name: state.names.mother, hijabColor: '#c2410c', isDress: true, shirtColor: '#ea580c', walking: true });
-            } else {
-                drawHuman(cw * 0.78, ch * 0.44, 0.75, { name: state.names.father, isGalabeya: true, shirtColor: '#d97706', beard: true });
-                if (state.visitors.sister) drawHuman(cw * 0.56, ch * 0.44, 0.72, { name: state.names.sister, hijabColor: '#7e22ce', khimar: true, isDress: true, shirtColor: '#a855f7' });
-                if (state.visitors.brother) drawHuman(cw * 0.88, ch * 0.44, 0.74, { name: state.names.brother, shirtColor: '#0284c7' });
-            }
-
-            if (act === 'worship') {
-                drawHuman(cw * 0.35, ch * 0.43, 0.74, { name: state.names.heroine, isHeroine: true });
-            }
-
-            // Kitchen: Mother
-            ctx.fillStyle = '#9ca3af'; ctx.fillRect(cw * 0.04, ch * 0.32, cw * 0.09, ch * 0.14);
-            if (act !== 'tidying') drawHuman(cw * 0.16, ch * 0.44, 0.74, { name: state.names.mother, hijabColor: '#c2410c', isDress: true, shirtColor: '#ea580c' });
-
-            // Husband AI Desk
-            ctx.fillStyle = '#475569'; ctx.fillRect(cw * 0.64, ch * 0.78, cw * 0.22, 10);
-            ctx.fillStyle = '#0f172a'; ctx.fillRect(cw * 0.66, ch * 0.64, cw * 0.08, ch * 0.13);
-            if (state.house.aiOffice) ctx.fillRect(cw * 0.76, ch * 0.64, cw * 0.08, ch * 0.13);
-            ctx.fillStyle = '#22c55e'; ctx.fillRect(cw * 0.67, ch * 0.68, cw * 0.05, 2);
-            if (act !== 'eating' && act !== 'praying_cong') {
-                drawHuman(cw * 0.60, ch * 0.90, 0.78, { name: state.names.husband, shirtColor: '#4338ca', glasses: true });
-            }
-            if (act === 'working_husband') {
-                drawHuman(cw * 0.72, ch * 0.90, 0.78, { name: state.names.heroine, isHeroine: true });
-            }
-
-            // Kids Room & Study Desk
-            ctx.strokeStyle = '#92400e'; ctx.lineWidth = 3;
-            ctx.beginPath(); ctx.moveTo(cw * 0.08, ch * 0.90); ctx.lineTo(cw * 0.11, ch * 0.66); ctx.lineTo(cw * 0.14, ch * 0.90); ctx.stroke();
-            ctx.fillStyle = state.house.artStudio ? '#f472b6' : '#ffffff'; ctx.fillRect(cw * 0.07, ch * 0.68, cw * 0.08, ch * 0.13);
-            drawHuman(cw * 0.19, ch * 0.90, 0.66, { name: state.names.daughter, hijabColor: '#be185d', isDress: true, shirtColor: '#f472b6' });
-            drawHuman(cw * 0.32, ch * 0.90, 0.66, { name: state.names.son, shirtColor: '#16a34a' });
-            if (act === 'studying') drawHuman(cw * 0.43, ch * 0.90, 0.75, { name: state.names.heroine, isHeroine: true });
-        }
-
-        function renderFarmScene() {
-            const isNight = drawSky();
-            ctx.fillStyle = isNight ? '#14532d' : '#4ade80'; ctx.fillRect(0, ch * 0.42, cw, ch * 0.58);
-            ctx.fillStyle = '#b91c1c'; ctx.fillRect(cw * 0.04, ch * 0.30, cw * 0.18, ch * 0.22);
-            ctx.fillStyle = '#7f1d1d'; ctx.beginPath(); ctx.moveTo(cw * 0.02, ch * 0.30); ctx.lineTo(cw * 0.13, ch * 0.20); ctx.lineTo(cw * 0.24, ch * 0.30); ctx.fill();
-
-            if (state.animals.pigeons) {
-                ctx.fillStyle = '#d6d3d1'; ctx.beginPath(); ctx.moveTo(cw * 0.26, ch * 0.50); ctx.lineTo(cw * 0.28, ch * 0.24); ctx.lineTo(cw * 0.34, ch * 0.24); ctx.lineTo(cw * 0.36, ch * 0.50); ctx.closePath(); ctx.fill();
-                drawAnimal('pigeon', cw * 0.31 + Math.sin(frame * 0.04) * 35, ch * 0.18, 0.9);
-            }
-            if (state.animals.ducks) {
-                ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.ellipse(cw * 0.16, ch * 0.78, cw * 0.10, ch * 0.08, 0, 0, Math.PI * 2); ctx.fill();
-                drawAnimal('duck', cw * 0.16 + Math.sin(frame * 0.03) * 14, ch * 0.77, 1);
-            }
-            if (state.animals.cows) drawAnimal('cow', cw * 0.12, ch * 0.60, 1.0);
-            if (state.animals.sheep) drawAnimal('sheep', cw * 0.28, ch * 0.64, 0.95);
-            if (state.animals.chickens) drawAnimal('chicken', cw * 0.34, ch * 0.82, 0.95);
-
-            const fx = cw * 0.45, fy = ch * 0.54, fw = cw * 0.51, fh = ch * 0.39;
-            const pw = fw / 3 - 8, ph = fh / 2 - 8;
-            state.plots.forEach((p, i) => {
-                const px = fx + (i % 3) * (fw / 3) + 4, py = fy + Math.floor(i / 3) * (fh / 2) + 4;
-                ctx.fillStyle = isNight ? '#451a03' : '#78350f'; ctx.beginPath(); ctx.roundRect(px, py, pw, ph, 10); ctx.fill();
-                if (p.crop) {
-                    const c = CROPS[p.crop]; ctx.fillStyle = p.ready ? c.color : '#22c55e';
-                    for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.arc(px + pw * (0.2 + k * 0.2), py + ph * 0.55, p.ready ? 9 : 5, 0, Math.PI * 2); ctx.fill(); }
-                    if (p.ready) { ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.5; ctx.strokeRect(px, py, pw, ph); }
-                }
-            });
-            drawHuman(cw * 0.39, ch * 0.58, 0.85, { name: state.names.heroine, isHeroine: true, walking: true });
-            drawHuman(cw * 0.52, ch * 0.50, 0.85, { name: state.names.father, isGalabeya: true, shirtColor: '#d97706', beard: true });
-        }
-
-        function renderTravelScene() {
-            drawSky();
-            const speed = travelState.active ? 4.5 : 1.2;
-            const scroll = (frame * speed) % cw;
-            ctx.fillStyle = '#16a34a'; ctx.fillRect(0, ch * 0.52, cw, ch * 0.2);
-            for (let i = 0; i < 6; i++) {
-                const bx = ((i * (cw / 5) - scroll + cw) % cw);
-                if (travelState.progress < 50) {
-                    ctx.fillStyle = '#78350f'; ctx.fillRect(bx, ch * 0.38, 8, ch * 0.20);
-                    ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.arc(bx + 4, ch * 0.37, 18, 0, Math.PI * 2); ctx.fill();
-                } else {
-                    ctx.fillStyle = '#64748b'; ctx.fillRect(bx, ch * 0.28, 36, ch * 0.30);
-                }
-            }
-            ctx.fillStyle = '#334155'; ctx.fillRect(0, ch * 0.66, cw, ch * 0.34);
-            ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4; ctx.setLineDash([28, 22]); ctx.lineDashOffset = frame * speed;
-            ctx.beginPath(); ctx.moveTo(0, ch * 0.83); ctx.lineTo(cw, ch * 0.83); ctx.stroke(); ctx.setLineDash([]);
-
-            const busX = cw * 0.42, busY = ch * 0.72 + Math.sin(frame * 0.4) * 1.5;
-            ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.roundRect(busX, busY, 120, 48, 12); ctx.fill();
-            ctx.fillStyle = '#0284c7'; ctx.fillRect(busX, busY + 26, 120, 10);
-            ctx.fillStyle = '#7dd3fc'; ctx.fillRect(busX + 12, busY + 8, 24, 15); ctx.fillRect(busX + 44, busY + 8, 24, 15); ctx.fillRect(busX + 76, busY + 8, 32, 15);
-            ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(busX + 26, busY + 48, 11, 0, Math.PI * 2); ctx.fill();
-            ctx.beginPath(); ctx.arc(busX + 94, busY + 48, 11, 0, Math.PI * 2); ctx.fill();
-
-            if (travelState.active) {
-                travelState.progress += 0.75;
-                ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(cw * 0.25, ch * 0.12, cw * 0.5, 16);
-                ctx.fillStyle = '#22c55e'; ctx.fillRect(cw * 0.25, ch * 0.12, (cw * 0.5) * (travelState.progress / 100), 16);
-                if (travelState.progress >= 100) { travelState.active = false; switchScene('uni'); showToast('وصلتِ بالسلامة إلى جامعة القاهرة! 🎓'); }
-            }
-        }
-
-        function renderUniScene() {
-            drawSky();
-            ctx.fillStyle = '#e7e5e4'; ctx.fillRect(0, ch * 0.60, cw, ch * 0.40);
-            // Iconic Cairo University Dome
-            ctx.fillStyle = '#fef3c7'; ctx.fillRect(cw * 0.16, ch * 0.34, cw * 0.52, ch * 0.28);
-            ctx.fillStyle = '#0f766e'; ctx.beginPath(); ctx.arc(cw * 0.42, ch * 0.34, cw * 0.11, Math.PI, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#d6d3d1'; for (let i = 0; i < 5; i++) ctx.fillRect(cw * (0.24 + i * 0.085), ch * 0.38, 10, ch * 0.24);
-            // Lecture Print Shop (Right)
-            ctx.fillStyle = '#92400e'; ctx.fillRect(cw * 0.72, ch * 0.38, cw * 0.24, ch * 0.24);
-            ctx.fillStyle = '#fef3c7'; ctx.font = 'bold 12px Cairo'; ctx.textAlign = 'center'; ctx.fillText('مكتبة المحاضرات', cw * 0.84, ch * 0.45);
-            // Modest Students & Heroine
-            drawHuman(cw * 0.44, ch * 0.82, 0.92, { name: state.names.heroine, isHeroine: true, whiteCoat: state.stage === 'doctor', walking: true });
-            drawHuman(cw * 0.62, ch * 0.80, 0.88, { name: 'سارة', hijabColor: '#f3e8ff', isDress: true, shirtColor: '#7e22ce' });
-        }
-
-        function renderHallScene() {
-            ctx.fillStyle = '#f1f5f9'; ctx.fillRect(0, 0, cw, ch);
-            ctx.fillStyle = '#ffffff'; ctx.fillRect(cw * 0.20, ch * 0.10, cw * 0.60, ch * 0.28);
-            ctx.strokeStyle = '#334155'; ctx.lineWidth = 4; ctx.strokeRect(cw * 0.20, ch * 0.10, cw * 0.60, ch * 0.28);
-            ctx.fillStyle = '#1e293b'; ctx.font = 'bold 14px Cairo'; ctx.textAlign = 'center';
-            ctx.fillText('مدرج جامعة القاهرة — المحاضرة اليومية والبحث العلمي', cw * 0.5, ch * 0.26);
-            ctx.fillStyle = '#78350f'; ctx.fillRect(cw * 0.45, ch * 0.44, cw * 0.10, ch * 0.14);
-
-            if (state.stage === 'doctor') {
-                drawHuman(cw * 0.50, ch * 0.46, 0.9, { name: 'د. ' + state.names.heroine, isHeroine: true, whiteCoat: true });
-            } else {
-                drawHuman(cw * 0.50, ch * 0.46, 0.9, { name: 'أستاذ المادة', shirtColor: '#1e293b', beard: true });
-                drawHuman(cw * 0.34, ch * 0.82, 0.85, { name: state.names.heroine, isHeroine: true });
-                drawHuman(cw * 0.64, ch * 0.82, 0.84, { name: 'نورهان', hijabColor: '#fce7f3', khimar: true, isDress: true, shirtColor: '#be185d' });
-            }
-            ctx.fillStyle = '#b45309';
-            ctx.fillRect(cw * 0.15, ch * 0.72, cw * 0.70, 12);
-            ctx.fillRect(cw * 0.10, ch * 0.86, cw * 0.80, 12);
-        }
-
-        function gameLoop(ts) {
-            frame++;
-            // Live Clock Progression based on Speed (1x, 1.5x, 3x, 6x)
-            if (!lastClockTick) lastClockTick = ts;
-            const dt = (ts - lastClockTick) / 1000;
-            if (dt >= 0.4) {
-                lastClockTick = ts;
-                state.timeMinutes += dt * 4.5 * state.speed;
-                if (state.timeMinutes >= 1410) { // 11:30 PM -> Next Day
-                    startNewDay(false);
-                } else {
-                    document.getElementById('hud-clock').textContent = formatClock(state.timeMinutes);
-                }
-            }
-
-            if (state.activeScene === 'street') renderStreetScene();
-            else if (state.activeScene === 'house') renderHouseInteriorScene();
-            else if (state.activeScene === 'farm') renderFarmScene();
-            else if (state.activeScene === 'travel') renderTravelScene();
-            else if (state.activeScene === 'uni') renderUniScene();
-            else if (state.activeScene === 'hall') renderHallScene();
-
-            requestAnimationFrame(gameLoop);
-        }
-
-        window.addEventListener('resize', resizeCanvas);
-        window.onload = function () {
-            loadState();
-            resizeCanvas();
-            setGameSpeed(state.speed || 1);
-            switchScene(state.activeScene || 'street');
-            if (!state.setupDone) openNamesModal();
-            requestAnimationFrame(gameLoop);
-        };
-    </script>
+    <script src="game.js"></script>
 </body>
 </html>

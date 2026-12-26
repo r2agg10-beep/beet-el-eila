@@ -1,0 +1,166 @@
+/* =========================================================================
+   بيت العيلة ومزرعة العياط — الإصدار الواقعي الاحترافي 4.0
+   High-Realism 2D Vector Simulation Stylesheet
+   ========================================================================= */
+
+* {
+    font-family: 'Cairo', 'Tajawal', sans-serif;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    background: radial-gradient(circle at top, #fdf8ee 0%, #f3e6cf 100%);
+    color: #241811;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    min-height: 100vh;
+}
+
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: rgba(120, 53, 15, 0.06);
+    border-radius: 8px;
+}
+::-webkit-scrollbar-thumb {
+    background: #b45309;
+    border-radius: 8px;
+}
+
+/* Tactile Game Buttons */
+.game-btn {
+    transition: transform 0.14s cubic-bezier(0.4, 0, 0.2, 1), filter 0.14s ease, box-shadow 0.14s ease;
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.22);
+    user-select: none;
+}
+.game-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+}
+.game-btn:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.22);
+}
+.game-btn:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+}
+
+/* Speed Controls */
+.speed-btn {
+    transition: all 0.16s ease;
+}
+.speed-btn.active {
+    background: linear-gradient(135deg, #fbbf24, #d97706) !important;
+    color: #1c1917 !important;
+    border-color: #fef08a !important;
+    box-shadow: 0 0 12px rgba(245, 158, 11, 0.55);
+}
+
+/* Scene Switcher Pills */
+.scene-pill {
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 1.5px solid transparent;
+}
+.scene-pill:hover:not(.active) {
+    background: #fef3c7;
+    border-color: #f59e0b;
+}
+.scene-pill.active {
+    background: linear-gradient(135deg, #d97706, #9a3412);
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(154, 52, 18, 0.35);
+    transform: translateY(-1px);
+}
+
+/* Canvas Viewport */
+#canvas-container {
+    position: relative;
+    width: 100%;
+    height: 54vh;
+    min-height: 360px;
+    max-height: 560px;
+    border-radius: 1.25rem;
+    overflow: hidden;
+    box-shadow: 0 18px 38px -8px rgba(69, 26, 3, 0.34), inset 0 0 0 3px rgba(255, 255, 255, 0.45);
+    background: #0f172a;
+}
+
+canvas#gameCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+/* Animations */
+@keyframes pulseUrgent {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.045); }
+}
+.animate-urgent {
+    animation: pulseUrgent 1.2s ease-in-out infinite;
+}
+
+@keyframes shakePanic {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+}
+.animate-panic {
+    animation: shakePanic 0.26s ease-in-out infinite;
+}
+
+@keyframes toastPop {
+    0% { opacity: 0; transform: translate(-50%, 10px) scale(0.96); }
+    100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+.toast-visible {
+    animation: toastPop 0.22s ease-out forwards;
+}
+
+/* Modal Backdrop */
+.modal-backdrop {
+    background: rgba(18, 13, 9, 0.74);
+    backdrop-filter: blur(6px);
+}
+
+/* WhatsApp Authentic Chat Pattern */
+.whatsapp-bg {
+    background-color: #efeae2;
+    background-image:
+        radial-gradient(rgba(120, 100, 80, 0.12) 1px, transparent 1px),
+        radial-gradient(rgba(120, 100, 80, 0.08) 1px, transparent 1px);
+    background-size: 20px 20px;
+    background-position: 0 0, 10px 10px;
+}
+
+/* Wardrobe Swatch Card */
+.outfit-card {
+    transition: all 0.18s ease;
+}
+.outfit-card:hover {
+    transform: translateY(-2px);
+}
+
+/* Stat Progress Pill */
+.stat-pill {
+    background: rgba(255, 255, 255, 0.11);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(4px);
+}
+
+/* Mobile Tuning */
+@media (max-width: 640px) {
+    #canvas-container {
+        height: 46vh;
+        min-height: 310px;
+    }
+}
