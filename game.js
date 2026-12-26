@@ -1323,10 +1323,16 @@ function toggleSound() { AudioEngine.muted = !AudioEngine.muted; document.getEle
    8. ULTRA-REALISTIC 60FPS VECTOR CANVAS ENGINE (BEAUTIFUL CHARACTERS)
    ========================================================================= */
 const canvas = document.getElementById('gameCanvas');
-const ctx = canvas.getContext('2d');
+let ctx = null;
+let use3D = false;
 let cw = 900, ch = 440, dpr = 1, frame = 0, lastClockTick = 0;
 
 function resizeCanvas() {
+    if (use3D && typeof Engine3D !== 'undefined') {
+        Engine3D.resize(canvas);
+        return;
+    }
+    if (!ctx) return;
     const r = canvas.parentElement.getBoundingClientRect();
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     cw = Math.max(320, r.width); ch = Math.max(280, r.height);
@@ -1335,6 +1341,7 @@ function resizeCanvas() {
 }
 
 canvas.addEventListener('click', (e) => {
+    if (use3D) return; // Handled by 3D Raycaster in engine3d.js
     AudioEngine.init();
     const r = canvas.getBoundingClientRect();
     const mx = (e.clientX - r.left) / cw, my = (e.clientY - r.top) / ch;
@@ -1649,17 +1656,9 @@ function drawHuman(c, x, y, scale, opts = {}) {
         c.fillStyle = '#ffffff'; c.beginPath(); c.ellipse(-2.8, -51.5, er + 0.5, er, 0, 0, Math.PI * 2); c.ellipse(2.8, -51.5, er + 0.5, er, 0, 0, Math.PI * 2); c.fill();
         c.fillStyle = opts.isHeroine ? '#3b1f0b' : '#1e293b';
         c.beginPath(); c.arc(-2.8, -51.5, er * 0.85, 0, Math.PI * 2); c.arc(2.8, -51.5, er * 0.85, 0, Math.PI * 2); c.fill();
-        // Bright Eye Catchlight (لمعة العين)
+        // Bright Eye Catchlight (لمعة العين الطبيعية بدون ميك أب)
         c.fillStyle = '#ffffff';
         c.beginPath(); c.arc(-3.2, -52.0, 0.5, 0, Math.PI * 2); c.arc(2.4, -52.0, 0.5, 0, Math.PI * 2); c.fill();
-        // Graceful Eyelashes for Female Characters
-        if (isFemale) {
-            c.strokeStyle = '#1c1917'; c.lineWidth = 0.9;
-            c.beginPath();
-            c.moveTo(-4.5, -52.1); c.lineTo(-5.4, -52.8);
-            c.moveTo(4.5, -52.1);  c.lineTo(5.4, -52.8);
-            c.stroke();
-        }
     }
 
     if (opts.glasses) {
@@ -1668,12 +1667,8 @@ function drawHuman(c, x, y, scale, opts = {}) {
         c.beginPath(); c.moveTo(-1, -51.6); c.lineTo(1, -51.6); c.stroke();
     }
 
-    // Rosy Cheek Blush
-    c.fillStyle = isFemale ? 'rgba(244,114,182,0.34)' : 'rgba(244,114,182,0.16)';
-    c.beginPath(); c.ellipse(-4.4, -48.6, 1.9, 1.2, 0, 0, Math.PI * 2); c.ellipse(4.4, -48.6, 1.9, 1.2, 0, 0, Math.PI * 2); c.fill();
-
-    // Soft Natural Smile (or Scared O)
-    c.strokeStyle = isFemale ? '#be185d' : '#7c2d12'; c.lineWidth = 1.2;
+    // Pure Natural Smile (Zero Blush / Zero Lipstick / Zero Makeup)
+    c.strokeStyle = '#8c4e38'; c.lineWidth = 1.15;
     c.beginPath();
     if (pose === 'scared') c.arc(0, -46.8, 2.2, 0, Math.PI * 2);
     else c.arc(0, -48.3, 2.3, 0.14 * Math.PI, 0.86 * Math.PI);
@@ -2216,14 +2211,18 @@ function gameLoop(ts) {
     }
     AudioEngine.ambientChirp(ts, state.timeMinutes >= 360 && state.timeMinutes < 1100, state.activeScene);
 
-    if (state.activeScene === 'street')       renderStreetScene();
-    else if (state.activeScene === 'house')   renderHouseInteriorScene();
-    else if (state.activeScene === 'farm')    renderFarmScene();
-    else if (state.activeScene === 'school')  renderSchoolScene();
-    else if (state.activeScene === 'travel')  renderTravelScene();
-    else if (state.activeScene === 'uni')     renderUniScene();
-    else if (state.activeScene === 'worship') renderWorshipCornerScene();
-    else if (state.activeScene === 'outing')  renderOutingScene();
+    if (use3D && typeof Engine3D !== 'undefined') {
+        Engine3D.render(state, activeActivity, frame);
+    } else if (ctx) {
+        if (state.activeScene === 'street')       renderStreetScene();
+        else if (state.activeScene === 'house')   renderHouseInteriorScene();
+        else if (state.activeScene === 'farm')    renderFarmScene();
+        else if (state.activeScene === 'school')  renderSchoolScene();
+        else if (state.activeScene === 'travel')  renderTravelScene();
+        else if (state.activeScene === 'uni')     renderUniScene();
+        else if (state.activeScene === 'worship') renderWorshipCornerScene();
+        else if (state.activeScene === 'outing')  renderOutingScene();
+    }
 
     requestAnimationFrame(gameLoop);
 }
@@ -2231,6 +2230,12 @@ function gameLoop(ts) {
 window.addEventListener('resize', resizeCanvas);
 window.addEventListener('DOMContentLoaded', () => {
     loadState();
+    if (typeof Engine3D !== 'undefined' && Engine3D.init(canvas)) {
+        use3D = true;
+    } else {
+        use3D = false;
+        ctx = canvas.getContext('2d');
+    }
     resizeCanvas();
     setGameSpeed(state.speed || 1);
     switchScene(state.activeScene || 'street');
